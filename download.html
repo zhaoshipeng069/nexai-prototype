@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>奈势 AI 原型实时预览与单文件下载</title>
+  <link rel="stylesheet" href="./misans.css?v=5" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(60% 45% at 20% 10%, rgba(168, 158, 255, 0.14) 0%, transparent 65%),
+        radial-gradient(50% 45% at 85% 12%, rgba(136, 198, 255, 0.14) 0%, transparent 65%),
+        #F7F8FC;
+      color: #151622;
+      font-family: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #FFFFFF;
+      border: 1px solid rgba(21, 22, 34, 0.08);
+      border-radius: 22px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 20px 50px -20px rgba(32, 36, 68, 0.14);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #EAF8F1;
+      color: #1E8755;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #1E8755; }
+    h1 { margin: 0 0 8px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    p { margin: 0 0 18px; font-size: 13.5px; color: #53576C; line-height: 1.65; }
+    .meta {
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: #F8F9FD;
+      border: 1px solid rgba(21, 22, 34, 0.06);
+      font-size: 12.5px;
+      color: #53576C;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .meta b { color: #151622; }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      height: 44px;
+      border-radius: 13px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary {
+      background: linear-gradient(90deg, #7456F5 0%, #6351E8 100%);
+      color: #FFFFFF;
+      box-shadow: 0 10px 24px -10px rgba(99, 81, 232, 0.6);
+    }
+    .btn-soft {
+      background: #F0EDFF;
+      color: #6351E8;
+      border: 1px solid rgba(99, 81, 232, 0.2);
+    }
+    .quick-links {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(21, 22, 34, 0.07);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .q-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #F5F6FA;
+      color: #4C5167;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .q-chip:hover { background: #F0EDFF; color: #6351E8; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="pill"><span class="dot"></span>已接入实时自动同步</span>
+    <h1>奈势 AI · 全站重构原型</h1>
+    <p>每次本地修改都会自动重打包并同步到当前公网地址，手机刷新即可查看最新版本，也可随时下载离线单文件 HTML 分享给团队。</p>
+    <div class="meta">
+      <div>最近同步时间：<b id="buildTime"><!-- BUILD_TIME -->2026-12-03 17:20:00<!-- /BUILD_TIME --></b></div>
+      <div>单文件包：<b>奈势AI-全站原型（分享版）.html</b>（双击离线打开）</div>
+    </div>
+    <a class="btn btn-primary" href="./index.html">在线实时预览全站原型 →</a>
+    <a class="btn btn-soft" href="./奈势AI-全站原型（分享版）.html" download="奈势AI-全站原型（分享版）.html">↓ 下载最新单文件 HTML</a>
+    <div class="quick-links">
+      <a class="q-chip" href="./index.html#catalog">项目集市</a>
+      <a class="q-chip" href="./index.html#columns">实战专栏</a>
+      <a class="q-chip" href="./index.html#certs">专业认证</a>
+      <a class="q-chip" href="./index.html#classroom">上课工作台</a>
+      <a class="q-chip" href="./index.html#plan">专属课表</a>
+      <a class="q-chip" href="./index.html#shop">积分与订阅</a>
+    </div>
+  </main>
+</body>
+</html>

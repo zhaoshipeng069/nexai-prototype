@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>项目集市 · 奈势 AI</title>
+  <link rel="stylesheet" href="./misans.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=26" />
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <div class="market-layout is-ai-open" id="marketLayout">
+  <!-- Embedded Full-Bleed Canvas inside 奈势 AI Shell -->
+  <main class="market-canvas" id="top">
+    <div class="header-mist" aria-hidden="true"></div>
+
+    <div class="page-container">
+      <!-- Hero Header -->
+      <header class="page-header is-split" id="pageHeader">
+        <div class="header-copy">
+          <h1 class="page-title" id="pageTitle">用真实项目，<br />把 AI 学成作品</h1>
+          <p class="page-subtitle" id="pageSubtitle">
+            跟随项目引导与 AI 伙伴，在真实业务场景中动手实操，沉淀可展示、可复核、可写进简历的个人成果。
+          </p>
+
+          <!-- Centered Search Box (Centered Mode) -->
+          <div class="hero-search-wrap" id="heroSearchWrap">
+            <div class="hero-search-shell">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="M16.2 16.2L20 20" />
+              </svg>
+              <input type="text" id="heroSearchInput" class="hero-search-input" placeholder="搜实战项目、系统专栏或导师…" />
+              <button type="button" class="hero-search-clear" id="heroSearchClear" aria-label="清空搜索" hidden>×</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Soft Resume Card (With Real Cover Thumbnail) -->
+        <div class="resume-bezel" id="resumeCard" role="button" tabindex="0" aria-label="继续上次实战：银行智能体">
+          <div class="resume-core">
+            <div class="resume-top">
+              <span class="resume-badge">
+                <span class="pulse-dot"></span>
+                继续上次实战
+              </span>
+              <span class="resume-step">进度 1 / 4 步 · 28%</span>
+            </div>
+
+            <div class="resume-main">
+              <div class="resume-thumb">
+                <img src="./assets/covers/cover-bank-agent.png" alt="银行智能体封面" />
+              </div>
+              <div class="resume-info">
+                <div class="resume-title">银行智能体：给 AI 柜员上三道锁</div>
+                <div class="resume-meta">下一步：第 1 步「合规风控提示词」练习</div>
+                <div class="resume-note">小奈已为你保留上次实操上下文</div>
+              </div>
+            </div>
+
+            <div class="resume-footer">
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" style="width: 28%"></div>
+              </div>
+              <button type="button" class="resume-cta" id="resumeBtn">
+                <span>继续练习</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Soft Folder Resume Card (Exclusive to Standalone 专栏 View) -->
+        <div class="resume-folder" id="resumeFolderCard" role="button" tabindex="0" aria-label="继续学习已报专栏：AI 产品设计思维与案例复盘" hidden>
+          <div class="folder-back" aria-hidden="true"></div>
+          <div class="folder-sheet" aria-hidden="true"></div>
+
+          <div class="folder-ear-wrap" aria-hidden="true">
+            <div class="folder-ear">
+              <span class="pulse-dot"></span>
+              <span>已报实战专栏 · 续学</span>
+            </div>
+            <svg class="folder-fillet" viewBox="0 0 14 14" fill="none">
+              <path d="M0 0C0 8 6 14 14 14H0V0Z" fill="#FFFFFF" />
+              <path class="fillet-stroke" d="M0.5 0C0.5 7.5 6.5 13.5 14 13.5" stroke="rgba(37, 35, 53, 0.12)" stroke-width="1" />
+            </svg>
+          </div>
+
+          <div class="folder-front resume-folder-front">
+            <div class="resume-folder-top">
+              <span class="resume-folder-tag">9 个实战项目路径</span>
+              <span class="resume-step">进度 3 / 9 项 · 33%</span>
+            </div>
+
+            <div class="resume-main">
+              <div class="resume-thumb">
+                <img src="./assets/covers/cover-llm-column.png" alt="AI 产品设计思维与案例复盘封面" />
+              </div>
+              <div class="resume-info">
+                <div class="resume-title">AI 产品设计思维与案例复盘</div>
+                <div class="resume-meta">下一项目：第 4 项「企业级 RAG 评测框架」</div>
+                <div class="resume-note">已解锁全部章节模板与随堂作业评审</div>
+              </div>
+            </div>
+
+            <div class="resume-footer">
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" style="width: 33%"></div>
+              </div>
+              <button type="button" class="resume-cta" id="resumeFolderBtn">
+                <span>进入专栏</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Primary Section Switcher (Hidden now that 专栏 is a standalone top-level channel) -->
+      <div class="market-tabs-bar" role="tablist" aria-label="项目集市板块切换" hidden>
+        <div class="market-tabs-left">
+          <button type="button" class="market-tab is-active" role="tab" aria-selected="true" data-market-tab="projects">
+            <svg class="market-tab-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3.5" width="6" height="6" rx="1.5" />
+              <rect x="11" y="3.5" width="6" height="6" rx="1.5" />
+              <rect x="3" y="11" width="6" height="6" rx="1.5" />
+              <rect x="11" y="11" width="6" height="6" rx="1.5" />
+            </svg>
+            <span>实战项目</span>
+            <span class="market-tab-count" id="projectsTabCount">12</span>
+          </button>
+
+          <button type="button" class="market-tab" role="tab" aria-selected="false" data-market-tab="columns">
+            <svg class="market-tab-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.8 6.5A1.7 1.7 0 0 1 4.5 4.8h3.7l1.6 1.8h5.7a1.7 1.7 0 0 1 1.7 1.7v6.2a1.7 1.7 0 0 1-1.7 1.7h-11a1.7 1.7 0 0 1-1.7-1.7v-8z" />
+            </svg>
+            <span>系统专栏</span>
+            <span class="market-tab-count" id="columnsTabCount">6</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dribbble-Inspired Contextual Single-Row Light Filter Bar -->
+      <section class="filter-bar" aria-label="项目筛选与分类">
+        <div class="category-track-wrap">
+          <div class="category-list" id="categoryList" role="tablist" aria-label="分类筛选"></div>
+          <div class="category-fade-right" aria-hidden="true"></div>
+        </div>
+
+        <div class="filter-controls">
+          <div class="inline-search" id="inlineSearch">
+            <svg class="inline-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16.2 16.2L20 20" />
+            </svg>
+            <input type="text" id="inlineSearchInput" placeholder="搜索项目…" aria-label="搜索内容" />
+            <button type="button" class="inline-search-clear" id="inlineSearchClear" aria-label="清空" hidden>×</button>
+          </div>
+
+          <div class="dropdown" id="secondaryDropdown">
+            <button type="button" class="control-pill" id="secondaryTrigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="control-pill-prefix" id="secondaryPrefix">难度</span>
+              <span class="control-pill-value" id="secondaryValue">全部</span>
+              <svg class="chevron" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 6.5L8 10l3.5-3.5" />
+              </svg>
+            </button>
+            <div class="dropdown-menu" id="secondaryMenu" role="listbox" aria-label="二级筛选"></div>
+          </div>
+
+          <div class="dropdown" id="sortDropdown">
+            <button type="button" class="control-pill" id="sortTrigger" aria-haspopup="listbox" aria-expanded="false">
+              <svg class="sort-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <path d="M2.5 4.5h11M4.5 8h7M6.5 11.5h3" />
+              </svg>
+              <span class="control-pill-value" id="sortValue">精选推荐</span>
+              <svg class="chevron" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 6.5L8 10l3.5-3.5" />
+              </svg>
+            </button>
+            <div class="dropdown-menu is-right" id="sortMenu" role="listbox" aria-label="排序方式"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Subtle Result Meta Strip -->
+      <div class="results-meta" id="resultsMeta">
+        <span class="results-count" id="resultsCount">共 12 个实战项目</span>
+        <button type="button" class="reset-filters-btn" id="resetFiltersBtn" hidden>重置筛选</button>
+      </div>
+
+      <!-- Unified Grid (Project Cards / Soft Folder Column Cards) -->
+      <section class="projects-grid" id="projectsGrid" aria-label="项目集市内容列表"></section>
+
+      <!-- Clean Minimalist Pagination -->
+      <nav class="pagination-bar" id="paginationBar" aria-label="分页导航" hidden></nav>
+
+      <!-- Composed Empty State -->
+      <section class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="16.5" cy="16.5" r="9.5" />
+            <path d="M23.5 23.5L29 29" stroke-linecap="round" />
+            <path d="M13.5 16.5h6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <h3 id="emptyTitle">没有找到匹配的实战项目</h3>
+        <p id="emptyDesc">可以尝试放宽筛选条件，或者切换其他分类看看。</p>
+        <button type="button" class="empty-reset-btn" id="emptyResetBtn">查看全部内容</button>
+      </section>
+    </div>
+  </main>
+
+  <!-- Right-Side Persistent AI Companion Panel (Expanded by Default on Desktop) -->
+  <aside class="ai-rail" id="aiRail" aria-label="小奈同学 AI 问答助手">
+    <div class="ai-rail-inner">
+      <div class="ai-rail-head">
+        <div class="ai-rail-brand">
+          <span class="ai-avatar-wrap">
+            <img src="./assets/mascot-xiaonai.png" alt="小奈同学" />
+          </span>
+          <span class="ai-brand-name">小奈同学</span>
+        </div>
+        <div class="ai-rail-head-right">
+          <span class="ai-points-pill">积分 500</span>
+          <button type="button" class="ai-icon-btn" id="aiCollapseBtn" aria-label="收起小奈" title="收起为可拖动吉祥物">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5.5 5.5 10.5 10l-5 4.5" />
+              <path d="M14.5 5v10" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="ai-rail-subhead">
+        <span class="ai-sub-title">你的 AI 项目伙伴</span>
+        <div class="ai-sub-actions">
+          <button type="button" class="ai-sub-btn" id="aiHistoryBtn" aria-label="历史会话" title="历史会话">
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.2 10a5.8 5.8 0 1 0 1.4-3.8" />
+              <path d="M4 4.2v2.4h2.4" />
+              <path d="M10 7.2V10l2 1.3" />
+            </svg>
+          </button>
+          <button type="button" class="ai-sub-btn is-boxed" id="aiNewChatBtn" aria-label="新建对话" title="新建对话">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+              <path d="M10 4.5v11M4.5 10h11" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="ai-rail-body" id="aiChatBody">
+        <!-- Next-Step Guidance Card -->
+        <section class="ai-next-card" aria-label="下一步清单">
+          <div class="ai-next-top">
+            <div class="ai-next-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.2 6.2 5.4 7.4 7.6 5.2" />
+                <path d="M10 6.5h5.8" />
+                <path d="M4.2 10.6 5.4 11.8 7.6 9.6" />
+                <path d="M10 10.8h5.8" />
+                <path d="M4.6 15h.01M10 15h5.8" />
+              </svg>
+            </div>
+            <div class="ai-next-heading">
+              <span class="ai-next-kicker">下一步清单</span>
+              <strong class="ai-next-cur">当前：合规风控提示词</strong>
+            </div>
+            <span class="ai-next-status">进行中</span>
+          </div>
+
+          <p class="ai-next-desc">
+            当前最值得做的是「银行智能体 · 第 1 步」。完成后我会为你更新下一步。
+          </p>
+
+          <ul class="ai-next-steps">
+            <li class="is-active">
+              <span class="ai-step-dot"></span>
+              <div class="ai-step-copy">
+                <strong>第 1 步练习</strong>
+                <span>给 AI 柜员加上输入脱敏与权限校验</span>
+              </div>
+            </li>
+            <li>
+              <span class="ai-step-dot"></span>
+              <div class="ai-step-copy">
+                <strong>第 2 步练习</strong>
+                <span>模拟越权提问并验证兜底回复</span>
+              </div>
+            </li>
+          </ul>
+
+          <div class="ai-next-actions">
+            <button type="button" class="ai-btn-primary" id="aiGoStepBtn">
+              <span>去做第 1 步</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
+              </svg>
+            </button>
+            <button type="button" class="ai-btn-secondary" id="aiOpenDetailBtn">打开项目详情</button>
+          </div>
+        </section>
+
+        <div class="ai-date-divider"><span>今天</span></div>
+
+        <div class="ai-msg-list" id="aiMsgList">
+          <div class="ai-msg is-bot">
+            <span class="ai-msg-avatar">
+              <img src="./assets/mascot-xiaonai.png" alt="小奈" />
+            </span>
+            <div class="ai-msg-content">
+              <div class="ai-msg-meta">
+                <strong>小奈</strong>
+                <span>11:51</span>
+              </div>
+              <div class="ai-bubble">
+                告诉我你想学的方向和当前基础，我会从 NexAI 现有课程和项目中帮你选择。
+              </div>
+              <div class="ai-quick-chips" id="aiQuickChips">
+                <button type="button" class="ai-chip" data-prompt="零基础想入门 AI 推荐什么项目？">零基础入门</button>
+                <button type="button" class="ai-chip" data-prompt="想学跨境电商 AI 怎么选？">跨境电商</button>
+                <button type="button" class="ai-chip" data-prompt="有哪些值得看的系统专栏？">推荐专栏</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form class="ai-rail-composer" id="aiChatForm">
+        <div class="ai-input-shell">
+          <input type="text" id="aiChatInput" placeholder="发给小奈…" aria-label="发给小奈" autocomplete="off" />
+          <button type="submit" class="ai-send-btn" aria-label="发送消息">
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.2 3.2 9.4 11" />
+              <path d="m17.2 3.2-4.8 13.6-3-5.8-5.8-3L17.2 3.2Z" />
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </aside>
+  </div>
+
+  <!-- Freely Draggable Homepage Mascot (Shown when AI Rail is Collapsed) -->
+  <div class="market-mascot" id="mascotFloat" tabindex="0" role="button" aria-label="点击展开小奈 AI 对话，按住可自由拖动" title="点击展开小奈 · 按住可自由拖动" hidden>
+    <span class="mascot-hint-bubble" aria-hidden="true">点我聊聊 · 可拖动</span>
+    <img src="./assets/mascot-xiaonai.png" alt="小奈吉祥物" draggable="false" />
+  </div>
+
+  <!-- Lightweight 3-Option Schedule Placement Modal (Projects & Column Bundles) -->
+  <div class="plan-modal-backdrop" id="planModalBackdrop" hidden>
+    <div class="plan-modal" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
+      <div class="plan-modal-head">
+        <div>
+          <span class="plan-modal-kicker" id="planModalKicker">加入专属课表</span>
+          <h3 class="plan-modal-title" id="planModalTitle"></h3>
+          <p class="plan-modal-sub" id="planModalSub"></p>
+        </div>
+        <button type="button" class="plan-modal-close" id="planModalClose" aria-label="关闭">✕</button>
+      </div>
+      <div class="plan-modal-body">
+        <div class="plan-pos-list" id="planPosList" role="radiogroup" aria-label="选择排期位置"></div>
+        <div class="plan-bundle-note" id="planBundleNote" hidden></div>
+      </div>
+      <div class="plan-modal-foot">
+        <div class="plan-foot-left">
+          <button type="button" class="plan-link-btn" id="planGoScheduleBtn">去专属课表调序 →</button>
+          <button type="button" class="plan-remove-btn" id="planRemoveBtn" hidden>移出课表</button>
+        </div>
+        <div class="plan-foot-right">
+          <button type="button" class="plan-cancel-btn" id="planCancelBtn">取消</button>
+          <button type="button" class="plan-confirm-btn" id="planConfirmBtn">确认加入课表</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js?v=32"></script>
+</body>
+</html>

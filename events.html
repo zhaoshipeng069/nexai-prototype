@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>活动 · 奈势 AI</title>
+<link rel="stylesheet" href="./misans.css?v=5">
+<style>
+  :root {
+    --bg: #FAFAFD;
+    --surface: #FFFFFF;
+    --ink: #151722;
+    --ink-2: #54596E;
+    --muted: #8A90A4;
+    --line: rgba(21, 23, 34, 0.075);
+    --line-strong: rgba(21, 23, 34, 0.13);
+    --brand: #6351E8;
+    --brand-hover: #5240D4;
+    --brand-soft: rgba(99, 81, 232, 0.085);
+    --done: #1E8755;
+    --done-bg: rgba(30, 135, 85, 0.10);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(60% 45% at 12% 65%, rgba(164, 198, 255, 0.04) 0%, rgba(164, 198, 255, 0) 70%),
+      radial-gradient(55% 42% at 88% 78%, rgba(255, 214, 196, 0.035) 0%, rgba(255, 214, 196, 0) 70%),
+      linear-gradient(180deg, #FAFAFD 0%, #FBFCFE 45%, #FCFCFE 100%);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  button, input { font-family: inherit; }
+  [hidden] { display: none !important; }
+
+  .page-canvas {
+    position: relative;
+    min-height: 100vh;
+    overflow-x: clip;
+  }
+  .header-mist {
+    position: absolute;
+    inset: -60px -8% auto -8%;
+    height: 460px;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .header-mist::before,
+  .header-mist::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    will-change: transform, opacity;
+  }
+  .header-mist::before {
+    background:
+      radial-gradient(46% 88% at 18% 16%, rgba(168, 158, 255, 0.075) 0%, rgba(168, 158, 255, 0) 68%),
+      radial-gradient(44% 84% at 54% 12%, rgba(255, 212, 224, 0.068) 0%, rgba(255, 212, 224, 0) 66%),
+      radial-gradient(46% 88% at 84% 22%, rgba(148, 204, 255, 0.088) 0%, rgba(148, 204, 255, 0) 68%);
+    animation: pastelDriftA 18s ease-in-out infinite alternate;
+  }
+  .header-mist::after {
+    background:
+      radial-gradient(44% 82% at 30% 26%, rgba(154, 222, 240, 0.072) 0%, rgba(154, 222, 240, 0) 66%),
+      radial-gradient(46% 84% at 72% 16%, rgba(186, 174, 255, 0.062) 0%, rgba(186, 174, 255, 0) 68%),
+      radial-gradient(40% 74% at 88% 40%, rgba(255, 220, 194, 0.065) 0%, rgba(255, 220, 194, 0) 66%);
+    opacity: 0.7;
+    animation: pastelDriftB 22s ease-in-out infinite alternate;
+  }
+  @keyframes pastelDriftA {
+    0% { transform: translate3d(-2%, -1%, 0) scale(1); opacity: 0.9; }
+    50% { transform: translate3d(2.5%, 2%, 0) scale(1.04); opacity: 1; }
+    100% { transform: translate3d(-1%, 3%, 0) scale(1.02); opacity: 0.86; }
+  }
+  @keyframes pastelDriftB {
+    0% { transform: translate3d(2.5%, 1%, 0) scale(1.03); opacity: 0.68; }
+    50% { transform: translate3d(-2.5%, -1.5%, 0) scale(1); opacity: 0.96; }
+    100% { transform: translate3d(1.5%, 2.5%, 0) scale(1.05); opacity: 0.76; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .header-mist::before, .header-mist::after { animation: none; }
+  }
+
+  .page-container {
+    position: relative;
+    z-index: 2;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 38px 40px 84px;
+  }
+
+  /* 1. Luma Discover Open Header (Typography matched to 项目集市 & 专业认证) */
+  .discover-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    flex-wrap: wrap;
+    padding: 4px 0 4px;
+    margin-bottom: 30px;
+  }
+  .discover-head h1 {
+    margin: 0;
+    font-size: clamp(28px, 3vw, 38px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .discover-head p {
+    margin: 12px 0 0;
+    font-size: 14.5px;
+    color: var(--ink-2);
+    line-height: 1.65;
+    max-width: 52ch;
+    text-wrap: pretty;
+  }
+  .head-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .seg-nav {
+    display: inline-flex;
+    background: rgba(21, 23, 34, 0.048);
+    padding: 4px;
+    border-radius: 999px;
+    gap: 2px;
+  }
+  .seg-nav button {
+    border: 0;
+    background: transparent;
+    padding: 7px 15px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .seg-nav button[aria-pressed="true"] {
+    background: #FFFFFF;
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 1px 4px rgba(21, 23, 34, 0.08);
+  }
+  .btn-host {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .btn-host:hover { border-color: var(--brand); color: var(--brand); background: #FFFFFF; }
+  .btn-host[aria-pressed="true"] {
+    border-color: rgba(99, 81, 232, 0.35);
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .btn-host.is-primary {
+    border-color: #151722;
+    background: #151722;
+    color: #FFFFFF;
+  }
+  .btn-host.is-primary:hover {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: #FFFFFF;
+  }
+
+  /* 2. Luma Signature Category Tile Strip (Airy 5-Tile Discovery Bar) */
+  .cat-tiles {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  @media (max-width: 960px) { .cat-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .cat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .cat-tile {
+    background: rgba(255, 255, 255, 0.76);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 2px 10px -4px rgba(21, 23, 34, 0.05), inset 0 0 0 1px rgba(21, 23, 34, 0.055);
+    border-radius: 15px;
+    padding: 13px 15px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.18s var(--ease), border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  }
+  .cat-tile:hover {
+    background: #FFFFFF;
+    transform: translateY(-2px);
+    border-color: var(--line-strong);
+    box-shadow: 0 8px 22px -12px rgba(21, 23, 34, 0.10);
+  }
+  .cat-tile.is-active {
+    background: #FFFFFF;
+    border-color: rgba(99, 81, 232, 0.36);
+    box-shadow: 0 8px 22px -12px rgba(99, 81, 232, 0.18);
+  }
+  .cat-ico {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .cat-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ico-all { background: #F1EEFF; color: #6351E8; }
+  .ico-official { background: #EAF3FF; color: #2B6CE6; }
+  .ico-peer { background: #FFF2E8; color: #D96627; }
+  .ico-ignite { background: #FCEBF3; color: #C73E78; }
+  .ico-comp { background: #E7F7EF; color: #1E8755; }
+  .cat-tile-text { min-width: 0; }
+  .cat-tile-text b { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .cat-tile-text span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* 3. Two-Column Editorial Grid: Left Continuous Luma Timeline + Right Sticky Competitions Rail */
+  .editorial-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 372px;
+    gap: 54px;
+    align-items: start;
+  }
+  @media (max-width: 1080px) {
+    .editorial-grid { grid-template-columns: 1fr; gap: 44px; }
+  }
+
+  /* Quiet Sub-Toolbar above Timeline */
+  .feed-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .feed-heading {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .feed-count {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .search-quiet {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid var(--line);
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+  .search-quiet:focus-within { background: #FFFFFF; border-color: rgba(99, 81, 232, 0.35); }
+  .search-quiet input {
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: 13px;
+    width: 168px;
+    color: var(--ink);
+  }
+
+  /* Luma Signature Continuous Vertical Timeline Spine */
+  .luma-timeline {
+    position: relative;
+  }
+  .tl-entry {
+    display: grid;
+    grid-template-columns: 92px 24px minmax(0, 1fr);
+    gap: 0;
+    position: relative;
+  }
+  @media (max-width: 680px) {
+    .tl-entry { grid-template-columns: 1fr; }
+    .tl-rail { display: none; }
+    .tl-date { padding: 0 0 8px !important; text-align: left !important; display: flex; align-items: center; gap: 8px; }
+    .tl-status-badge { margin-top: 0 !important; }
+  }
+  .tl-date {
+    padding: 20px 14px 24px 0;
+    text-align: right;
+  }
+  .tl-date b {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .tl-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .tl-status-badge.is-live {
+    background: var(--done-bg);
+    color: var(--done);
+  }
+  .tl-status-badge.is-upcoming {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .tl-status-badge.is-ended {
+    background: rgba(21, 23, 34, 0.055);
+    color: var(--muted);
+  }
+
+  /* Continuous Dashed Spine + Node Dot */
+  .tl-rail {
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+  .tl-rail::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 1.5px dashed rgba(21, 23, 34, 0.12);
+  }
+  .tl-entry:first-child .tl-rail::before { top: 26px; }
+  .tl-entry:last-child .tl-rail::before { bottom: calc(100% - 26px); }
+  .tl-dot {
+    position: relative;
+    z-index: 2;
+    margin-top: 22px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2px solid #C2C6D6;
+    flex-shrink: 0;
+  }
+  .tl-entry.is-live .tl-dot {
+    border-color: var(--done);
+    background: var(--done);
+    box-shadow: 0 0 0 4px rgba(30, 135, 85, 0.14);
+  }
+  .tl-entry.is-brand .tl-dot {
+    border-color: var(--brand);
+    background: var(--brand);
+    box-shadow: 0 0 0 4px rgba(99, 81, 232, 0.14);
+  }
+
+  .tl-content {
+    padding: 0 0 18px 18px;
+  }
+  @media (max-width: 680px) { .tl-content { padding: 0 0 20px 0; } }
+
+  /* Luma Signature Event Card */
+  .luma-card {
+    position: relative;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(21, 23, 34, 0.07);
+    border-radius: 18px;
+    padding: 18px 20px 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    cursor: pointer;
+    transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s ease, background 0.2s ease;
+  }
+  .luma-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4.5px;
+    background: #D4D7E3;
+  }
+  .tl-entry.is-live .luma-card::before {
+    background: linear-gradient(180deg, #27AE6B 0%, #1E8755 100%);
+  }
+  .tl-entry.is-brand .luma-card::before {
+    background: linear-gradient(180deg, #7B6BF2 0%, #6351E8 100%);
+  }
+  .luma-card:hover {
+    background: #FFFFFF;
+    transform: translateY(-2px);
+    border-color: rgba(99, 81, 232, 0.22);
+    box-shadow: 0 14px 32px -16px rgba(21, 23, 34, 0.14);
+  }
+  .tl-entry.is-live .luma-card:hover {
+    border-color: rgba(30, 135, 85, 0.28);
+  }
+  .luma-info { flex: 1; min-width: 0; }
+  .luma-time-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .status-pill-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+  }
+  .status-pill-inline.live { color: var(--done); }
+  .status-pill-inline.upcoming { color: var(--brand); }
+  .s-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .luma-info h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+  .luma-meta-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .luma-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink-2);
+    min-width: 0;
+  }
+  .luma-meta-row svg {
+    width: 14px;
+    height: 14px;
+    stroke: var(--muted);
+    fill: none;
+    stroke-width: 1.8;
+    flex-shrink: 0;
+  }
+  .luma-meta-row span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .luma-foot-chips {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+  }
+  .quiet-chip {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(21, 23, 34, 0.048);
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+  .quiet-chip.official { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .quiet-chip.joined { background: var(--done-bg); color: var(--done); font-weight: 600; }
+
+  .luma-thumb {
+    width: 152px;
+    height: 102px;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #F2F3F9;
+    box-shadow: inset 0 0 0 1px rgba(21, 23, 34, 0.06);
+  }
+  .luma-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s var(--ease);
+  }
+  .is-wide-banner {
+    object-fit: contain !important;
+    background: linear-gradient(135deg, #F5F3FF 0%, #F9FBFF 100%);
+  }
+  .luma-card:hover .luma-thumb img { transform: scale(1.04); }
+  @media (max-width: 600px) {
+    .luma-card { flex-direction: column-reverse; align-items: stretch; gap: 14px; padding: 16px; }
+    .luma-thumb { width: 100%; height: 160px; }
+  }
+
+  /* 4. Right Sticky Airy Competition Column */
+  .comp-rail {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+  }
+  .rail-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .rail-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rail-more {
+    border: 0;
+    background: transparent;
+    color: var(--brand);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+  }
+  .rail-more:hover { text-decoration: underline; }
+
+  .comp-hero {
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+    cursor: pointer;
+    margin-bottom: 18px;
+    transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s ease;
+  }
+  .comp-hero:hover {
+    transform: translateY(-2px);
+    border-color: rgba(99, 81, 232, 0.26);
+    box-shadow: 0 14px 32px -14px rgba(72, 56, 178, 0.16);
+  }
+  .comp-hero-img {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #F2F3F9;
+  }
+  .comp-hero-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s var(--ease); }
+  .comp-hero:hover .comp-hero-img img { transform: scale(1.03); }
+  .comp-hero-body { padding: 16px 18px 18px; }
+  .comp-kicker { font-size: 12px; font-weight: 600; color: var(--brand); margin-bottom: 6px; }
+  .comp-hero-body h3 { margin: 0 0 6px; font-size: 15.5px; font-weight: 700; line-height: 1.38; }
+  .comp-hero-body p { margin: 0 0 14px; font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+  .comp-hero-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .btn-cta-sm {
+    border: 0;
+    background: #151722;
+    color: #FFFFFF;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .btn-cta-sm:hover { background: var(--brand); }
+
+  .comp-list-clean { display: flex; flex-direction: column; }
+  .comp-item {
+    padding: 14px 2px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    cursor: pointer;
+  }
+  .comp-item:hover h4 { color: var(--brand); }
+  .comp-item-info { min-width: 0; flex: 1; }
+  .comp-item h4 {
+    margin: 0 0 4px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.38;
+    transition: color 0.15s ease;
+  }
+  .comp-item-meta {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .comp-item-thumb {
+    width: 64px;
+    height: 44px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 1px rgba(21, 23, 34, 0.06);
+  }
+  .comp-item-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .host-note {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .host-note button {
+    border: 0;
+    background: transparent;
+    color: var(--brand);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    margin-top: 4px;
+  }
+
+  /* Full Competitions Grid View */
+  .filter-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    margin-bottom: 26px;
+    border-bottom: 1px solid var(--line);
+  }
+  .filter-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .f-tab {
+    border: 0;
+    background: transparent;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .f-tab[aria-pressed="true"] { background: rgba(21, 23, 34, 0.08); color: var(--ink); font-weight: 600; }
+  .comp-full-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+  }
+  @media (max-width: 1040px) { .comp-full-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .comp-full-grid { grid-template-columns: 1fr; } }
+
+  .empty-box {
+    border: 1px dashed var(--line-strong);
+    border-radius: 16px;
+    padding: 52px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* Clean Minimalist Pagination (Matches 项目集市 & 我的项目) */
+  .pagination-bar {
+    margin-top: 24px;
+    padding-left: 116px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 680px) { .pagination-bar { padding-left: 0; } }
+  .pg-info {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .pg-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pg-btn {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+  }
+  .pg-btn:hover:not(:disabled) { border-color: rgba(99, 81, 232, 0.35); color: var(--brand); background: #FFFFFF; }
+  .pg-btn.is-active {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+  .pg-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+  /* 5. Full-Page Event / Competition Detail View (Zero Slide-Over Drawer!) */
+  .ev-detail-back-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .ev-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px 7px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #FFFFFF;
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease;
+  }
+  .ev-back-btn:hover { border-color: rgba(100, 67, 222, 0.3); color: var(--brand); }
+  .ev-detail-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .ev-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    align-items: start;
+  }
+  .ev-detail-main {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 22px 24px 28px;
+    box-shadow: 0 4px 20px -10px rgba(24, 28, 56, 0.06);
+  }
+  .ev-detail-cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    background: #F2F3F9;
+  }
+  .ev-detail-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ev-detail-title {
+    margin: 0 0 14px;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.32;
+    letter-spacing: -0.02em;
+  }
+  .ev-detail-sec-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    margin: 22px 0 10px;
+  }
+  .ev-detail-desc {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: var(--ink-2);
+  }
+  .ev-detail-aside {
+    position: sticky;
+    top: 24px;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 20px 20px 22px;
+    box-shadow: 0 4px 20px -10px rgba(24, 28, 56, 0.06);
+  }
+  .ev-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .ev-info-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .ev-info-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #F6F7FB;
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    color: var(--ink-2);
+    flex-shrink: 0;
+  }
+  .ev-info-ico svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .ev-info-text b { display: block; font-size: 13.5px; color: var(--ink); line-height: 1.35; }
+  .ev-info-text span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .ev-detail-cta {
+    width: 100%;
+    height: 42px;
+    border-radius: 12px;
+    border: 0;
+    background: var(--brand);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .ev-detail-cta:hover { background: var(--brand-hover); }
+  .ev-detail-cta.is-joined { background: var(--done-bg); color: var(--done); }
+  @media (max-width: 960px) {
+    .ev-detail-grid { grid-template-columns: 1fr; }
+    .ev-detail-aside { position: static; }
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #151722;
+    color: #FFFFFF;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    z-index: 999;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.18);
+  }
+  @media (max-width: 640px) {
+    .page-container { padding: 24px 16px 56px; }
+    .discover-head h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="page-canvas">
+<div class="header-mist" aria-hidden="true"></div>
+<div class="page-container">
+  <!-- Open Luma Discover Header -->
+  <header class="discover-head">
+    <div>
+      <h1>和同伴一起上场，<br>把每个想法做成作品</h1>
+      <p>加入官方共创营、同伴工作坊与 AI 挑战赛，在协作与切磋中打磨可展示、可核验的实战成果。</p>
+    </div>
+    <div class="head-right">
+      <div class="seg-nav" role="tablist" aria-label="页面视图">
+        <button data-view="plaza" aria-pressed="true">发现广场</button>
+        <button data-view="comps" aria-pressed="false">AI 赛事（7）</button>
+      </div>
+      <button class="btn-host" data-view="mine" aria-pressed="false" type="button">我的活动（<span id="mine-cnt">2</span>）</button>
+      <button class="btn-host is-primary" id="btn-publish" type="button">+ 发起活动</button>
+    </div>
+  </header>
+
+  <!-- View 1: 发现广场 -->
+  <div id="view-plaza">
+    <!-- Luma Signature 5-Tile Category Discovery Row -->
+    <section class="cat-tiles" aria-label="按类别浏览">
+      <button class="cat-tile is-active" data-cat="全部" type="button">
+        <span class="cat-ico ico-all">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+        </span>
+        <span class="cat-tile-text"><b>全部活动</b><span>10 场共创与工作坊</span></span>
+      </button>
+      <button class="cat-tile" data-cat="官方发起" type="button">
+        <span class="cat-ico ico-official">
+          <svg viewBox="0 0 24 24"><path d="m12 3 2.5 5.2L20 9l-4 3.9.9 5.6-4.9-2.6-4.9 2.6.9-5.6-4-3.9 5.5-.8z"/></svg>
+        </span>
+        <span class="cat-tile-text"><b>官方活动</b><span>4 场共创营与点燃计划</span></span>
+      </button>
+      <button class="cat-tile" data-cat="同伴自发" type="button">
+        <span class="cat-ico ico-peer">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <span class="cat-tile-text"><b>同伴自发</b><span>6 场高校与同城工作坊</span></span>
+      </button>
+      <button class="cat-tile" data-cat="点燃计划" type="button">
+        <span class="cat-ico ico-ignite">
+          <svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+        </span>
+        <span class="cat-tile-text"><b>点燃计划</b><span>14 天高密度实战营</span></span>
+      </button>
+      <button class="cat-tile" data-jump-comps="1" type="button">
+        <span class="cat-ico ico-comp">
+          <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </span>
+        <span class="cat-tile-text"><b>AI 赛事专区</b><span>7 场 iCAN 挑战赛 →</span></span>
+      </button>
+    </section>
+
+    <!-- Main 2-Col Editorial Grid -->
+    <div class="editorial-grid">
+      <main>
+        <div class="feed-bar">
+          <h2 class="feed-heading" id="feed-heading">近期活动日程 <span class="feed-count" id="feed-count">共 8 场</span></h2>
+          <div class="search-quiet">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A90A4" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="act-search" type="search" placeholder="搜索活动或地点…">
+          </div>
+        </div>
+        <div class="luma-timeline" id="timeline-root"></div>
+        <nav class="pagination-bar" id="act-pagination" aria-label="活动日程分页" hidden></nav>
+      </main>
+
+      <!-- Sticky Right Competitions Rail -->
+      <aside class="comp-rail" aria-label="AI 赛事精选">
+        <div class="rail-head">
+          <h2>AI 赛事</h2>
+          <button class="rail-more" id="btn-all-comps" type="button">全部 7 场 →</button>
+        </div>
+
+        <div id="comp-hero-slot"></div>
+        <div class="comp-list-clean" id="comp-rail-list"></div>
+
+        <div class="host-note">
+          想在高校或同城组织一场 AI 实战工作坊？<br>
+          <button id="rail-host-btn" type="button">发起同伴自发活动 →</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- View 2: AI 赛事专区 -->
+  <div id="view-comps" hidden>
+    <div class="filter-strip">
+      <div class="filter-tabs" id="comp-filter-tabs"></div>
+    </div>
+    <div class="comp-full-grid" id="comp-full-grid"></div>
+  </div>
+
+  <!-- View 3: 我的活动 -->
+  <div id="view-mine" hidden>
+    <div class="filter-strip">
+      <div class="filter-tabs">
+        <button class="f-tab" data-mine="joined" aria-pressed="true">我参与的</button>
+        <button class="f-tab" data-mine="published" aria-pressed="false">我发布的</button>
+      </div>
+    </div>
+    <div id="mine-root"></div>
+  </div>
+
+  <!-- View 4: Full-Page Event / Competition Detail View (Zero Slide-Over Drawer!) -->
+  <section id="view-detail" hidden aria-label="活动与赛事详情">
+    <div class="ev-detail-back-bar">
+      <button class="ev-back-btn" id="detail-back" type="button">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+        <span id="detail-back-label">返回发现广场</span>
+      </button>
+      <span class="ev-detail-tag" id="detail-tag">活动详情</span>
+    </div>
+    <div class="ev-detail-grid">
+      <div class="ev-detail-main">
+        <div class="ev-detail-cover"><img id="detail-img" src="" alt=""></div>
+        <h2 class="ev-detail-title" id="detail-title"></h2>
+        <h3 class="ev-detail-sec-title">活动介绍与亮点</h3>
+        <p class="ev-detail-desc" id="detail-desc"></p>
+      </div>
+      <aside class="ev-detail-aside">
+        <div class="ev-info-list" id="detail-info-list"></div>
+        <button class="ev-detail-cta" id="detail-cta" type="button">立即报名</button>
+      </aside>
+    </div>
+  </section>
+</div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const activities = [
+  { id:'pm2', dateLabel:'12月8日', week:'周二', time:'20:30', title:'奈势 AI 产品经理共创营第二期', desc:'拆解真实业务工作流，每晚 8 点半线上共创，完成需求文档、Agent 架构与评估闭环。', status:'报名中', type:'线上共创营', source:'官方发起', host:'奈势 AI 官方 × 秒哒', loc:'线上直播 + 社群共创', count:186, img:'./assets/covers/act-pm2-banner.jpg', joined:true },
+  { id:'ignite18', dateLabel:'12月5日', week:'周六', time:'19:30', title:'点燃计划 18 期', desc:'14 天实战共创营，组队完成可落地的 AI 应用原型并参加线上 Demo Day 路演展示。', status:'报名中', type:'点燃计划', source:'官方发起', host:'奈势 AI 教研团队', loc:'线上直播 + 社群共创', count:128, img:'./assets/covers/cover-dream.png', joined:false },
+  { id:'wheel', dateLabel:'12月2日', week:'周三', time:'全天开放', title:'AI 大转盘 · OPC 现场互动', desc:'转一下，好运到家！幸运抽奖大转盘火热开启：亚克力挂件、小徽章、对错扇与周边好礼。', status:'已开始', type:'AI工作坊', source:'官方发起', host:'奈势 AI 官方', loc:'OPC 现场', count:342, img:'./assets/covers/act-wheel.jpg', joined:true },
+  { id:'perfume', dateLabel:'11月28日', week:'周六', time:'14:00', title:'AI 调香师 · 把记忆调成一种气味', desc:'催香测试体验，通过多模态 AI 互动问答为你推荐专属调香配方并现场调制留念。', status:'已结束', type:'AI工作坊', source:'同伴自发', host:'NexAI 未来社区主理人', loc:'NexAI 未来社区 岛2 C04', count:64, img:'./assets/covers/act-perfume.jpg', joined:false },
+  { id:'minnan', dateLabel:'11月27日', week:'周五', time:'19:30', title:'闽南理工学院 AI 工作坊', desc:'iCAN 大学生创新创业大赛 AIGC 实践工作坊，由学生导师带队分享参赛创作经验。', status:'已结束', type:'AI工作坊', source:'同伴自发', host:'闽南理工学院学生导师团', loc:'闽南理工学院宝三教学楼 501', count:95, img:'./assets/covers/act-workshop.jpg', joined:false },
+  { id:'yingcai', dateLabel:'11月22日', week:'周日', time:'14:30', title:'山东英才学院 AI 工作坊', desc:'学习创作，运用多模态 AI 工具完成短视频策划、分镜生成与成片实践。', status:'已结束', type:'AI工作坊', source:'同伴自发', host:'山东英才学院 AI 社团', loc:'山东英才学院北校区商学院楼 203', count:112, img:'./assets/covers/act-workshop.jpg', joined:false },
+  { id:'iqiyi', dateLabel:'11月18日', week:'周三', time:'20:00', title:'爱奇艺 iCAN · AI+短视频融合创新', desc:'探索 AI + 短视频融合创新，结合多模态工作流完成短片脚本与成片输出。', status:'已结束', type:'线上共创营', source:'官方发起', host:'爱奇艺 × 奈势 AI', loc:'线上', count:274, img:'./assets/covers/comp-iqiyi.jpg', joined:false },
+  { id:'sanxia', dateLabel:'11月10日', week:'周二', time:'15:00', title:'三峡大学 AI 实训工作坊', desc:'面向高校开发者的 AI 工程化实训，手把手搭建端到端 Agent 工作流。', status:'已结束', type:'AI工作坊', source:'同伴自发', host:'三峡大学创新实践基地', loc:'三峡大学工训楼 E2301', count:83, img:'./assets/covers/cover-feishu-cli.png', joined:false },
+  { id:'maanshan', dateLabel:'11月6日', week:'周五', time:'09:00', title:'马鞍山学院 AI 工作坊', desc:'上午 Prompt 工程实训，下午分小组完成智能体搭建与现场成果路演。', status:'已结束', type:'AI工作坊', source:'同伴自发', host:'马鞍山学院双创中心', loc:'马鞍山学院双创楼', count:104, img:'./assets/covers/cover-weekly-report.png', joined:false },
+  { id:'wanjiang', dateLabel:'11月2日', week:'周一', time:'14:00', title:'皖江工学院 AI 工作坊', desc:'校园 AI 实践专场，现场实操企业级知识库问答与文档处理助手搭建。', status:'已结束', type:'AI工作坊', source:'同伴自发', host:'皖江工学院 AI 社团', loc:'E101-E105 教室', count:91, img:'./assets/covers/cover-claude-data.png', joined:false }
+];
+
+const competitions = [
+  { id:'fintech', title:'2026深圳国际金融科技大赛——微众银行金融科技大学生挑战赛', desc:'聚焦金融科技前沿与 AI 大模型应用，面向高校团队开展真实金融业务场景创新挑战，优胜成果可写入 AI 护照。', format:'团队赛', status:'报名中', source:'iCAN 赛事', date:'2026-11-03 — 11-23', img:'./assets/covers/comp-fintech.jpg' },
+  { id:'kuaishou', title:'【全国总决赛线上初评】2026年iCAN 快手·AI未来创造者挑战赛', desc:'依托可灵 AI 等多模态能力，以真实创意交付完成全国总决赛线上初评与作品演示。', format:'单人赛', status:'进行中', source:'iCAN 赛事', date:'2026-11-23 — 11-26', img:'./assets/covers/comp-kuaishou.jpg' },
+  { id:'agent', title:'2026年iCAN大学生创新创业大赛 AI无代码智能体挑战赛', desc:'基于无代码工作流与 Agent 装配能力，快速构建可落地的行业智能体应用作品。', format:'团队赛', status:'进行中', source:'iCAN 赛事', date:'2026-10-15 — 11-30', img:'./assets/covers/comp-agent.jpg' },
+  { id:'xiaotun', title:'2026年iCAN大学生创新创业大赛“小豚杯”智能驾驶挑战赛', desc:'围绕智能驾驶感知与决策创新场景，提交系统方案与演示视频参与全国评审。', format:'团队赛', status:'进行中', source:'iCAN 赛事', date:'2026-10-09 — 12-31', img:'./assets/covers/comp-xiaotun.jpg' },
+  { id:'iqiyicomp', title:'2026年iCAN大学生创新创业大赛 爱奇艺AI短视频创作挑战赛', desc:'结合 AI 视频生成与导演叙事工作流，创作高质量原创 AI 短视频作品。', format:'团队赛', status:'进行中', source:'iCAN 赛事', date:'2026-11-01 — 11-03', img:'./assets/covers/comp-iqiyi.jpg' },
+  { id:'icaninno', title:'2026年第二十届iCAN大学生创新创业大赛创新赛道', desc:'面向 AI Builder 的综合创新赛道，以真实项目交付和可信证据完成能力认证。', format:'团队赛', status:'进行中', source:'iCAN 赛事', date:'2026-09-01 — 11-30', img:'./assets/covers/comp-ican-inno.jpg' },
+  { id:'icanbiz', title:'2026年第二十届iCAN大学生创新创业大赛创业赛道', desc:'聚焦 AI 商业化落地的高校创业项目，通过产品原型与商业路演角逐全国奖项。', format:'团队赛', status:'进行中', source:'iCAN 赛事', date:'2026-09-01 — 11-30', img:'./assets/covers/comp-ican-biz.jpg' }
+];
+
+const ACT_PAGE_SIZE = 5;
+
+const state = {
+  view: 'plaza',
+  actCat: '全部',
+  actQuery: '',
+  actPage: 1,
+  compFilter: '全部',
+  mineTab: 'joined',
+  activeSheet: null
+};
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => { t.hidden = true; }, 2200);
+}
+
+function lumaEntryHtml(a) {
+  const isLive = a.status === '已开始' || a.status === '进行中';
+  const isUpcoming = a.status === '报名中' || a.status === '待开始';
+  const stateKey = isLive ? 'live' : isUpcoming ? 'upcoming' : 'ended';
+  const stateLabel = isLive ? '进行中' : isUpcoming ? '待开始' : '已结束';
+  const dotCls = isLive ? 'is-live' : isUpcoming ? 'is-brand' : '';
+  const stHtml = isLive
+    ? `<span class="status-pill-inline live"><span class="s-dot"></span>进行中</span>`
+    : isUpcoming
+      ? `<span class="status-pill-inline upcoming"><span class="s-dot"></span>报名中</span>`
+      : `<span>已结束</span>`;
+  const timeText = a.week && a.week.startsWith('周') ? `${a.week} ${a.time}` : a.time;
+
+  return `
+    <div class="tl-entry ${dotCls}">
+      <div class="tl-date">
+        <b>${a.dateLabel}</b>
+        <span class="tl-status-badge is-${stateKey}">${stateLabel}</span>
+      </div>
+      <div class="tl-rail"><span class="tl-dot"></span></div>
+      <div class="tl-content">
+        <article class="luma-card" data-open-act="${a.id}">
+          <div class="luma-info">
+            <div class="luma-time-row">
+              <span>${timeText}</span>
+              <span>·</span>
+              ${stHtml}
+            </div>
+            <h3>${a.title}</h3>
+            <div class="luma-meta-stack">
+              <div class="luma-meta-row">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                <span>${a.host}</span>
+              </div>
+              <div class="luma-meta-row">
+                <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>
+                <span>${a.loc}</span>
+              </div>
+            </div>
+            <div class="luma-foot-chips">
+              <span class="quiet-chip ${a.source === '官方发起' ? 'official' : ''}">${a.source}</span>
+              <span class="quiet-chip">${a.type}</span>
+              <span class="quiet-chip">${a.count} 人参与</span>
+              ${a.joined ? '<span class="quiet-chip joined">已报名</span>' : ''}
+            </div>
+          </div>
+          <div class="luma-thumb"><img class="${a.id === 'pm2' ? 'is-wide-banner' : ''}" src="${a.img}" alt="${a.title}" loading="lazy"></div>
+        </article>
+      </div>
+    </div>
+  `;
+}
+
+function renderTimeline() {
+  document.querySelectorAll('.cat-tile[data-cat]').forEach(el => {
+    el.classList.toggle('is-active', el.dataset.cat === state.actCat);
+  });
+
+  const q = state.actQuery.trim().toLowerCase();
+  const list = activities.filter(a => {
+    const mC = state.actCat === '全部' || a.source === state.actCat || a.type === state.actCat;
+    const mQ = !q || a.title.toLowerCase().includes(q) || a.loc.toLowerCase().includes(q) || a.host.toLowerCase().includes(q);
+    return mC && mQ;
+  });
+
+  document.getElementById('feed-count').textContent = `共 ${list.length} 场`;
+  const root = document.getElementById('timeline-root');
+  const pgEl = document.getElementById('act-pagination');
+  if (!list.length) {
+    root.innerHTML = `<div class="empty-box">当前筛选下暂无活动</div>`;
+    pgEl.hidden = true;
+    return;
+  }
+
+  const totalPages = Math.max(1, Math.ceil(list.length / ACT_PAGE_SIZE));
+  if (state.actPage > totalPages) state.actPage = totalPages;
+  const start = (state.actPage - 1) * ACT_PAGE_SIZE;
+  const pageItems = list.slice(start, start + ACT_PAGE_SIZE);
+  root.innerHTML = pageItems.map(lumaEntryHtml).join('');
+
+  if (totalPages <= 1) {
+    pgEl.hidden = true;
+  } else {
+    pgEl.hidden = false;
+    const end = Math.min(list.length, start + ACT_PAGE_SIZE);
+    const nums = Array.from({ length: totalPages }, (_, i) => i + 1).map(p =>
+      `<button class="pg-btn ${p === state.actPage ? 'is-active' : ''}" data-act-page="${p}" type="button">${p}</button>`
+    ).join('');
+    pgEl.innerHTML = `
+      <span class="pg-info">第 ${start + 1}–${end} 场 · 共 ${list.length} 场</span>
+      <div class="pg-controls">
+        <button class="pg-btn" data-act-page="${state.actPage - 1}" ${state.actPage <= 1 ? 'disabled' : ''} type="button">上一页</button>
+        ${nums}
+        <button class="pg-btn" data-act-page="${state.actPage + 1}" ${state.actPage >= totalPages ? 'disabled' : ''} type="button">下一页</button>
+      </div>
+    `;
+  }
+}
+
+function renderCompRail() {
+  const top = competitions[0];
+  document.getElementById('comp-hero-slot').innerHTML = `
+    <article class="comp-hero" data-open-comp="${top.id}">
+      <div class="comp-hero-img"><img src="${top.img}" alt="${top.title}"></div>
+      <div class="comp-hero-body">
+        <div class="comp-kicker">${top.source} · ${top.format} · ${top.status}</div>
+        <h3>${top.title}</h3>
+        <p>${top.desc}</p>
+        <div class="comp-hero-foot">
+          <span>${top.date}</span>
+          <button class="btn-cta-sm" type="button">报名参赛</button>
+        </div>
+      </div>
+    </article>
+  `;
+  document.getElementById('comp-rail-list').innerHTML = competitions.slice(1, 5).map(c => `
+    <div class="comp-item" data-open-comp="${c.id}">
+      <div class="comp-item-info">
+        <h4>${c.title}</h4>
+        <div class="comp-item-meta">
+          <span style="color:${c.status === '进行中' ? 'var(--done)' : 'var(--brand)'};font-weight:600;">${c.status}</span>
+          <span>·</span>
+          <span>${c.format}</span>
+          <span>·</span>
+          <span>${c.date}</span>
+        </div>
+      </div>
+      <div class="comp-item-thumb"><img src="${c.img}" alt="${c.title}"></div>
+    </div>
+  `).join('');
+}
+
+function renderCompFull() {
+  const filters = ['全部', '团队赛', '单人赛', '报名中', '进行中'];
+  document.getElementById('comp-filter-tabs').innerHTML = filters.map(f =>
+    `<button class="f-tab" data-comp-filter="${f}" aria-pressed="${state.compFilter === f}">${f === '全部' ? '全部赛事' : f}</button>`
+  ).join('');
+
+  const list = competitions.filter(c => state.compFilter === '全部' || c.format === state.compFilter || c.status === state.compFilter);
+  document.getElementById('comp-full-grid').innerHTML = list.map(c => `
+    <article class="comp-hero" style="margin-bottom:0;" data-open-comp="${c.id}">
+      <div class="comp-hero-img"><img src="${c.img}" alt="${c.title}"></div>
+      <div class="comp-hero-body">
+        <div class="comp-kicker">${c.source} · ${c.format} · ${c.status}</div>
+        <h3>${c.title}</h3>
+        <p>${c.desc}</p>
+        <div class="comp-hero-foot">
+          <span>${c.date}</span>
+          <button class="btn-cta-sm" type="button">报名参赛 →</button>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function renderMine() {
+  const joined = activities.filter(a => a.joined);
+  document.getElementById('mine-cnt').textContent = joined.length;
+  const root = document.getElementById('mine-root');
+  if (state.mineTab === 'published') {
+    root.innerHTML = `<div class="empty-box">暂无我发布的活动</div>`;
+    return;
+  }
+  if (!joined.length) {
+    root.innerHTML = `<div class="empty-box">暂未报名活动，去发现广场看看吧</div>`;
+    return;
+  }
+  root.innerHTML = `<div class="luma-timeline" style="max-width:860px;">${joined.map(lumaEntryHtml).join('')}</div>`;
+}
+
+function switchView(v) {
+  state.view = v;
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  document.querySelector('.discover-head').hidden = false;
+  document.getElementById('view-detail').hidden = true;
+  document.getElementById('view-plaza').hidden = v !== 'plaza';
+  document.getElementById('view-comps').hidden = v !== 'comps';
+  document.getElementById('view-mine').hidden = v !== 'mine';
+  if (v === 'comps') renderCompFull();
+  if (v === 'mine') renderMine();
+}
+
+function openDetailPage(kind, id) {
+  state.activeDetail = { kind, id, prevView: state.view };
+  const isAct = kind === 'act';
+  const item = isAct ? activities.find(x => x.id === id) : competitions.find(x => x.id === id);
+  if (!item) return;
+
+  const backLabels = { plaza: '返回发现广场', comps: '返回 AI 赛事专区', mine: '返回我的活动' };
+  document.getElementById('detail-back-label').textContent = backLabels[state.view] || '返回发现广场';
+  document.getElementById('detail-tag').textContent = isAct ? `${item.source} · ${item.type}` : `${item.source} · ${item.format}`;
+  const imgEl = document.getElementById('detail-img');
+  imgEl.src = item.img;
+  imgEl.classList.toggle('is-wide-banner', item.id === 'pm2');
+  document.getElementById('detail-title').textContent = item.title;
+  document.getElementById('detail-desc').textContent = item.desc;
+
+  document.getElementById('detail-info-list').innerHTML = isAct ? `
+    <div class="ev-info-row">
+      <div class="ev-info-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
+      <div class="ev-info-text"><b>${item.dateLabel}（${item.week}） · ${item.time}</b><span>当前状态：${item.status}</span></div>
+    </div>
+    <div class="ev-info-row">
+      <div class="ev-info-ico"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg></div>
+      <div class="ev-info-text"><b>${item.loc}</b><span>主办方：${item.host} · ${item.count} 人参与</span></div>
+    </div>
+  ` : `
+    <div class="ev-info-row">
+      <div class="ev-info-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
+      <div class="ev-info-text"><b>赛程时间：${item.date}</b><span>当前状态：${item.status} · ${item.format}</span></div>
+    </div>
+    <div class="ev-info-row">
+      <div class="ev-info-ico"><svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
+      <div class="ev-info-text"><b>${item.source} · AI 护照可核验</b><span>以项目交付与现场演示完成能力认证</span></div>
+    </div>
+  `;
+
+  const cta = document.getElementById('detail-cta');
+  if (isAct) {
+    cta.textContent = item.joined ? '已报名 · 点击取消' : '立即报名参加';
+    cta.classList.toggle('is-joined', item.joined);
+  } else {
+    cta.textContent = '报名参加赛事 →';
+    cta.classList.remove('is-joined');
+  }
+
+  document.querySelector('.discover-head').hidden = true;
+  document.getElementById('view-plaza').hidden = true;
+  document.getElementById('view-comps').hidden = true;
+  document.getElementById('view-mine').hidden = true;
+  document.getElementById('view-detail').hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function closeDetailPage() {
+  const prev = (state.activeDetail && state.activeDetail.prevView) || state.view || 'plaza';
+  state.activeDetail = null;
+  switchView(prev);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.addEventListener('click', (e) => {
+  window.parent.postMessage({ type: 'events:interact' }, '*');
+  const vw = e.target.closest('[data-view]');
+  if (vw) { switchView(vw.dataset.view); return; }
+  const cat = e.target.closest('[data-cat]');
+  if (cat) { state.actCat = cat.dataset.cat; state.actPage = 1; renderTimeline(); return; }
+  const pgBtn = e.target.closest('[data-act-page]');
+  if (pgBtn && !pgBtn.disabled) {
+    state.actPage = Number(pgBtn.dataset.actPage);
+    renderTimeline();
+    const feedBar = document.querySelector('.feed-bar');
+    if (feedBar) feedBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  if (e.target.closest('[data-jump-comps]')) { switchView('comps'); return; }
+  const cf = e.target.closest('[data-comp-filter]');
+  if (cf) { state.compFilter = cf.dataset.compFilter; renderCompFull(); return; }
+  const mn = e.target.closest('[data-mine]');
+  if (mn) {
+    state.mineTab = mn.dataset.mine;
+    document.querySelectorAll('[data-mine]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mine === state.mineTab)));
+    renderMine();
+    return;
+  }
+  if (e.target.id === 'btn-all-comps') { switchView('comps'); return; }
+  if (e.target.id === 'rail-host-btn' || e.target.id === 'btn-publish') { showToast('原型演示：已打开发起活动向导'); return; }
+  const act = e.target.closest('[data-open-act]');
+  if (act) { openDetailPage('act', act.dataset.openAct); return; }
+  const comp = e.target.closest('[data-open-comp]');
+  if (comp) { openDetailPage('comp', comp.dataset.openComp); return; }
+});
+
+document.getElementById('detail-back').onclick = closeDetailPage;
+
+document.getElementById('detail-cta').onclick = () => {
+  if (!state.activeDetail) return;
+  if (state.activeDetail.kind === 'act') {
+    const a = activities.find(x => x.id === state.activeDetail.id);
+    if (!a) return;
+    a.joined = !a.joined;
+    const prev = state.activeDetail.prevView;
+    openDetailPage('act', a.id);
+    state.activeDetail.prevView = prev;
+    renderTimeline();
+    renderMine();
+    showToast(a.joined ? '已报名活动：' + a.title : '已取消报名');
+  } else {
+    const c = competitions.find(x => x.id === state.activeDetail.id);
+    showToast('已提交参赛意向：' + (c ? c.title : ''));
+  }
+};
+
+document.getElementById('act-search').addEventListener('input', (e) => { state.actQuery = e.target.value; state.actPage = 1; renderTimeline(); });
+
+renderTimeline();
+renderCompRail();
+renderCompFull();
+renderMine();
+
+/* Adaptive Sticky Rail: sticks before top gets clipped, or reveals full height smoothly on shorter viewports */
+(function initSmartStickyRail() {
+  const rail = document.querySelector('.comp-rail');
+  if (!rail) return;
+  const TOP_GAP = 24;
+  const BOT_GAP = 24;
+  let lastY = window.scrollY;
+  let currentTop = TOP_GAP;
+
+  function update() {
+    if (window.innerWidth <= 1080) {
+      rail.style.top = '';
+      return;
+    }
+    const vh = window.innerHeight;
+    const rh = rail.offsetHeight;
+    if (rh + TOP_GAP + BOT_GAP <= vh) {
+      currentTop = TOP_GAP;
+    } else {
+      const minTop = vh - rh - BOT_GAP;
+      const dy = window.scrollY - lastY;
+      currentTop = Math.max(minTop, Math.min(TOP_GAP, currentTop - dy));
+    }
+    rail.style.top = currentTop + 'px';
+    lastY = window.scrollY;
+  }
+
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
+  requestAnimationFrame(update);
+})();
+</script>
+</body>
+</html>

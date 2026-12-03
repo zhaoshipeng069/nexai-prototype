@@ -1,0 +1,2299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>实战上课工作台 · 奈势 AI</title>
+  <link rel="stylesheet" href="./misans.css?v=5" />
+  <style>
+    :root {
+      --bg: #F6F7FB;
+      --surface: #FFFFFF;
+      --surface-soft: #F9FAFD;
+      --ink: #151622;
+      --ink-2: #4C5167;
+      --muted: #8489A0;
+      --accent: #6351E8;
+      --accent-hover: #5240D9;
+      --accent-soft: #F0EDFF;
+      --done: #1E8755;
+      --done-soft: #EAF8F1;
+      --amber: #C97A10;
+      --amber-soft: #FFF5E5;
+      --danger: #C93A4E;
+      --line: rgba(21, 22, 34, 0.08);
+      --line-strong: rgba(21, 22, 34, 0.13);
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --ease: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea { font: inherit; color: inherit; }
+    [hidden] { display: none !important; }
+
+    /* ======================================================================
+       App Frame: Single Clean Topbar + Docked 3-Zone Workspace (Zero Overlay!)
+       ====================================================================== */
+    .classroom-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(50% 40% at 15% 5%, rgba(168, 158, 255, 0.07) 0%, transparent 65%),
+        radial-gradient(45% 38% at 88% 8%, rgba(136, 198, 255, 0.07) 0%, transparent 65%),
+        var(--bg);
+    }
+
+    /* Single Unified Top Bar (Kills duplicate 返回 / 返回项目!) */
+    .top-bar {
+      height: 54px;
+      flex-shrink: 0;
+      padding: 0 18px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 20;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 12px 0 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: #FFFFFF;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+    .back-pill:hover { border-color: rgba(99, 81, 232, 0.35); color: var(--accent); background: #FAF9FF; }
+
+    .outline-toggle {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .outline-toggle:hover { border-color: rgba(99, 81, 232, 0.3); color: var(--accent); }
+
+    .top-crumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .top-project-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-progress-chip {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--done-soft);
+      color: var(--done);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--line-strong);
+      background: #FFFFFF;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .top-btn:hover { border-color: rgba(99, 81, 232, 0.3); color: var(--accent); }
+    .top-btn.is-starred { background: #FFF8E6; border-color: rgba(217, 152, 20, 0.35); color: #C27803; }
+    .top-btn.is-ai-open { background: var(--accent-soft); border-color: rgba(99, 81, 232, 0.32); color: var(--accent); }
+
+    .ai-credit-mini {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(99, 81, 232, 0.12);
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Mobile Horizontal Stepper Strip (Zero Slide-Over Drawer on Phones!) */
+    .mobile-stepper {
+      display: none;
+      flex-shrink: 0;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--line);
+      padding: 8px 12px;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .mobile-stepper::-webkit-scrollbar { display: none; }
+    .m-step-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .m-step-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .m-step-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.45;
+    }
+    .m-step-chip.is-done .m-step-dot { background: var(--done); opacity: 1; }
+    .m-step-chip.is-active .m-step-dot { background: #FFFFFF; opacity: 1; }
+
+    /* ======================================================================
+       Docked 3-Column Body (Push Layout, Never Overlaps Content!)
+       ====================================================================== */
+    .workspace-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Left Docked Outline Rail */
+    .outline-rail {
+      width: 244px;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.86);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 16px 12px 24px;
+      transition: width 0.24s var(--ease), padding 0.24s var(--ease), opacity 0.2s ease;
+    }
+    .outline-rail.is-collapsed {
+      width: 0;
+      padding-left: 0;
+      padding-right: 0;
+      border-right: 0;
+      opacity: 0;
+      overflow: hidden;
+    }
+
+    .outline-prog-card {
+      padding: 12px 13px;
+      border-radius: 13px;
+      background: #F7F5FF;
+      border: 1px solid rgba(99, 81, 232, 0.12);
+      margin-bottom: 14px;
+    }
+    .outline-prog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 7px;
+    }
+    .outline-prog-head b { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .prog-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(99, 81, 232, 0.14);
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7C5CF6 0%, #6351E8 100%);
+      transition: width 0.32s var(--ease);
+    }
+
+    .outline-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      padding: 8px 8px 5px;
+    }
+
+    .outline-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 11px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      cursor: pointer;
+      margin-bottom: 3px;
+      transition: all 0.16s ease;
+    }
+    .outline-item:hover { background: rgba(21, 22, 34, 0.035); }
+    .outline-item.is-active {
+      background: var(--accent-soft);
+      border-color: rgba(99, 81, 232, 0.22);
+    }
+
+    .step-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      background: #ECEEF5;
+      color: var(--ink-2);
+    }
+    .outline-item.is-done .step-badge { background: var(--done); color: #FFFFFF; }
+    .outline-item.is-active .step-badge { background: var(--accent); color: #FFFFFF; }
+    .outline-item.is-locked { opacity: 0.62; }
+    .outline-item.is-locked .step-badge { background: #ECEEF5; color: var(--muted); }
+
+    .brand-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px 4px 4px;
+      border-radius: 9px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .brand-mini:hover { background: rgba(99, 81, 232, 0.07); color: var(--accent); }
+    .brand-mini-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #7417FF 0%, #FE6702 100%);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+    .top-sep { width: 1px; height: 18px; background: var(--line-strong); flex-shrink: 0; }
+
+    .quota-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: #F5FBF8;
+      border: 1px solid rgba(30, 135, 85, 0.2);
+      color: #196842;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .outline-copy { min-width: 0; flex: 1; }
+    .outline-copy strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .outline-item.is-active .outline-copy strong { color: var(--accent); }
+    .outline-copy span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Center Learning Stage */
+    .stage-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .stage-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 24px 28px 36px;
+    }
+
+    .stage-inner {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* Sticky Bottom Action Bar (Clear Labels, Zero Mysterious '>' Icon!) */
+    .stage-footer {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line);
+      padding: 11px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .stage-footer-inner {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 11px;
+      border: 1px solid var(--line-strong);
+      background: #FFFFFF;
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { border-color: rgba(99, 81, 232, 0.35); color: var(--accent); background: #FAF9FF; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary {
+      border: 0;
+      background: linear-gradient(90deg, #7456F5 0%, #6351E8 100%);
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px -8px rgba(99, 81, 232, 0.58);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.05); color: #FFFFFF; background: linear-gradient(90deg, #7456F5 0%, #6351E8 100%); }
+    .btn-soft {
+      border-color: rgba(99, 81, 232, 0.24);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .btn-soft:hover:not(:disabled) { background: #E6E0FF; }
+    .btn-green {
+      border: 0;
+      background: var(--done);
+      color: #FFFFFF;
+    }
+    .btn-green:hover:not(:disabled) { background: #187247; color: #FFFFFF; }
+
+    .foot-right-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ======================================================================
+       Content Cards Inside Learning Stage (Unified Clean Light System)
+       ====================================================================== */
+    .step-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .stage-title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .stage-sub {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.65;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: 0 2px 12px -4px rgba(28, 32, 66, 0.05);
+      margin-bottom: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card-head h2, .card-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Step 0: Overview (Fixes Blank 任务介绍 Bug!) */
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .goal-box {
+      padding: 15px 16px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+    }
+    .goal-box span { display: block; font-size: 11.5px; font-weight: 700; color: var(--accent); margin-bottom: 5px; }
+    .goal-box b { display: block; font-size: 14px; color: var(--ink); margin-bottom: 4px; }
+    .goal-box p { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+
+    /* Step 1: Visual Slide Deck + Collapsible Knowledge Modules with Copy Buttons */
+    .slide-viewer {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: linear-gradient(135deg, #1B1834 0%, #2C2358 60%, #43318D 100%);
+      color: #FFFFFF;
+      margin-bottom: 16px;
+    }
+    .slide-stage {
+      padding: 28px 30px 24px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .slide-chip {
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #E7E2FF;
+      margin-bottom: 12px;
+    }
+    .slide-stage h3 { margin: 0 0 10px; font-size: 21px; font-weight: 700; line-height: 1.32; }
+    .slide-stage p { margin: 0; font-size: 14px; line-height: 1.7; color: rgba(255, 255, 255, 0.85); max-width: 640px; }
+    .slide-points {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .slide-pt {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .slide-pt b { display: block; font-size: 12px; color: #C9BDFF; margin-bottom: 3px; }
+    .slide-bar {
+      padding: 10px 18px;
+      background: rgba(12, 10, 26, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .slide-dots { display: flex; align-items: center; gap: 6px; }
+    .slide-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: 0;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .slide-dot.is-active { width: 20px; background: #FFFFFF; }
+    .slide-nav-btns { display: flex; align-items: center; gap: 6px; }
+    .slide-nav-btn {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .slide-nav-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .accordion-item {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .accordion-item summary {
+      list-style: none;
+      padding: 13px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .accordion-item summary::-webkit-details-marker { display: none; }
+    .accordion-body {
+      padding: 0 16px 16px;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.7;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+    .prompt-box {
+      margin-top: 10px;
+      border-radius: 11px;
+      background: #F6F5FC;
+      border: 1px solid rgba(99, 81, 232, 0.15);
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #2A2548;
+      position: relative;
+    }
+    .copy-mini-btn {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(99, 81, 232, 0.24);
+      background: #FFFFFF;
+      color: var(--accent);
+      font-family: "MiSans", sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-mini-btn:hover { background: var(--accent); color: #FFFFFF; }
+
+    /* Step 2: Video Player + Inline Quiz (Zero Interstitial Screen!) */
+    .video-shell {
+      border-radius: 16px;
+      overflow: hidden;
+      background: #141326;
+      border: 1px solid var(--line);
+      margin-bottom: 16px;
+      color: #FFFFFF;
+    }
+    .video-screen {
+      aspect-ratio: 16 / 9;
+      max-height: 360px;
+      width: 100%;
+      background: radial-gradient(60% 60% at 50% 42%, rgba(124, 92, 246, 0.32) 0%, #141326 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      position: relative;
+      cursor: pointer;
+    }
+    .play-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s ease;
+    }
+    .video-screen:hover .play-circle { transform: scale(1.06); }
+    .video-caption {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .video-sub-line {
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.45);
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .video-chapters {
+      padding: 10px 14px;
+      background: #1C1A33;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .v-chap-btn {
+      flex-shrink: 0;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .v-chap-btn.is-active { background: var(--accent); border-color: var(--accent); color: #FFFFFF; font-weight: 600; }
+
+    /* Inline Quiz Card */
+    .quiz-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .q-pill {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--line-strong);
+      background: #FFFFFF;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .q-pill.is-cur { border-color: var(--accent); background: var(--accent); color: #FFFFFF; }
+    .q-pill.is-right { border-color: rgba(30, 135, 85, 0.35); background: var(--done-soft); color: var(--done); }
+    .quiz-q { font-size: 15px; font-weight: 700; color: var(--ink); margin: 12px 0; line-height: 1.5; }
+    .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line-strong);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 13.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+    .quiz-opt:hover { border-color: rgba(99, 81, 232, 0.4); background: #FAF9FF; }
+    .quiz-opt.is-correct { border-color: var(--done); background: var(--done-soft); color: #145C39; font-weight: 600; }
+    .quiz-opt.is-wrong { border-color: var(--danger); background: #FFF2F4; color: var(--danger); }
+    .quiz-explain {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      background: #F4FBF7;
+      border: 1px solid rgba(30, 135, 85, 0.2);
+      color: #196842;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    /* Step 3: Practical Task + Responsive Rubric Cards (No Horizontal Scroll!) + AI Re-Scoring */
+    .rubric-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .rubric-tier {
+      padding: 13px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+    .rubric-tier.is-good { background: #F5FBF8; border-color: rgba(30, 135, 85, 0.2); }
+    .rubric-tier.is-great { background: #F6F3FF; border-color: rgba(99, 81, 232, 0.24); }
+    .rubric-tier b { display: block; font-size: 12.5px; margin-bottom: 5px; }
+    .rubric-tier.is-bad b { color: var(--muted); }
+    .rubric-tier.is-good b { color: var(--done); }
+    .rubric-tier.is-great b { color: var(--accent); }
+    .rubric-tier p { margin: 0; font-size: 12px; color: var(--ink-2); line-height: 1.55; }
+
+    .upload-zone {
+      border: 1.5px dashed rgba(99, 81, 232, 0.34);
+      border-radius: 14px;
+      background: #FAF9FF;
+      padding: 20px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .upload-zone:hover { background: #F3EFFF; border-color: var(--accent); }
+    .upload-zone strong { display: block; font-size: 14px; color: var(--ink); margin-bottom: 4px; }
+    .upload-zone span { display: block; font-size: 12px; color: var(--muted); }
+
+    .file-row {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid var(--line-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .file-row-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .file-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .file-meta b { display: block; font-size: 13px; color: var(--ink); }
+    .file-meta span { display: block; font-size: 11.5px; color: var(--done); }
+
+    /* AI Review Feedback Box */
+    .review-card {
+      border: 1px solid rgba(99, 81, 232, 0.22);
+      background: linear-gradient(180deg, #FAF8FF 0%, #FFFFFF 45%);
+    }
+    .score-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .score-big {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .score-big strong {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .score-grade {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--done-soft);
+      color: var(--done);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .score-delta {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .fb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .fb-box {
+      padding: 13px 14px;
+      border-radius: 13px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--ink-2);
+    }
+    .fb-box b { display: block; font-size: 12.5px; margin-bottom: 5px; }
+    .fb-box.is-pro { background: var(--done-soft); }
+    .fb-box.is-pro b { color: var(--done); }
+    .fb-box.is-con { background: var(--amber-soft); }
+    .fb-box.is-con b { color: var(--amber); }
+    .fb-box.is-tip { background: var(--accent-soft); }
+    .fb-box.is-tip b { color: var(--accent); }
+
+    .coach-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: 15px;
+      background: #FFFFFF;
+      border: 1px solid rgba(99, 81, 232, 0.2);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .coach-left { display: flex; align-items: center; gap: 11px; }
+    .coach-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .coach-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .coach-left b { display: block; font-size: 14px; color: var(--ink); }
+    .coach-left span { display: block; font-size: 12px; color: var(--ink-2); }
+
+    /* Step 4: Final Evaluation Report */
+    .finish-hero {
+      padding: 24px 26px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #211B48 0%, #3E2F8E 65%, #6351E8 100%);
+      color: #FFFFFF;
+      margin-bottom: 16px;
+    }
+    .finish-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .finish-hero h2 { margin: 0 0 6px; font-size: 22px; font-weight: 700; }
+    .finish-hero p { margin: 0; font-size: 13.5px; color: rgba(255, 255, 255, 0.84); }
+    .pipeline-steps {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .pipe-step {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pipe-step span { display: block; font-size: 10.5px; color: rgba(255, 255, 255, 0.68); margin-bottom: 2px; }
+    .pipe-step.is-done { background: rgba(46, 212, 134, 0.2); border-color: rgba(46, 212, 134, 0.45); }
+
+    .survey-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #FFF9EC;
+      border: 1px solid rgba(201, 122, 16, 0.22);
+      font-size: 13px;
+      color: #7D4E07;
+      flex-wrap: wrap;
+    }
+
+    /* ======================================================================
+       Right Docked XiaoNai Panel (对话 / 薄弱点分析 / 学习笔记 — Zero Occlusion!)
+       ====================================================================== */
+    .ai-rail {
+      width: 344px;
+      flex-shrink: 0;
+      background: #FFFFFF;
+      border-left: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: width 0.24s var(--ease), opacity 0.2s ease;
+    }
+    .ai-rail.is-collapsed {
+      width: 0;
+      border-left: 0;
+      opacity: 0;
+    }
+
+    .ai-head {
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ai-brand { display: flex; align-items: center; gap: 8px; }
+    .ai-brand img { width: 28px; height: 28px; border-radius: 9px; object-fit: cover; }
+    .ai-brand b { display: block; font-size: 13.5px; line-height: 1.2; }
+    .ai-brand small { display: block; font-size: 11px; color: var(--muted); }
+
+    .ai-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      background: #FAFBFD;
+    }
+    .ai-tab {
+      height: 30px;
+      border-radius: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ai-tab.is-active { background: #FFFFFF; color: var(--accent); box-shadow: 0 1px 4px rgba(21, 22, 34, 0.08); }
+
+    .ai-pane {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ai-msg {
+      padding: 10px 12px;
+      border-radius: 13px;
+      font-size: 13px;
+      line-height: 1.6;
+      max-width: 92%;
+    }
+    .ai-msg.is-bot { background: #F5F6FB; color: var(--ink); align-self: flex-start; border-top-left-radius: 4px; }
+    .ai-msg.is-user { background: var(--accent); color: #FFFFFF; align-self: flex-end; border-top-right-radius: 4px; }
+
+    .ai-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .ai-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(99, 81, 232, 0.22);
+      background: #FAF8FF;
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ai-chip:hover { background: var(--accent); color: #FFFFFF; }
+
+    .ai-composer {
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--line);
+      background: #FFFFFF;
+    }
+    .ai-cost-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+    .ai-cost-hint b { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .ai-input-row {
+      display: flex;
+      gap: 7px;
+    }
+    .ai-input-row input {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: #FAFBFD;
+      font-size: 13px;
+      outline: none;
+    }
+    .ai-input-row input:focus { border-color: var(--accent); background: #FFFFFF; }
+    .ai-send-btn {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .weak-card, .note-card {
+      padding: 13px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+    .weak-card b, .note-card b { display: block; font-size: 13.5px; margin-bottom: 4px; color: var(--ink); }
+    .weak-card p, .note-card p { margin: 0 0 10px; font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+    .weak-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+    /* Mobile Bottom Sheet Backdrop for XiaoNai on Small Screens */
+    .ai-mobile-scrim {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 17, 28, 0.42);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%) translateY(12px);
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: #151622;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 120;
+      transition: opacity 0.2s ease, transform 0.22s var(--ease);
+    }
+    .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ======================================================================
+       Responsive Mobile / Tablet Adaptation (Zero Side-Drawers, Zero Overflow!)
+       ====================================================================== */
+    @media (max-width: 1160px) {
+      .ai-rail {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        width: 100%;
+        height: min(76dvh, 560px);
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        border-radius: 20px 20px 0 0;
+        box-shadow: 0 -20px 50px rgba(15, 17, 28, 0.24);
+        z-index: 70;
+        transform: translateY(0);
+        transition: transform 0.26s var(--ease);
+      }
+      .ai-rail.is-collapsed {
+        width: 100%;
+        opacity: 1;
+        transform: translateY(105%);
+        pointer-events: none;
+      }
+      .ai-mobile-scrim.is-open { display: block; }
+    }
+
+    .outline-mobile-head {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .outline-mobile-head b { font-size: 14.5px; color: var(--ink); }
+    .outline-mobile-scrim {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 17, 28, 0.42);
+      backdrop-filter: blur(3px);
+      z-index: 65;
+    }
+
+    @media (max-width: 900px) {
+      .outline-mobile-head { display: flex; }
+      .outline-mobile-scrim.is-open { display: block; }
+      .outline-rail {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(292px, 84vw);
+        background: #FFFFFF;
+        border-right: 1px solid var(--line);
+        box-shadow: 18px 0 46px rgba(15, 17, 28, 0.22);
+        z-index: 75;
+        padding: 16px 14px 24px;
+        opacity: 1;
+        transform: translateX(0);
+        transition: transform 0.26s var(--ease);
+      }
+      .outline-rail.is-collapsed {
+        width: min(292px, 84vw);
+        padding: 16px 14px 24px;
+        border-right: 1px solid var(--line);
+        opacity: 1;
+        transform: translateX(-105%);
+        pointer-events: none;
+      }
+      .mobile-stepper { display: flex; }
+      .top-bar { padding: 0 10px; gap: 6px; }
+      .brand-mini span:last-child, .top-sep, .top-progress-chip, #starBtn span:last-child { display: none; }
+      .brand-mini { padding: 2px; }
+      .back-pill { padding: 0 9px 0 6px; font-size: 12px; }
+      .top-btn { padding: 0 9px; font-size: 12px; }
+      .stage-scroll { padding: 16px 16px 28px; }
+      .stage-footer { padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); }
+      .goal-grid, .rubric-cards, .fb-grid, .slide-points { grid-template-columns: 1fr; }
+      .pipeline-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stage-title { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="classroom-shell">
+    <!-- Single Unified Top Bar (Platform Sidebar Hidden; Brand + Back + Course Outline Replace It!) -->
+    <header class="top-bar">
+      <div class="top-left">
+        <button type="button" class="brand-mini" id="brandHomeBtn" title="返回奈势 AI 首页">
+          <span class="brand-mini-mark" aria-hidden="true">奈</span>
+          <span>奈势AI</span>
+        </button>
+        <span class="top-sep" aria-hidden="true"></span>
+        <button type="button" class="back-pill" id="backProjectBtn">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+          <span>返回项目</span>
+        </button>
+        <button type="button" class="outline-toggle" id="outlineToggleBtn" title="收起/展开课程目录" aria-label="收起或展开左侧课程目录">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M8 4v12"/></svg>
+        </button>
+        <div class="top-crumb">
+          <span class="top-project-name" id="topProjectName">与大模型倾诉：做一个会解梦的 AI</span>
+          <span class="top-progress-chip" id="topProgressChip">已完成 0 / 3 课时</span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <button type="button" class="top-btn" id="starBtn" aria-pressed="false">
+          <span id="starIcon">☆</span>
+          <span>收藏</span>
+        </button>
+        <button type="button" class="top-btn is-ai-open" id="aiToggleBtn" aria-pressed="true">
+          <span>小奈伴学</span>
+          <span class="ai-credit-mini" id="topCreditBadge">9,526</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Horizontal Stepper Strip -->
+    <nav class="mobile-stepper" id="mobileStepper" aria-label="课时切换"></nav>
+
+    <!-- 3-Zone Docked Workspace -->
+    <div class="workspace-body">
+      <!-- Mobile Scrim for Course Outline -->
+      <div class="outline-mobile-scrim" id="outlineMobileScrim"></div>
+
+      <!-- Left Docked Outline Rail (Mobile: Slide-in Course Directory via Topbar Toggle) -->
+      <aside class="outline-rail" id="outlineRail" aria-label="项目课程目录">
+        <div class="outline-mobile-head">
+          <b>课程目录</b>
+          <button type="button" class="outline-toggle" id="outlineCloseBtn" aria-label="关闭课程目录">✕</button>
+        </div>
+        <div class="outline-prog-card">
+          <div class="outline-prog-head">
+            <span>学习进度</span>
+            <b id="outlineProgText">2 / 3 课时 · 67%</b>
+          </div>
+          <div class="prog-track"><div class="prog-fill" id="outlineProgFill" style="width:67%"></div></div>
+        </div>
+        <div id="outlineList"></div>
+      </aside>
+
+      <!-- Center Learning Stage -->
+      <main class="stage-col">
+        <div class="stage-scroll" id="stageScroll">
+          <div class="stage-inner" id="stageInner"></div>
+        </div>
+
+        <footer class="stage-footer">
+          <div class="stage-footer-inner" id="stageFooter"></div>
+        </footer>
+      </main>
+
+      <!-- Mobile Scrim for XiaoNai Bottom Sheet -->
+      <div class="ai-mobile-scrim" id="aiMobileScrim"></div>
+
+      <!-- Right Docked XiaoNai AI Panel (Never Floating Over Content!) -->
+      <aside class="ai-rail" id="aiRail" aria-label="小奈伴学助手">
+        <div class="ai-head">
+          <div class="ai-brand">
+            <img src="./assets/mascot-xiaonai.png" alt="小奈同学" />
+            <div>
+              <b>小奈同学</b>
+              <small>Skill + 知识库纯文本答疑</small>
+            </div>
+          </div>
+          <button type="button" class="outline-toggle" id="aiCloseBtn" aria-label="收起小奈">✕</button>
+        </div>
+
+        <div class="ai-tabs" role="tablist">
+          <button type="button" class="ai-tab is-active" data-ai-tab="chat">对话</button>
+          <button type="button" class="ai-tab" data-ai-tab="weak">薄弱点 (1)</button>
+          <button type="button" class="ai-tab" data-ai-tab="notes">笔记 (2)</button>
+        </div>
+
+        <!-- Tab 1: Chat -->
+        <div class="ai-pane" id="aiPaneChat"></div>
+        <form class="ai-composer" id="aiComposer">
+          <div class="ai-cost-hint">
+            <span>提问调用课程 Skill · <b>1 积分 / 次</b></span>
+            <span>余额 <b id="aiBalText">9,526</b></span>
+          </div>
+          <div class="ai-input-row">
+            <input type="text" id="aiInput" placeholder="问小奈：如何优化原型交互或冲 90+ 分？" autocomplete="off" />
+            <button type="submit" class="ai-send-btn">发送</button>
+          </div>
+        </form>
+
+        <!-- Tab 2: Weakness Analysis -->
+        <div class="ai-pane" id="aiPaneWeak" hidden>
+          <div class="weak-card">
+            <b>当前待补强：交互闭环与状态反馈</b>
+            <p>AI 评审检测到你的原型缺少「生成中 / 复制成功」状态提示。补齐该知识点预计可让实战评分提升 +8~12 分。</p>
+            <div class="weak-actions">
+              <button type="button" class="btn btn-soft" style="height:32px;font-size:12px" id="btnWeakCard">学习知识卡片（免费）</button>
+              <button type="button" class="btn" style="height:32px;font-size:12px" id="btnWeakAsk">让小奈出 1 道练习</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Study Notes -->
+        <div class="ai-pane" id="aiPaneNotes" hidden>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="font-size:13px">我的课堂笔记</strong>
+            <button type="button" class="btn btn-soft" style="height:28px;padding:0 10px;font-size:12px" id="btnAddNote">+ 记一条</button>
+          </div>
+          <div id="notesList" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STEPS = [
+      { id: "intro", group: "项目概览", num: "0", title: "任务介绍", sub: "目标 · 交付物 · 路线", countable: false },
+      { id: "materials", group: "AI 产品实现工作坊（共 3 课时）", num: "1", title: "课程资料", sub: "核心方法论与 Prompt 模板", countable: true },
+      { id: "video", group: "AI 产品实现工作坊（共 3 课时）", num: "2", title: "课程视频与测验", sub: "12 分钟讲解 + 3 道随堂自测", countable: true },
+      { id: "task", group: "AI 产品实现工作坊（共 3 课时）", num: "3", title: "实战任务与 AI 冲分", sub: "提交 HTML 原型 · 实时评分", countable: true },
+      { id: "report", group: "结项与认证", num: "★", title: "评审结果", sub: "综合评分与 AI 护照提取", countable: false }
+    ];
+
+    const SLIDES = [
+      {
+        tag: "Slide 1 / 4 · 痛点定义",
+        title: "先找一个真实小痛点，而不是做一个「万能助手」",
+        desc: "优秀 AI 产品的第一步，是把宽泛需求收缩为「特定人群 + 具体场景 + 可验证结果」。例如把「聊天机器人」收缩为「每天起床 30 秒记录并解析梦境的 AI 梦境日记」。",
+        points: [
+          { k: "人群明确", v: "喜欢记录灵感与情绪的大学生 / 职场人" },
+          { k: "高频触发", v: "早晨醒来 1 分钟内语音或短句输入" },
+          { k: "即时反馈", v: "自动提炼意象标签 + 温柔心理映射" }
+        ]
+      },
+      {
+        tag: "Slide 2 / 4 · Prompt 架构",
+        title: "用「角色 + 约束 + 结构化输出」让模型稳定发挥",
+        desc: "不要只写「帮我解梦」，必须明确回复语气、禁用说教词汇，并强制输出 JSON 或固定分栏，确保前端页面能直接渲染为卡片。",
+        points: [
+          { k: "Role 设定", v: "温和共情的荣格心理学梦境陪伴者" },
+          { k: "安全护栏", v: "不做医疗诊断，避免封建迷信断语" },
+          { k: "固定字段", v: "核心意象 / 情绪光谱 / 今日温柔建议" }
+        ]
+      },
+      {
+        tag: "Slide 3 / 4 · 交互闭环",
+        title: "从「问答」升级为「可体验的产品闭环」",
+        desc: "本次实战最容易扣分的点，是只停留在输入框问答。加上示例梦境一键填充、生成态加载提示与一键复制/保存卡片，才算完整可展示原型。",
+        points: [
+          { k: "零门槛首屏", v: "预置 3 个典型梦境示例，点一下就能试" },
+          { k: "状态可感知", v: "点击生成后展示解析进度与完成提示" },
+          { k: "结果可带走", v: "支持一键复制结果或保存进历史日记" }
+        ]
+      },
+      {
+        tag: "Slide 4 / 4 · 交付自检",
+        title: "提交 HTML 原型前的 30 秒高分自检清单",
+        desc: "AI 评审会对照评分细则逐项核验你的 HTML 原型。提交前确保单文件双击可打开、核心按钮全部有真实状态反馈。",
+        points: [
+          { k: "可运行", v: "单文件 HTML 无报错，桌面与手机均不溢出" },
+          { k: "有闭环", v: "输入 → 解析 → 复制 / 收藏全流程走通" },
+          { k: "有亮点", v: "界面干净有温度，信息层次一眼看懂" }
+        ]
+      }
+    ];
+
+    const QUIZ = [
+      {
+        q: "1. 在定义首版 AI 产品原型时，以下哪项做法最容易做出高分可展示作品？",
+        opts: [
+          "做一个涵盖办公、学习、情感、编程的超级全能 AI 助手",
+          "聚焦单个具体场景（如晨间 30 秒 AI 梦境日记），把输入→解析→保存闭环做完整",
+          "先把后端数据库和登录注册做完，主功能留到最后再补"
+        ],
+        ans: 1,
+        exp: "聚焦单一高频场景并把「输入 → AI 处理 → 结果输出与留存」闭环做透，是 AI 原型评审最核心的高分标准。"
+      },
+      {
+        q: "2. 上一轮 AI 评审指出「点击生成/复制按钮后无明显反馈」，最有效的改进方式是？",
+        opts: [
+          "把按钮放大两倍，颜色改成纯红色",
+          "为每个关键操作补齐明确状态反馈（如解析中动画、结果卡片展开、复制成功轻提示）",
+          "去掉复制按钮，只保留静态文字介绍"
+        ],
+        ans: 1,
+        exp: "完整的前端状态反馈能让评委和用户真实感知到闭环已完成，直接解决「停留在问答阶段」的扣分项。"
+      },
+      {
+        q: "3. 为了让不熟悉的新用户打开你的 HTML 原型就能 5 秒体验到价值，最推荐加入什么设计？",
+        opts: [
+          "一屏 800 字的产品说明书",
+          "2~3 个可一键填入的示例输入胶囊，点击即可体验完整生成效果",
+          "强制弹出 5 步新手引导遮罩"
+        ],
+        ans: 1,
+        exp: "示例输入胶囊能消除「空白输入框焦虑」，让任何评委在 5 秒内完成首次完整体验。"
+      }
+    ];
+
+    const state = {
+      projectTitle: "与大模型倾诉：做一个会解梦的 AI",
+      activeStep: "materials",
+      completedSteps: new Set(),
+      slideIdx: 0,
+      videoPlaying: false,
+      videoChap: 0,
+      quizIdx: 0,
+      quizAnswers: {},
+      quizSubmitted: false,
+      uploadedFile: null,
+      uploadVersion: 0,
+      hasSubmittedTask: false,
+      freeReReviewLeft: 2,
+      score: null,
+      scoreDelta: 0,
+      reviewRound: 0,
+      isScoring: false,
+      credits: 9526,
+      starred: false,
+      surveyDismissed: false,
+      aiTab: "chat",
+      chatHistory: [
+        { role: "bot", text: "你好！我是小奈同学。我已关联当前项目的课程知识库与评分细则。学习过程中有任何卡点，都可以随时在这里问我（纯文本答疑 1 积分/次）。" }
+      ],
+      notes: [
+        { title: "学习起点提示", body: "可按顺序完成课程资料 → 课程视频与测验 → 实战任务上传，首次 AI 评审免费，提交后还附赠 2 次免费复评机会。" }
+      ]
+    };
+
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("is-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 2400);
+    }
+
+    function syncCredits() {
+      const fmt = state.credits.toLocaleString("zh-CN");
+      document.getElementById("topCreditBadge").textContent = fmt;
+      document.getElementById("aiBalText").textContent = fmt;
+    }
+
+    function syncProgress() {
+      const countable = STEPS.filter((s) => s.countable);
+      const done = countable.filter((s) => state.completedSteps.has(s.id)).length;
+      const pct = Math.round((done / countable.length) * 100);
+      document.getElementById("topProgressChip").textContent = `已完成 ${done} / ${countable.length} 课时`;
+      document.getElementById("outlineProgText").textContent = `${done} / ${countable.length} 课时 · ${pct}%`;
+      document.getElementById("outlineProgFill").style.width = `${pct}%`;
+    }
+
+    function renderOutline() {
+      syncProgress();
+      let html = "";
+      let lastGroup = "";
+      STEPS.forEach((s) => {
+        if (s.group !== lastGroup) {
+          html += `<div class="outline-group-label">${s.group}</div>`;
+          lastGroup = s.group;
+        }
+        const isLocked = s.id === "report" && !state.hasSubmittedTask;
+        const isDone = state.completedSteps.has(s.id) || (s.id === "report" && state.hasSubmittedTask);
+        const isAct = state.activeStep === s.id;
+        const subText = s.id === "report"
+          ? (state.hasSubmittedTask ? `当前评分 ${state.score} 分 · 点击查看` : "提交实战任务后解锁")
+          : s.sub;
+        html += `
+          <button type="button" class="outline-item ${isAct ? "is-active" : ""} ${isDone ? "is-done" : ""} ${isLocked ? "is-locked" : ""}" data-step="${s.id}">
+            <span class="step-badge">${isLocked ? "🔒" : isDone && !isAct ? "✓" : s.num}</span>
+            <span class="outline-copy">
+              <strong>${s.title}</strong>
+              <span>${subText}</span>
+            </span>
+          </button>
+        `;
+      });
+      document.getElementById("outlineList").innerHTML = html;
+
+      document.getElementById("mobileStepper").innerHTML = STEPS.map((s) => {
+        const isLocked = s.id === "report" && !state.hasSubmittedTask;
+        const isDone = state.completedSteps.has(s.id);
+        const isAct = state.activeStep === s.id;
+        return `
+          <button type="button" class="m-step-chip ${isAct ? "is-active" : ""} ${isDone ? "is-done" : ""}" data-step="${s.id}">
+            <span class="m-step-dot"></span>
+            <span>${isLocked ? "🔒 " : ""}${s.title}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderStage() {
+      const inner = document.getElementById("stageInner");
+      const footer = document.getElementById("stageFooter");
+      const step = state.activeStep;
+
+      if (step === "intro") {
+        inner.innerHTML = `
+          <span class="step-kicker">项目概览 · 约 55 分钟</span>
+          <h1 class="stage-title">${state.projectTitle}</h1>
+          <p class="stage-sub">从身边一个真实小问题出发，经历「痛点收敛 → Prompt 结构化设计 → 单文件可交互 HTML 原型 → AI 评审冲高分」完整链路，产出一份可在线展示、可写入 AI 护照的真实作品。</p>
+
+          <div class="goal-grid">
+            <div class="goal-box">
+              <span>01 · 你会掌握</span>
+              <b>场景收敛与 Prompt 工程</b>
+              <p>把模糊想法变成结构化输出协议，让 AI 回复稳定、有温度、可直接渲染。</p>
+            </div>
+            <div class="goal-box">
+              <span>02 · 你会交付</span>
+              <b>可交互 HTML 产品原型</b>
+              <p>含示例输入、解析状态反馈与结果复制闭环，手机与电脑均可流畅打开体验。</p>
+            </div>
+            <div class="goal-box">
+              <span>03 · 评审与沉淀</span>
+              <b>AI 逐项评分 + 能力护照</b>
+              <p>首次 AI 评审免费，支持针对扣分点多轮打磨冲高分，达标作品一键写入 AI 护照。</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>本节学习路线</h2>
+              <span style="font-size:12px;color:var(--muted)">共 3 个实战课时 + 终审报告</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px;color:var(--ink-2)">
+              <div><strong style="color:var(--ink)">第 1 课时 · 课程资料：</strong>4 页核心幻灯片 + 可一键复制的解梦 Prompt 模板。</div>
+              <div><strong style="color:var(--ink)">第 2 课时 · 课程视频与测验：</strong>12 分钟分章讲解 + 页面内嵌 3 道随堂自测（免二次跳转）。</div>
+              <div><strong style="color:var(--ink)">第 3 课时 · 实战任务与冲分：</strong>对照三档评分卡片上传 HTML 原型，查看 AI 逐项反馈并冲刺 90+ 分。</div>
+            </div>
+          </div>
+        `;
+        footer.innerHTML = `
+          <span style="font-size:12.5px;color:var(--muted)">准备好开始了吗？随时可点右上角「小奈伴学」提问</span>
+          <button type="button" class="btn btn-primary" data-go-step="materials">进入第 1 课时：课程资料 →</button>
+        `;
+      } else if (step === "materials") {
+        const sl = SLIDES[state.slideIdx];
+        inner.innerHTML = `
+          <span class="step-kicker">第 1 / 3 课时 · 课程资料</span>
+          <h1 class="stage-title">AI 产品实现工作坊 — 核心概要与模板</h1>
+          <p class="stage-sub">先花 3 分钟翻完 4 页核心幻灯片，再直接复制下方结构化 Prompt 模板用于你的原型实战。</p>
+
+          <div class="slide-viewer">
+            <div class="slide-stage">
+              <div>
+                <span class="slide-chip">${sl.tag}</span>
+                <h3>${sl.title}</h3>
+                <p>${sl.desc}</p>
+              </div>
+              <div class="slide-points">
+                ${sl.points.map((pt) => `<div class="slide-pt"><b>${pt.k}</b>${pt.v}</div>`).join("")}
+              </div>
+            </div>
+            <div class="slide-bar">
+              <div class="slide-dots">
+                ${SLIDES.map((_, i) => `<button type="button" class="slide-dot ${i === state.slideIdx ? "is-active" : ""}" data-slide="${i}" aria-label="第 ${i + 1} 页"></button>`).join("")}
+              </div>
+              <div class="slide-nav-btns">
+                <button type="button" class="slide-nav-btn" data-slide-dir="-1">← 上一页</button>
+                <button type="button" class="slide-nav-btn" data-slide-dir="1">下一页 →</button>
+              </div>
+            </div>
+          </div>
+
+          <details class="accordion-item" open>
+            <summary><span>1. 可直接复用的「AI 梦境解析」结构化 Prompt 模板</span><span style="font-size:12px;color:var(--accent)">含复制按钮</span></summary>
+            <div class="accordion-body">
+              将以下 Prompt 填入你的原型调用逻辑中，可保证输出稳定、温柔、结构清晰：
+              <div class="prompt-box" id="promptTpl1">
+                <button type="button" class="copy-mini-btn" data-copy="promptTpl1">一键复制</button>
+你是一位温和、共情的梦境陪伴者。请根据用户描述的梦境，严格按以下 3 个板块输出（总字数 180 字内，不做医疗诊断、不使用迷信词汇）：
+1. 【核心意象】提炼 2~3 个关键意象标签；
+2. 【情绪解码】温柔回应梦境背后可能反映的近期压力或渴望；
+3. 【今日微行动】给出 1 条 5 分钟内可完成的小建议。
+              </div>
+            </div>
+          </details>
+
+          <details class="accordion-item">
+            <summary><span>2. 原型交互闭环自检清单（避免评审扣分）</span><span style="font-size:12px;color:var(--muted)">展开查看</span></summary>
+            <div class="accordion-body">
+              ① <strong>首屏有示例：</strong>至少预置 2 个典型梦境按钮，点击即自动填充并体验。<br>
+              ② <strong>操作有反馈：</strong>点击「开始解梦」展示加载状态；点击「复制/保存日记」弹出明确成功提示。<br>
+              ③ <strong>双端自适应：</strong>手机端单列排版，按钮高度 ≥ 40px，不出现横向滚动条。
+            </div>
+          </details>
+        `;
+        footer.innerHTML = `
+          <button type="button" class="btn" data-go-step="intro">← 任务介绍</button>
+          <div class="foot-right-group">
+            <button type="button" class="btn btn-soft" id="btnWhiteboard">白板讲解</button>
+            <button type="button" class="btn btn-primary" data-complete-next="materials:video">完成本节，继续 →</button>
+          </div>
+        `;
+      } else if (step === "video") {
+        const chaps = [
+          { t: "00:00", name: "痛点收敛示范", sub: "「不要做大而全的聊天框，先做一个 30 秒能走通的小闭环」" },
+          { t: "04:15", name: "结构化 Prompt 调试", sub: "「强制 3 个输出字段后，前端卡片渲染稳定性立刻提升到 99%」" },
+          { t: "08:30", name: "HTML 原型生成与状态反馈", sub: "「给生成和复制加上真实状态提示，这是拿 90+ 分的关键细节」" }
+        ];
+        const curChap = chaps[state.videoChap];
+        const q = QUIZ[state.quizIdx];
+        const picked = state.quizAnswers[state.quizIdx];
+        const answeredCount = Object.keys(state.quizAnswers).length;
+        const isLastQ = state.quizIdx === QUIZ.length - 1;
+
+        inner.innerHTML = `
+          <span class="step-kicker">第 2 / 3 课时 · 课程视频 + 随堂测验</span>
+          <h1 class="stage-title">课程视频与随堂自测</h1>
+          <p class="stage-sub">视频下方直接内嵌随堂测验（省去「共 N 题 → 开始答题」中间页），答完最后一题即可保存并提交。</p>
+
+          <div class="video-shell">
+            <div class="video-screen" id="videoScreen">
+              <div class="play-circle">${state.videoPlaying ? "❚❚" : "▶"}</div>
+              <div class="video-caption">${state.videoPlaying ? "正在播放：" : "点击播放："}${curChap.name}（${curChap.t} / 12:18）</div>
+              <div class="video-sub-line">字幕：${curChap.sub}</div>
+            </div>
+            <div class="video-chapters">
+              ${chaps.map((c, i) => `<button type="button" class="v-chap-btn ${i === state.videoChap ? "is-active" : ""}" data-vchap="${i}">${c.t} ${c.name}</button>`).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>随堂自测（已选 ${answeredCount} / ${QUIZ.length} 题${state.quizSubmitted ? " · ✓ 已提交" : ""}）</h3>
+              <div class="quiz-pills">
+                ${QUIZ.map((item, idx) => {
+                  const ans = state.quizAnswers[idx];
+                  const cls = idx === state.quizIdx ? "is-cur" : (state.quizSubmitted && ans === item.ans) || (!state.quizSubmitted && ans !== undefined) ? "is-right" : "";
+                  return `<button type="button" class="q-pill ${cls}" data-qidx="${idx}">${idx + 1}</button>`;
+                }).join("")}
+              </div>
+            </div>
+            <div class="quiz-q">${q.q}</div>
+            <div class="quiz-opts">
+              ${q.opts.map((opt, oIdx) => {
+                let cls = "";
+                let tag = "";
+                if (state.quizSubmitted) {
+                  if (oIdx === q.ans) { cls = "is-correct"; tag = "✓ 正确"; }
+                  else if (oIdx === picked) { cls = "is-wrong"; tag = "✗ 误选"; }
+                } else if (oIdx === picked) {
+                  cls = "is-correct"; tag = "已选";
+                }
+                return `<button type="button" class="quiz-opt ${cls}" data-qopt="${oIdx}"><span>${String.fromCharCode(65 + oIdx)}. ${opt}</span><span>${tag}</span></button>`;
+              }).join("")}
+            </div>
+            ${state.quizSubmitted ? `<div class="quiz-explain"><strong>解析：</strong>${q.exp}</div>` : ""}
+            <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn" id="btnPrevQ" ${state.quizIdx === 0 ? "disabled" : ""}>上一题</button>
+              <div style="display:flex;gap:8px">
+                ${!state.quizSubmitted ? `<button type="button" class="btn" id="btnQuizDraft">仅保存草稿</button>` : ""}
+                ${!isLastQ
+                  ? `<button type="button" class="btn btn-soft" id="btnNextQ">下一题 →</button>`
+                  : `<button type="button" class="btn btn-primary" id="btnSubmitQuiz">${state.quizSubmitted ? "重新提交测验" : "保存并提交测验"}</button>`}
+              </div>
+            </div>
+          </div>
+        `;
+        footer.innerHTML = `
+          <button type="button" class="btn" data-go-step="materials">← 课程资料</button>
+          <button type="button" class="btn btn-primary" data-complete-next="video:task">进入实战任务 →</button>
+        `;
+      } else if (step === "task") {
+        const isSubmitted = state.hasSubmittedTask;
+        const isV2 = state.reviewRound >= 2;
+        const rescoreLabel = state.freeReReviewLeft > 0
+          ? `AI 复评冲高分（剩余 ${state.freeReReviewLeft} 次免费）`
+          : `AI 复评冲高分（消耗 100 积分）`;
+
+        inner.innerHTML = `
+          <span class="step-kicker">第 3 / 3 课时 · 实战任务</span>
+          <h1 class="stage-title">实战任务提交与 AI 评审</h1>
+          <p class="stage-sub">请按要求上传你的作品附件；首次提交即可获得完整 AI 逐项评分与改进建议。</p>
+
+          ${!isSubmitted ? `
+            <div class="quota-banner">
+              <span><strong>✓ 权益说明：</strong>本实战任务<strong>首次 AI 评审免费</strong>，提交后另附赠 <strong>2 次免费复评</strong> 帮你迭代冲高分（超出后 100 积分/次）。</span>
+            </div>
+          ` : `
+            <!-- AI Structured Review Feedback Card (Unlocked AFTER First Submission!) -->
+            <div class="card review-card">
+              <div class="score-banner">
+                <div>
+                  <div style="font-size:12px;color:var(--muted);margin-bottom:4px">第 ${state.reviewRound} 轮 AI 作业评审结果</div>
+                  <div class="score-big">
+                    <strong>${state.score}</strong>
+                    <span style="font-size:13px;color:var(--muted)">/ 100 分</span>
+                    <span class="score-grade">${state.score >= 90 ? "卓越" : "优秀"}</span>
+                    ${state.scoreDelta > 0 ? `<span class="score-delta">↑ 较上轮 +${state.scoreDelta} 分</span>` : ""}
+                  </div>
+                </div>
+                <button type="button" class="btn btn-soft" id="btnAskFix" style="height:34px;font-size:12.5px">让小奈按建议帮我改 →</button>
+              </div>
+              <div class="fb-grid">
+                <div class="fb-box is-pro">
+                  <b>✓ 优点</b>
+                  ${isV2 ? "交互闭环与状态反馈完整，桌面与手机端均能流畅打开体验。" : "场景切入真实明确，核心交互路径清晰，已达标完成原型交付。"}
+                </div>
+                <div class="fb-box is-con">
+                  <b>! 缺点</b>
+                  ${isV2 ? "历史记录区可进一步补充标签筛选功能，冲击 98+ 满分。" : "「生成」与「复制」操作点击后缺少明确的状态反馈提示，用户较难确认闭环已完成。"}
+                </div>
+                <div class="fb-box is-tip">
+                  <b>✦ 改进意见</b>
+                  ${isV2 ? "已具备优秀作品集展示水准，可直接点击下方「提交终审并查看报告」沉淀进 AI 护照。" : "为关键按钮补齐「处理中 / 已复制 ✓」状态反馈后重新上传，点击复评预计可提升至 94 分。"}
+                </div>
+              </div>
+            </div>
+          `}
+
+          <!-- Responsive 3-Tier Rubric Cards (Replaces Unreadable 4-Col Horizontal Table!) -->
+          <div class="card">
+            <div class="card-head">
+              <h3>评分指标：作品完整性与可体验性</h3>
+              <span style="font-size:12px;color:var(--accent);font-weight:600">附件上传 · HTML 格式 · 必答</span>
+            </div>
+            <div class="rubric-cards">
+              <div class="rubric-tier is-bad">
+                <b>未达标（&lt; 60 分）</b>
+                <p>提交非 HTML 文件、打开报错白屏，或仅有静态文字无法交互。</p>
+              </div>
+              <div class="rubric-tier is-good">
+                <b>达标（60–84 分）</b>
+                <p>页面可正常打开并走通基础输入→输出流程，界面清晰无明显错乱。</p>
+              </div>
+              <div class="rubric-tier is-great">
+                <b>优秀 / 卓越（85–100 分）</b>
+                <p>有首屏示例引导、完整状态反馈与结果复制闭环，手机电脑皆流畅。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upload Area -->
+          <div class="card">
+            <div class="card-head">
+              <h3>上传实战作品附件</h3>
+              <span style="font-size:12px;color:var(--muted)">最多 10 个文件 · 单文件 ≤ 50MB</span>
+            </div>
+            <div class="upload-zone" id="uploadZone" role="button" tabindex="0">
+              <strong>${state.uploadedFile ? `点击重新上传迭代版本（将模拟上传 v${state.uploadVersion + 1}.html）` : "点击或拖拽附件到此处上传（模拟上传 v1.html）"}</strong>
+              <span>支持随时「仅保存草稿」，确认完成后再点「保存并提交评审」</span>
+            </div>
+            ${state.uploadedFile ? `
+              <div class="file-row">
+                <div class="file-row-left">
+                  <span class="file-icon">HTML</span>
+                  <div class="file-meta">
+                    <b>${state.uploadedFile}</b>
+                    <span>✓ 已上传 · 待评审 / 已就绪</span>
+                  </div>
+                </div>
+                <button type="button" class="btn" style="height:30px;padding:0 10px;font-size:12px" id="btnPreviewProto">预览文件</button>
+              </div>
+            ` : ""}
+          </div>
+
+          <!-- Docked Clean AI Coaching Strip (Never Covered by Floating Mascot!) -->
+          <div class="coach-strip">
+            <div class="coach-left">
+              <div class="coach-avatar"><img src="./assets/mascot-xiaonai.png" alt="AI 教练" /></div>
+              <div>
+                <b>AI 教练 1 对 1 跟练</b>
+                <span>逐步引导完成实战，成果传回后提交评审</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-soft" id="btnCoachStart" style="height:34px">AI 教练跟练</button>
+          </div>
+        `;
+        footer.innerHTML = !isSubmitted ? `
+          <button type="button" class="btn" id="btnSaveDraft">仅保存草稿</button>
+          <div class="foot-right-group">
+            <button type="button" class="btn btn-primary" id="btnFirstSubmit" ${state.isScoring ? "disabled" : ""}>
+              ${state.isScoring ? "AI 首次评审中…" : "保存并提交评审（首次免费）"}
+            </button>
+          </div>
+        ` : `
+          <button type="button" class="btn" id="btnSaveDraft">仅保存草稿</button>
+          <div class="foot-right-group">
+            <button type="button" class="btn btn-soft" id="btnReScore" ${state.isScoring ? "disabled" : ""}>
+              ${state.isScoring ? "AI 逐项复评中…" : rescoreLabel}
+            </button>
+            <button type="button" class="btn btn-primary" id="btnFinalSubmit">提交终审并查看报告 →</button>
+          </div>
+        `;
+      } else {
+        inner.innerHTML = `
+          <div class="finish-hero">
+            <div class="finish-top">
+              <div>
+                <h2>项目实战已完成！系统已为你打包全部产出</h2>
+                <p>你的 HTML 产品原型与 AI 评审记录已核验，可一键沉淀为个人 AI 护照能力证据卡。</p>
+              </div>
+              <button type="button" class="btn" id="btnExtractPassport" style="background:#FFFFFF;color:var(--accent);border:0;height:40px;padding:0 18px;font-weight:700">
+                马上提取到 AI 护照 →
+              </button>
+            </div>
+            <div class="pipeline-steps">
+              <div class="pipe-step is-done"><span>STEP 01</span>✓ 项目实战已完成</div>
+              <div class="pipe-step is-done"><span>STEP 02</span>✓ AI 综合评分 ${state.score} 分</div>
+              <div class="pipe-step"><span>STEP 03</span>一键提取展示作品</div>
+              <div class="pipe-step"><span>STEP 04</span>生成可核验能力护照</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="score-banner">
+              <div>
+                <div style="font-size:12px;color:var(--muted);margin-bottom:4px">项目综合评审报告</div>
+                <div class="score-big">
+                  <strong>${state.score}</strong>
+                  <span style="font-size:13px;color:var(--muted)">满分 100 分</span>
+                  <span class="score-grade">${state.score >= 90 ? "卓越认证" : "优秀认证"}</span>
+                </div>
+              </div>
+              <button type="button" class="btn btn-soft" data-go-step="task">继续打磨作业冲更高分</button>
+            </div>
+            <p style="margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.75">
+              你完整走通了《${state.projectTitle}》的痛点定义、结构化 Prompt 设计与单文件原型交付。作品具备真实交互闭环与清晰的视觉层次，已达到写入「奈势 AI 护照」的项目级实战标准。
+            </p>
+          </div>
+
+          ${!state.surveyDismissed ? `
+            <div class="survey-strip" id="surveyStrip">
+              <span><strong>Hi 同学！</strong> AI 老师刚为你批改完作业，花 10 秒评价本次上课体验即可领 <strong>+10 积分</strong></span>
+              <div style="display:flex;gap:8px">
+                <button type="button" class="btn btn-soft" style="height:30px;font-size:12px" id="btnSurveyReward">点赞领 +10 积分</button>
+                <button type="button" class="btn" style="height:30px;font-size:12px" id="btnSurveyClose">收起</button>
+              </div>
+            </div>
+          ` : ""}
+        `;
+        footer.innerHTML = `
+          <button type="button" class="btn" data-go-step="task">← 返回实战任务</button>
+          <button type="button" class="btn btn-green" id="btnFooterPassport">前往 AI 护照查看成果 →</button>
+        `;
+      }
+      document.getElementById("stageScroll").scrollTop = 0;
+    }
+
+    function renderChat() {
+      const box = document.getElementById("aiPaneChat");
+      box.innerHTML = state.chatHistory.map((m) => `
+        <div class="ai-msg ${m.role === "user" ? "is-user" : "is-bot"}">${m.text}</div>
+      `).join("") + `
+        <div class="ai-chips">
+          <button type="button" class="ai-chip" data-quick-ask="怎么把按钮状态反馈补齐冲 94 分？">怎么补状态反馈冲 94 分？</button>
+          <button type="button" class="ai-chip" data-quick-ask="帮我检查 HTML 手机端适配要点">手机端适配检查要点</button>
+        </div>
+      `;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderNotes() {
+      document.getElementById("notesList").innerHTML = state.notes.map((n) => `
+        <div class="note-card">
+          <b>${n.title}</b>
+          <p style="margin:0">${n.body}</p>
+        </div>
+      `).join("");
+      document.querySelector('[data-ai-tab="notes"]').textContent = `笔记 (${state.notes.length})`;
+    }
+
+    function askXiaoNai(text) {
+      const q = (text || "").trim();
+      if (!q) return;
+      state.credits = Math.max(0, state.credits - 1);
+      syncCredits();
+      state.chatHistory.push({ role: "user", text: q });
+      const reply = q.includes("94") || q.includes("反馈") || q.includes("改")
+        ? "收到（已调用本课 Skill，消耗 1 积分）！建议在你的 HTML 原型里补两处微交互：① 点击「解梦」先将按钮文案切为「解析梦境意象中…」并禁用 600ms 再展开卡片；② 点击「复制」后弹出顶部轻提示「已复制 ✓」。完成后上传 v2 点击下方「AI 复评冲高分」即可！"
+        : "已检索本课知识库（消耗 1 积分）：确保卡片容器加 `min-width: 0`，评分与选项在 760px 以下切换为单列，并且所有按钮高度 ≥ 40px 即可完美适配手机端。";
+      state.chatHistory.push({ role: "bot", text: reply });
+      setAiTab("chat");
+      openAiPanel(true);
+      renderChat();
+    }
+
+    function setAiTab(tab) {
+      state.aiTab = tab;
+      document.querySelectorAll(".ai-tab").forEach((b) => b.classList.toggle("is-active", b.dataset.aiTab === tab));
+      document.getElementById("aiPaneChat").hidden = tab !== "chat";
+      document.getElementById("aiComposer").hidden = tab !== "chat";
+      document.getElementById("aiPaneWeak").hidden = tab !== "weak";
+      document.getElementById("aiPaneNotes").hidden = tab !== "notes";
+    }
+
+    function openAiPanel(forceOpen) {
+      const rail = document.getElementById("aiRail");
+      const btn = document.getElementById("aiToggleBtn");
+      const scrim = document.getElementById("aiMobileScrim");
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : rail.classList.contains("is-collapsed");
+      rail.classList.toggle("is-collapsed", !shouldOpen);
+      btn.classList.toggle("is-ai-open", shouldOpen);
+      btn.setAttribute("aria-pressed", String(shouldOpen));
+      scrim.classList.toggle("is-open", shouldOpen && window.innerWidth <= 1160);
+    }
+
+    function setOutlineOpen(forceOpen) {
+      const rail = document.getElementById("outlineRail");
+      const scrim = document.getElementById("outlineMobileScrim");
+      const btn = document.getElementById("outlineToggleBtn");
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : rail.classList.contains("is-collapsed");
+      rail.classList.toggle("is-collapsed", !shouldOpen);
+      if (btn) btn.setAttribute("aria-expanded", String(shouldOpen));
+      if (scrim) scrim.classList.toggle("is-open", shouldOpen && window.innerWidth <= 900);
+    }
+
+    function goStep(stepId) {
+      if (stepId === "report" && !state.hasSubmittedTask) {
+        showToast("完成并提交「实战任务」后即可解锁评审结果");
+        state.activeStep = "task";
+        if (window.innerWidth <= 900) setOutlineOpen(false);
+        renderOutline();
+        renderStage();
+        return;
+      }
+      state.activeStep = stepId;
+      if (window.innerWidth <= 900) setOutlineOpen(false);
+      renderOutline();
+      renderStage();
+    }
+
+    /* Global Event Delegation */
+    document.addEventListener("click", (e) => {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "classroom:interact" }, "*");
+      }
+      const stepBtn = e.target.closest("[data-step]");
+      if (stepBtn) { goStep(stepBtn.dataset.step); return; }
+
+      const goBtn = e.target.closest("[data-go-step]");
+      if (goBtn) { goStep(goBtn.dataset.goStep); return; }
+
+      const compNext = e.target.closest("[data-complete-next]");
+      if (compNext) {
+        const [cur, nxt] = compNext.dataset.completeNext.split(":");
+        state.completedSteps.add(cur);
+        showToast("✓ 本课时已完成，进入下一节");
+        goStep(nxt);
+        return;
+      }
+
+      const slDot = e.target.closest("[data-slide]");
+      if (slDot) { state.slideIdx = Number(slDot.dataset.slide); renderStage(); return; }
+
+      const slDir = e.target.closest("[data-slide-dir]");
+      if (slDir) {
+        state.slideIdx = (state.slideIdx + Number(slDir.dataset.slideDir) + SLIDES.length) % SLIDES.length;
+        renderStage();
+        return;
+      }
+
+      const copyBtn = e.target.closest("[data-copy]");
+      if (copyBtn) {
+        const box = document.getElementById(copyBtn.dataset.copy);
+        if (box && navigator.clipboard) {
+          navigator.clipboard.writeText(box.innerText.replace("一键复制", "").trim()).catch(() => {});
+        }
+        showToast("✓ Prompt 模板已复制到剪贴板");
+        return;
+      }
+
+      if (e.target.closest("#videoScreen")) {
+        state.videoPlaying = !state.videoPlaying;
+        renderStage();
+        return;
+      }
+
+      const vChap = e.target.closest("[data-vchap]");
+      if (vChap) {
+        state.videoChap = Number(vChap.dataset.vchap);
+        state.videoPlaying = true;
+        renderStage();
+        return;
+      }
+
+      const qIdx = e.target.closest("[data-qidx]");
+      if (qIdx) { state.quizIdx = Number(qIdx.dataset.qidx); renderStage(); return; }
+
+      const qOpt = e.target.closest("[data-qopt]");
+      if (qOpt) {
+        const chosen = Number(qOpt.dataset.qopt);
+        state.quizAnswers[state.quizIdx] = chosen;
+        renderStage();
+        return;
+      }
+
+      if (e.target.closest("#btnWhiteboard")) {
+        askXiaoNai("请用白板画图思维，给我拆解一下本节核心要点");
+        return;
+      }
+
+      if (e.target.closest("#btnPrevQ")) {
+        state.quizIdx = Math.max(0, state.quizIdx - 1);
+        renderStage();
+        return;
+      }
+
+      if (e.target.closest("#btnNextQ")) {
+        state.quizIdx = Math.min(QUIZ.length - 1, state.quizIdx + 1);
+        renderStage();
+        return;
+      }
+
+      if (e.target.closest("#btnQuizDraft")) {
+        showToast("✓ 已保存当前测验作答草稿");
+        return;
+      }
+
+      if (e.target.closest("#btnSubmitQuiz")) {
+        state.quizSubmitted = true;
+        state.completedSteps.add("video");
+        renderOutline();
+        renderStage();
+        showToast("✓ 随堂测验已提交，已解锁逐题解析");
+        return;
+      }
+
+      if (e.target.closest("#uploadZone")) {
+        state.uploadVersion += 1;
+        state.uploadedFile = `prototype-v${state.uploadVersion}.html`;
+        renderStage();
+        showToast(`✓ 已上传 ${state.uploadedFile}`);
+        return;
+      }
+
+      if (e.target.closest("#btnPreviewProto")) {
+        showToast(`已在新标签预览 ${state.uploadedFile}`);
+        return;
+      }
+
+      if (e.target.closest("#btnSaveDraft")) {
+        showToast("✓ 已保存当前作业草稿");
+        return;
+      }
+
+      if (e.target.closest("#btnFirstSubmit")) {
+        if (!state.uploadedFile) {
+          showToast("请先点击上方上传区上传你的 HTML 作品文件");
+          return;
+        }
+        if (state.isScoring) return;
+        state.isScoring = true;
+        renderStage();
+        setTimeout(() => {
+          state.isScoring = false;
+          state.hasSubmittedTask = true;
+          state.reviewRound = 1;
+          state.score = 85;
+          state.scoreDelta = 0;
+          state.completedSteps.add("task");
+          renderOutline();
+          renderStage();
+          showToast("🎉 首次免费 AI 评审完成：85 分（优秀），剩余 2 次免费复评！");
+        }, 650);
+        return;
+      }
+
+      if (e.target.closest("#btnReScore")) {
+        if (state.isScoring) return;
+        state.isScoring = true;
+        renderStage();
+        setTimeout(() => {
+          state.isScoring = false;
+          const usedFree = state.freeReReviewLeft > 0;
+          if (usedFree) {
+            state.freeReReviewLeft -= 1;
+          } else {
+            state.credits = Math.max(0, state.credits - 100);
+            syncCredits();
+          }
+          const prev = state.score || 85;
+          state.reviewRound += 1;
+          state.score = Math.min(98, prev < 94 ? 94 : prev + 2);
+          state.scoreDelta = state.score - prev;
+          state.completedSteps.add("task");
+          renderOutline();
+          renderStage();
+          showToast(usedFree
+            ? `🎉 免费复评完成！评分提升至 ${state.score} 分（+${state.scoreDelta} 分 · 剩余 ${state.freeReReviewLeft} 次免费复评）`
+            : `🎉 AI 复评完成！评分提升至 ${state.score} 分（+${state.scoreDelta} 分 · 消耗 100 积分）`);
+        }, 700);
+        return;
+      }
+
+      if (e.target.closest("#btnFinalSubmit")) {
+        state.completedSteps.add("task");
+        goStep("report");
+        showToast("✓ 已提交终审并生成项目综合评审报告");
+        return;
+      }
+
+      if (e.target.closest("#btnAskFix") || e.target.closest("#btnCoachStart")) {
+        askXiaoNai("怎么把按钮状态反馈补齐冲 94 分？");
+        return;
+      }
+
+      if (e.target.closest("#btnExtractPassport") || e.target.closest("#btnFooterPassport")) {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "classroom:navigate", page: "passport" }, "*");
+        } else {
+          showToast("已提取作品至 AI 护照");
+        }
+        return;
+      }
+
+      if (e.target.closest("#btnSurveyReward")) {
+        state.credits += 10;
+        state.surveyDismissed = true;
+        syncCredits();
+        renderStage();
+        showToast("感谢反馈！已发放 +10 永久积分");
+        return;
+      }
+
+      if (e.target.closest("#btnSurveyClose")) {
+        state.surveyDismissed = true;
+        renderStage();
+        return;
+      }
+
+      const aiTab = e.target.closest("[data-ai-tab]");
+      if (aiTab) { setAiTab(aiTab.dataset.aiTab); return; }
+
+      const qAsk = e.target.closest("[data-quick-ask]");
+      if (qAsk) { askXiaoNai(qAsk.dataset.quickAsk); return; }
+
+      if (e.target.closest("#btnWeakCard")) {
+        showToast("✓ 已打开《微交互与状态反馈》知识卡片，学完可消除本项薄弱点");
+        return;
+      }
+
+      if (e.target.closest("#btnWeakAsk")) {
+        askXiaoNai("帮我出一道关于交互闭环状态反馈的实战检查题");
+        return;
+      }
+
+      if (e.target.closest("#btnAddNote")) {
+        state.notes.unshift({
+          title: `课堂速记 · ${STEPS.find((s) => s.id === state.activeStep)?.title || "实战"}`,
+          body: `已完成 ${state.uploadedFile} 迭代，当前 AI 评分 ${state.score} 分，重点确保按钮反馈与手机端单列排版。`
+        });
+        renderNotes();
+        showToast("✓ 已保存新课堂笔记");
+      }
+    });
+
+    document.getElementById("brandHomeBtn").addEventListener("click", () => {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "classroom:navigate", page: "home" }, "*");
+      }
+    });
+
+    document.getElementById("backProjectBtn").addEventListener("click", () => {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "classroom:back" }, "*");
+      } else {
+        window.history.back();
+      }
+    });
+
+    document.getElementById("outlineToggleBtn").addEventListener("click", () => setOutlineOpen());
+    document.getElementById("outlineCloseBtn").addEventListener("click", () => setOutlineOpen(false));
+    document.getElementById("outlineMobileScrim").addEventListener("click", () => setOutlineOpen(false));
+
+    document.getElementById("starBtn").addEventListener("click", () => {
+      state.starred = !state.starred;
+      const btn = document.getElementById("starBtn");
+      btn.classList.toggle("is-starred", state.starred);
+      btn.setAttribute("aria-pressed", String(state.starred));
+      document.getElementById("starIcon").textContent = state.starred ? "★" : "☆";
+      showToast(state.starred ? "已收藏本项目" : "已取消收藏");
+    });
+
+    document.getElementById("aiToggleBtn").addEventListener("click", () => openAiPanel());
+    document.getElementById("aiCloseBtn").addEventListener("click", () => openAiPanel(false));
+    document.getElementById("aiMobileScrim").addEventListener("click", () => openAiPanel(false));
+
+    document.getElementById("aiComposer").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("aiInput");
+      if (!inp.value.trim()) return;
+      askXiaoNai(inp.value);
+      inp.value = "";
+    });
+
+    window.addEventListener("message", (ev) => {
+      if (!ev.data) return;
+      if (ev.data.type === "classroom:init") {
+        if (ev.data.title) {
+          state.projectTitle = ev.data.title;
+          document.getElementById("topProjectName").textContent = state.projectTitle;
+        }
+        if (ev.data.step && STEPS.some((s) => s.id === ev.data.step)) {
+          state.activeStep = ev.data.step;
+        }
+        renderOutline();
+        renderStage();
+      }
+    });
+
+    /* On small screens start with both XiaoNai & Course Directory collapsed so the learning stage has 100% focus */
+    if (window.innerWidth <= 1160) {
+      openAiPanel(false);
+    }
+    if (window.innerWidth <= 900) {
+      setOutlineOpen(false);
+    }
+    window.addEventListener("resize", () => {
+      const scrim = document.getElementById("aiMobileScrim");
+      const isMobileAi = window.innerWidth <= 1160;
+      const isAiOpen = !document.getElementById("aiRail").classList.contains("is-collapsed");
+      if (scrim) scrim.classList.toggle("is-open", isMobileAi && isAiOpen);
+
+      const oScrim = document.getElementById("outlineMobileScrim");
+      const isMobileOutline = window.innerWidth <= 900;
+      const isOutlineOpen = !document.getElementById("outlineRail").classList.contains("is-collapsed");
+      if (oScrim) oScrim.classList.toggle("is-open", isMobileOutline && isOutlineOpen);
+    });
+
+    syncCredits();
+    renderOutline();
+    renderStage();
+    renderChat();
+    renderNotes();
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "classroom:ready" }, "*");
+    }
+  </script>
+</body>
+</html>

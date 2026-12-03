@@ -1,0 +1,2694 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专属课表 · 奈势 AI</title>
+<link rel="stylesheet" href="./misans.css?v=5">
+<style>
+  :root {
+    --bg: #FAFAFD;
+    --surface: #FFFFFF;
+    --ink: #151722;
+    --ink-2: #54596E;
+    --muted: #8A90A4;
+    --line: rgba(21, 23, 34, 0.075);
+    --line-strong: rgba(21, 23, 34, 0.13);
+    --brand: #6351E8;
+    --brand-hover: #5240D4;
+    --brand-soft: rgba(99, 81, 232, 0.085);
+    --brand-ring: rgba(99, 81, 232, 0.22);
+    --done: #1E8755;
+    --done-bg: rgba(30, 135, 85, 0.10);
+    --warn: #C97316;
+    --warn-bg: rgba(201, 115, 22, 0.10);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(60% 45% at 12% 65%, rgba(164, 198, 255, 0.04) 0%, rgba(164, 198, 255, 0) 70%),
+      radial-gradient(55% 42% at 88% 78%, rgba(255, 214, 196, 0.035) 0%, rgba(255, 214, 196, 0) 70%),
+      linear-gradient(180deg, #FAFAFD 0%, #FBFCFE 45%, #FCFCFE 100%);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  button, input, select { font-family: inherit; }
+  [hidden] { display: none !important; }
+
+  .page-canvas {
+    position: relative;
+    min-height: 100vh;
+    overflow-x: clip;
+  }
+  .header-mist {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 460px;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(48% 58% at 12% 8%, rgba(145, 192, 255, 0.088) 0%, rgba(145, 192, 255, 0) 72%),
+      radial-gradient(42% 54% at 48% 2%, rgba(182, 162, 255, 0.062) 0%, rgba(182, 162, 255, 0) 70%),
+      radial-gradient(44% 56% at 88% 12%, rgba(255, 186, 178, 0.080) 0%, rgba(255, 186, 178, 0) 72%);
+  }
+
+  .page-container {
+    position: relative;
+    z-index: 1;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 36px 40px 72px;
+  }
+
+  /* 1. Editorial Page Header */
+  .plan-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .plan-head h1 {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 3vw, 38px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.24;
+    color: var(--ink);
+  }
+  .plan-head p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .head-route-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .head-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--ink);
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.16s var(--ease);
+    white-space: nowrap;
+  }
+  .btn:hover { background: #FFFFFF; border-color: rgba(21, 23, 34, 0.22); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+  .btn-primary {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: #FFFFFF;
+    box-shadow: 0 6px 18px -8px rgba(99, 81, 232, 0.55);
+  }
+  .btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+  .btn-sm {
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 10px;
+    font-size: 12.5px;
+  }
+  .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--ink-2);
+  }
+  .btn-ghost:hover { background: rgba(21, 23, 34, 0.05); border-color: transparent; color: var(--ink); transform: none; }
+
+  /* 2. Asymmetric 2-Column Workspace */
+  .plan-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 372px;
+    gap: 44px;
+    align-items: start;
+  }
+  @media (max-width: 1080px) {
+    .plan-grid { grid-template-columns: 1fr; gap: 32px; }
+  }
+
+  /* Left Main: Today Focus Strip + Tabs + Grouped Lesson List */
+  .focus-strip {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .focus-date-block {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .focus-ring {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .focus-ring svg {
+    width: 48px;
+    height: 48px;
+    transform: rotate(-90deg);
+  }
+  .focus-ring-val {
+    position: absolute;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .focus-meta h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .focus-meta p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .status-badge.is-done { background: var(--done-bg); color: var(--done); }
+  .status-badge.is-active { background: var(--brand-soft); color: var(--brand); }
+  .status-badge.is-rest { background: rgba(21, 23, 34, 0.055); color: var(--muted); }
+
+  /* Workspace Sub-Tabs */
+  .sub-tabs-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0;
+  }
+  .sub-tabs {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .sub-tab {
+    position: relative;
+    border: 0;
+    background: transparent;
+    padding: 8px 2px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.15s ease;
+  }
+  .sub-tab:hover { color: var(--ink); }
+  .sub-tab[aria-pressed="true"] {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .sub-tab[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--brand);
+  }
+  .tab-cnt {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(21, 23, 34, 0.055);
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .sub-tab[aria-pressed="true"] .tab-cnt { background: var(--brand-soft); color: var(--brand); }
+  .tab-cnt.is-warn { background: var(--warn-bg); color: var(--warn); }
+
+  /* Grouped Project Section */
+  .proj-group {
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .proj-group-head {
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: rgba(250, 250, 253, 0.72);
+    border-bottom: 1px solid var(--line);
+  }
+  .proj-group-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .proj-mini-thumb {
+    width: 48px;
+    height: 34px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #F1F2F8;
+    border: 1px solid rgba(21, 23, 34, 0.06);
+  }
+  .proj-mini-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .proj-group-title {
+    min-width: 0;
+  }
+  .proj-group-title h3 {
+    margin: 0 0 2px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .proj-group-title span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .proj-group-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--brand);
+    background: var(--brand-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .chapter-label {
+    padding: 10px 20px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .lesson-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 20px 13px 22px;
+    border-top: 1px solid rgba(21, 23, 34, 0.048);
+    transition: background 0.15s ease;
+  }
+  .lesson-row:hover { background: rgba(99, 81, 232, 0.025); }
+  .lesson-row.is-next {
+    background: rgba(99, 81, 232, 0.038);
+  }
+  .lesson-row.is-next::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, #7B6BF2 0%, #6351E8 100%);
+  }
+  .lesson-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+  }
+  .check-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.8px solid rgba(21, 23, 34, 0.22);
+    background: #FFFFFF;
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+    transition: all 0.16s ease;
+  }
+  .check-btn:hover { border-color: var(--brand); }
+  .check-btn.is-done {
+    border-color: var(--done);
+    background: var(--done);
+  }
+  .lesson-text { min-width: 0; flex: 1; }
+  .lesson-title-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lesson-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.38;
+  }
+  .lesson-row.is-done .lesson-title {
+    color: var(--muted);
+    text-decoration: line-through;
+    font-weight: 500;
+  }
+  .next-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .lesson-sub {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .lesson-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  /* Route Overview Tab */
+  .route-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .route-card {
+    position: relative;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 20px 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+    transition: transform 0.18s var(--ease), border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .route-card:hover {
+    background: #FFFFFF;
+    transform: translateY(-1px);
+    border-color: var(--brand-ring);
+    box-shadow: 0 12px 26px -18px rgba(21, 23, 34, 0.18);
+  }
+  .route-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: #D4D7E3;
+  }
+  .route-card.is-current::before { background: linear-gradient(180deg, #27AE6B 0%, #1E8755 100%); }
+  .route-card.is-upcoming::before { background: linear-gradient(180deg, #7B6BF2 0%, #6351E8 100%); }
+  .route-left { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+  .route-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    width: 22px;
+    flex-shrink: 0;
+  }
+  .route-thumb {
+    width: 64px;
+    height: 44px;
+    border-radius: 9px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #F2F3F9;
+  }
+  .route-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .route-info { min-width: 0; flex: 1; }
+  .route-tags {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 11.5px;
+  }
+  .r-tag {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 600;
+  }
+  .r-tag.free { background: var(--done-bg); color: var(--done); }
+  .route-info h4 {
+    margin: 0 0 3px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .route-info p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Empty / Rest Day Box */
+  .empty-card {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px dashed var(--line-strong);
+    border-radius: 18px;
+    padding: 44px 24px;
+    text-align: center;
+  }
+  .empty-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+  .empty-card p { margin: 0 0 18px; font-size: 13.5px; color: var(--muted); }
+
+  /* 3. Right Sticky Rail: Calendar + Streak Reward */
+  .plan-rail {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .rail-card {
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 20px;
+  }
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .cal-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cal-title h2 { margin: 0; font-size: 16px; font-weight: 700; }
+  .cal-month-chip {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .cal-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cal-nav-btn {
+    height: 28px;
+    min-width: 28px;
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #FFFFFF;
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cal-nav-btn:hover { border-color: var(--brand-ring); color: var(--brand); }
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 6px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .cal-cell {
+    position: relative;
+    height: 46px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.14s ease;
+    font-variant-numeric: tabular-nums;
+  }
+  .cal-cell.is-empty { pointer-events: none; }
+  .cal-cell:hover { background: rgba(21, 23, 34, 0.04); }
+  .cal-cell b {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .cal-cell span {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1;
+  }
+  .cal-cell.has-plan {
+    background: rgba(99, 81, 232, 0.048);
+  }
+  .cal-cell.has-plan span { color: var(--brand); font-weight: 600; }
+  .cal-cell.is-day-done {
+    background: var(--done-bg);
+  }
+  .cal-cell.is-day-done b, .cal-cell.is-day-done span { color: var(--done); }
+  .cal-cell.is-today {
+    border-color: rgba(99, 81, 232, 0.42);
+  }
+  .cal-cell.is-selected {
+    background: var(--brand) !important;
+    border-color: var(--brand) !important;
+    box-shadow: 0 6px 14px -8px rgba(99, 81, 232, 0.65);
+  }
+  .cal-cell.is-selected b, .cal-cell.is-selected span { color: #FFFFFF !important; }
+  .cal-legend {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .cal-legend-items { display: flex; align-items: center; gap: 10px; }
+  .dot-lbl { display: inline-flex; align-items: center; gap: 4px; }
+  .dot-lbl i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+
+  /* Streak Reward Card */
+  .streak-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .streak-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .streak-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--brand-soft);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .streak-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .streak-title h3 { margin: 0; font-size: 15px; font-weight: 700; }
+  .streak-title span { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .streak-num-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .streak-big { font-size: 13px; color: var(--ink-2); }
+  .streak-big b { font-size: 24px; font-weight: 700; color: var(--brand); margin: 0 3px; font-variant-numeric: tabular-nums; }
+  .streak-frac { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .streak-segs {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .streak-seg {
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(99, 81, 232, 0.12);
+    transition: background 0.2s ease;
+  }
+  .streak-seg.is-on { background: var(--brand); }
+  .streak-rule {
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--muted);
+    margin: 0;
+  }
+  .streak-rule b { color: var(--brand); font-weight: 600; }
+
+  .rail-replan-note {
+    padding: 4px 2px 0;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .rail-replan-note button {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--brand);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .rail-replan-note button:hover { text-decoration: underline; }
+
+  /* 4. Cancelled View */
+  .cancel-card {
+    max-width: 640px;
+    margin: 40px auto 0;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 44px 32px;
+    text-align: center;
+  }
+  .cancel-mascot {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    background: var(--brand-soft);
+    margin: 0 auto 16px;
+    overflow: hidden;
+  }
+  .cancel-mascot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cancel-card h2 { margin: 0 0 8px; font-size: 21px; font-weight: 700; }
+  .cancel-card p { margin: 0 0 20px; font-size: 14px; color: var(--ink-2); line-height: 1.65; }
+  .cancel-stats {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    background: rgba(21, 23, 34, 0.04);
+    padding: 8px 18px;
+    border-radius: 999px;
+    margin-bottom: 24px;
+  }
+  .cancel-stats b { color: var(--brand); }
+  .cancel-btns { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+  /* 5. Interactive 3-Step Scheduling Wizard Modal */
+  .wiz-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 17, 28, 0.42);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .wiz-modal {
+    width: 100%;
+    max-width: 980px;
+    max-height: min(90vh, 820px);
+    background: #FFFFFF;
+    border-radius: 22px;
+    box-shadow: 0 28px 80px -20px rgba(15, 17, 28, 0.32);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .wiz-head {
+    padding: 20px 28px 16px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: linear-gradient(180deg, rgba(99, 81, 232, 0.03) 0%, rgba(255, 255, 255, 0) 100%);
+  }
+  .wiz-head-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .wiz-head-top h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .wiz-head-top p { margin: 0; font-size: 13px; color: var(--muted); }
+  .wiz-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #FAFAFD;
+    color: var(--ink-2);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .wiz-close:hover { background: #F0F1F8; color: var(--ink); }
+
+  /* Stepper */
+  .wiz-stepper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .step-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    padding: 4px 0;
+    cursor: pointer;
+  }
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(21, 23, 34, 0.07);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+  .step-pill.is-active { color: var(--brand); }
+  .step-pill.is-active .step-num { background: var(--brand); color: #FFFFFF; }
+  .step-pill.is-done { color: var(--done); }
+  .step-pill.is-done .step-num { background: var(--done-bg); color: var(--done); }
+  .step-line { flex: 1; height: 1px; background: var(--line); max-width: 110px; }
+
+  .wiz-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 28px 26px;
+  }
+
+  /* Step 1 Layout */
+  .step1-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 268px;
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 820px) { .step1-grid { grid-template-columns: 1fr; } }
+  .form-sec {
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .form-sec:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+  .form-sec-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .sec-idx {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+  .form-sec-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
+  .form-sec-head span { font-size: 12.5px; color: var(--muted); }
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .field-label small { font-weight: 400; color: var(--muted); font-size: 12px; }
+  .wiz-select {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: #FFFFFF;
+    color: var(--ink);
+    font-size: 13.5px;
+    outline: 0;
+  }
+  .wiz-select:focus { border-color: var(--brand); }
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pick-chip {
+    border: 1px solid var(--line-strong);
+    background: #FFFFFF;
+    color: var(--ink-2);
+    padding: 7px 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.14s ease;
+  }
+  .pick-chip:hover { border-color: var(--brand-ring); color: var(--ink); }
+  .pick-chip.is-on {
+    border-color: rgba(99, 81, 232, 0.45);
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 600;
+  }
+  .prio-badge {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+  .dir-order-bar {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .link-btn {
+    border: 0;
+    background: transparent;
+    color: var(--brand);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+  }
+  .link-btn:hover { text-decoration: underline; }
+
+  /* Right XiaoNai Summary Panel in Step 1 */
+  .xiaonai-panel {
+    background: linear-gradient(180deg, #F6F4FF 0%, #FAF9FF 100%);
+    border: 1px solid rgba(99, 81, 232, 0.14);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .xiaonai-hero {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .xiaonai-hero img {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(99, 81, 232, 0.12);
+  }
+  .xiaonai-hero b { display: block; font-size: 14px; color: var(--ink); }
+  .xiaonai-hero span { display: block; font-size: 11.5px; color: var(--ink-2); margin-top: 2px; }
+  .xn-row {
+    padding: 10px 0;
+    border-top: 1px solid rgba(99, 81, 232, 0.10);
+  }
+  .xn-row label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+  .xn-row div { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.45; }
+  .xn-pace-tag {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: var(--brand);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  /* Step 2: Project Route Selector */
+  .step2-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .seg-mode {
+    display: inline-flex;
+    background: rgba(21, 23, 34, 0.05);
+    padding: 3px;
+    border-radius: 11px;
+    gap: 3px;
+  }
+  .seg-mode button {
+    border: 0;
+    background: transparent;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .seg-mode button[aria-pressed="true"] {
+    background: #FFFFFF;
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(21, 23, 34, 0.08);
+  }
+  .add-drawer {
+    background: #F8F8FD;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .add-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .add-pool { display: flex; flex-wrap: wrap; gap: 8px; }
+  .wiz-proj-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .wiz-proj-row {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: #FFFFFF;
+    transition: border-color 0.15s ease, opacity 0.15s ease;
+  }
+  .wiz-proj-row.is-unchecked { opacity: 0.56; background: #FAFAFD; }
+  .wiz-proj-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+  }
+  .wiz-chk {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--brand);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .wiz-proj-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .ico-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #FFFFFF;
+    color: var(--ink-2);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+  }
+  .ico-btn:hover { border-color: var(--brand-ring); color: var(--brand); }
+  .ico-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .rm-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+  .rm-btn:hover { color: #D14343; }
+
+  /* Step 3: Preview */
+  .prev-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 680px) { .prev-metrics { grid-template-columns: repeat(2, 1fr); } }
+  .pm-box {
+    background: #F8F8FD;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 12px 14px;
+  }
+  .pm-box span { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+  .pm-box b { font-size: 18px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .pm-box.is-accent b { color: var(--brand); }
+
+  .prev-grid {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 820px) { .prev-grid { grid-template-columns: 1fr; } }
+  .prev-stages {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 390px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .stage-btn {
+    text-align: left;
+    border: 1px solid var(--line);
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .stage-btn:hover { border-color: var(--brand-ring); }
+  .stage-btn.is-active {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .stage-btn small { display: block; font-size: 11px; font-weight: 600; color: var(--brand); margin-bottom: 3px; }
+  .stage-btn b { display: block; font-size: 13px; color: var(--ink); line-height: 1.35; margin-bottom: 3px; }
+  .stage-btn span { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .prev-day-box {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    background: #FFFFFF;
+  }
+  .prev-day-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .prev-day-head h4 { margin: 0; font-size: 14.5px; font-weight: 700; }
+  .start-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .start-picker input {
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    padding: 0 8px;
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .ws-day {
+    border: 1px solid var(--line);
+    background: #FAFAFD;
+    border-radius: 10px;
+    padding: 8px 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .ws-day:hover { border-color: var(--brand-ring); }
+  .ws-day.is-active {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+  }
+  .ws-day small { display: block; font-size: 10.5px; color: var(--muted); }
+  .ws-day b { display: block; font-size: 14px; margin: 2px 0; color: var(--ink); }
+  .ws-day span { display: block; font-size: 10px; color: var(--brand); font-weight: 600; }
+  .ws-day.is-rest span { color: var(--muted); font-weight: 400; }
+
+  .prev-lessons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .pl-item {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #FAFAFD;
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pl-item small { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .pl-item b { display: block; font-size: 13px; color: var(--ink); }
+  .pl-min { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+
+  /* Wizard Footer */
+  .wiz-foot {
+    padding: 14px 28px;
+    border-top: 1px solid var(--line);
+    background: #FCFCFE;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .wiz-foot-summary { font-size: 13px; color: var(--ink-2); }
+  .wiz-foot-summary b { color: var(--brand); }
+  .wiz-foot-right { display: flex; align-items: center; gap: 10px; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #151722;
+    color: #FFFFFF;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    z-index: 999;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+  }
+  @media (max-width: 640px) {
+    .page-container { padding: 24px 16px 56px; }
+    .plan-head h1 { font-size: 26px; }
+    .wiz-head, .wiz-body, .wiz-foot { padding-left: 16px; padding-right: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="page-canvas">
+<div class="header-mist" aria-hidden="true"></div>
+<div class="page-container">
+  <!-- Header -->
+  <header class="plan-head">
+    <div>
+      <h1>把学习目标拆成每天一小步，<br>稳稳拿下每个实战项目</h1>
+      <p id="head-subtitle">
+        <span class="head-route-pill" id="head-route-pill">AI金融 → AI办公</span>
+        <span id="head-meta-text">6 个项目 · 每天约 90 分钟 · 预计 12月11日 学完</span>
+      </p>
+    </div>
+    <div class="head-actions">
+      <button class="btn" id="btn-pause" type="button">暂停课表</button>
+      <button class="btn btn-primary" id="btn-open-wizard" type="button">✦ 调整专属课表</button>
+    </div>
+  </header>
+
+  <!-- Active Plan View -->
+  <div class="plan-grid" id="view-active">
+    <main>
+      <!-- Selected Day Progress Focus Strip -->
+      <section class="focus-strip" id="focus-strip"></section>
+
+      <!-- Workspace Sub-Tabs -->
+      <div class="sub-tabs-bar">
+        <div class="sub-tabs" role="tablist" aria-label="课表视图">
+          <button class="sub-tab" data-tab="day" aria-pressed="true" type="button">当日课表 <span class="tab-cnt" id="cnt-day">6</span></button>
+          <button class="sub-tab" data-tab="overdue" aria-pressed="false" type="button">历史未完成 <span class="tab-cnt is-warn" id="cnt-overdue">1</span></button>
+          <button class="sub-tab" data-tab="route" aria-pressed="false" type="button">整体路线 <span class="tab-cnt" id="cnt-route">6</span></button>
+        </div>
+      </div>
+
+      <!-- Tab Panel Content -->
+      <div id="main-panel"></div>
+    </main>
+
+    <!-- Sticky Right Rail: Calendar + 10-Day Streak Reward -->
+    <aside class="plan-rail" aria-label="学习日历与达标奖励">
+      <section class="rail-card">
+        <div class="cal-head">
+          <div class="cal-title">
+            <h2>学习日历</h2>
+            <span class="cal-month-chip" id="cal-month-chip">2026年12月</span>
+          </div>
+          <div class="cal-nav">
+            <button class="cal-nav-btn" id="cal-prev" type="button" aria-label="上个月">‹</button>
+            <button class="cal-nav-btn" id="cal-today" type="button">回今天</button>
+            <button class="cal-nav-btn" id="cal-next" type="button" aria-label="下个月">›</button>
+          </div>
+        </div>
+        <div class="cal-weekdays">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-legend">
+          <div class="cal-legend-items">
+            <span class="dot-lbl"><i style="background:var(--brand)"></i>有排期</span>
+            <span class="dot-lbl"><i style="background:var(--done)"></i>已达标</span>
+          </div>
+          <span>点击日期切换当日安排</span>
+        </div>
+      </section>
+
+      <section class="rail-card" id="streak-card"></section>
+
+      <div class="rail-replan-note">
+        最近节奏太紧，或想切换到专业认证冲刺路线？<br>
+        <button id="rail-replan-btn" type="button">让小奈帮你重新排课表 →</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Cancelled / Paused View -->
+  <section class="cancel-card" id="view-cancelled" hidden>
+    <div class="cancel-mascot"><img src="./assets/mascot-xiaonai.png" alt="小奈"></div>
+    <h2>专属课表已暂停</h2>
+    <p>后续排期已停止，但你已完成的小节进度、连续打卡记录和课程权益都会完整保留。</p>
+    <div class="cancel-stats">
+      <span>已完成 <b id="cancel-lessons">38</b> 个小节</span>
+      <span>·</span>
+      <span>连续达标 <b id="cancel-streak">0</b> 天</span>
+    </div>
+    <div class="cancel-btns">
+      <button class="btn" id="btn-resume-plan" type="button">恢复原课表</button>
+      <button class="btn btn-primary" id="btn-replan-wizard" type="button">✦ 重新排一份专属课表</button>
+    </div>
+  </section>
+</div>
+</div>
+
+<!-- Interactive 3-Step Scheduling Wizard Modal -->
+<div class="wiz-backdrop" id="wiz-backdrop" hidden>
+  <div class="wiz-modal" role="dialog" aria-modal="true" aria-labelledby="wiz-title">
+    <div class="wiz-head">
+      <div class="wiz-head-top">
+        <div>
+          <h2 id="wiz-title">小奈帮你排一份专属课表</h2>
+          <p id="wiz-subtitle">从学习方向到每日安排，3 步把目标拆成每天能落地的实战小节。</p>
+        </div>
+        <button class="wiz-close" id="wiz-close" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="wiz-stepper" id="wiz-stepper">
+        <button class="step-pill is-active" data-step="1" type="button"><span class="step-num">1</span>确认学习情况</button>
+        <span class="step-line"></span>
+        <button class="step-pill" data-step="2" type="button"><span class="step-num">2</span>选择项目路线</button>
+        <span class="step-line"></span>
+        <button class="step-pill" data-step="3" type="button"><span class="step-num">3</span>预览整体排期</button>
+      </div>
+    </div>
+
+    <div class="wiz-body" id="wiz-body"></div>
+
+    <div class="wiz-foot" id="wiz-foot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const TODAY_ISO = '2026-12-02';
+const WEEK_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const WEEK_ORDER = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+
+const CAREER_OPTIONS = [
+  '暂不确定',
+  'AI 产品经理 / 业务架构',
+  'AI 应用与 Agent 开发工程师',
+  '金融科技 / 智能投研分析',
+  'AIGC 内容与影视创作',
+  'AI 办公效率与企业自动化',
+  'AI 电商运营与增长'
+];
+const GOAL_OPTIONS = [
+  '职场技能提升',
+  '转行 / 求职，进入 AI 赛道',
+  '在校学业 / 竞赛需求',
+  '创业 / 做项目需要',
+  '纯兴趣，好奇想探索',
+  '想靠 AI 变现增收',
+  '其他'
+];
+const DIR_OPTIONS = ['AI开发', 'AI内容创作', 'AI产品运营', 'AI办公', 'AI金融', 'AI电商', 'AI通识'];
+const MIN_OPTIONS = [30, 45, 60, 90];
+
+/* Real project library from online learning plan */
+const PROJECT_LIB = {
+  stock: {
+    id: 'stock', title: '盯盘太累：搭一个多证券 AI 分析助手', category: 'AI金融', level: '中级', badge: '免费', isCert: false,
+    desc: '用 AI 搭建多证券分析看板，提升金融投研效率与实操能力', img: './assets/covers/cover-stock-ai.png', target: 'learning',
+    lessons: [
+      { id: 'st-1', chapter: '第3章 · 设计小白能看懂的投资看板', subIdx: '第3章 / 第3小节', title: '实战任务 (1)：梳理核心指标与行情数据结构', mins: 20 },
+      { id: 'st-2', chapter: '第3章 · 设计小白能看懂的投资看板', subIdx: '第3章 / 第4小节', title: '实战任务 (2)：生成多维对比分析视图', mins: 20 },
+      { id: 'st-3', chapter: '第4章 · 用 Vibe Coding 做出第一个投资看板', subIdx: '第4章 / 第1小节', title: '用 Vibe Coding 做出第一个投资看板，难吗？', mins: 5 },
+      { id: 'st-4', chapter: '第4章 · 用 Vibe Coding 做出第一个投资看板', subIdx: '第4章 / 第2小节', title: '实战任务：编写首个实时自选股分析面板', mins: 20 },
+      { id: 'st-5', chapter: '第4章 · 用 Vibe Coding 做出第一个投资看板', subIdx: '第4章 / 第3小节', title: '从一个标的升级为多证券 AI 分析助手', mins: 20 },
+      { id: 'st-6', chapter: '第4章 · 用 Vibe Coding 做出第一个投资看板', subIdx: '第4章 / 第4小节', title: '接入异动提醒与每日复盘摘要', mins: 10 },
+      { id: 'st-7', chapter: '第5章 · 看板部署与成果交付', subIdx: '第5章 / 第1小节', title: '完成个人投研助手部署并提交 AI 护照作品', mins: 20 }
+    ]
+  },
+  bank: {
+    id: 'bank', title: '银行智能体：给 AI 柜员上三道锁', category: 'AI金融', level: '中级', badge: '免费', isCert: false,
+    desc: '实现带权限分级的银行 AI 柜员智能体，理解金融场景安全机制', img: './assets/covers/cover-bank-agent.png', target: 'project-bank',
+    lessons: [
+      { id: 'bk-1', chapter: '第1章 · 金融场景的风险边界', subIdx: '第1章 / 第1小节', title: '为什么普通对话模型不能直接当银行柜员', mins: 15 },
+      { id: 'bk-2', chapter: '第1章 · 金融场景的风险边界', subIdx: '第1章 / 第2小节', title: '拆解身份核验、权限审批与输出合规三道防线', mins: 15 },
+      { id: 'bk-3', chapter: '第2章 · 第一道锁：身份校验与意图拦截', subIdx: '第2章 / 第1小节', title: '设计高敏感操作的二次确认与意图分类器', mins: 20 },
+      { id: 'bk-4', chapter: '第2章 · 第一道锁：身份校验与意图拦截', subIdx: '第2章 / 第2小节', title: '实战任务：拦截越权查询与提示词注入攻击', mins: 25 },
+      { id: 'bk-5', chapter: '第3章 · 第二道锁：工具权限分级沙箱', subIdx: '第3章 / 第1小节', title: '为只读查询与资金操作配置最小权限策略', mins: 20 },
+      { id: 'bk-6', chapter: '第3章 · 第二道锁：工具权限分级沙箱', subIdx: '第3章 / 第2小节', title: '实战任务：接入风控审计日志与人工兜底流', mins: 25 },
+      { id: 'bk-7', chapter: '第4章 · 第三道锁：输出合规校验与验收', subIdx: '第4章 / 第1小节', title: '构建敏感信息脱敏与幻觉检测规则集', mins: 20 },
+      { id: 'bk-8', chapter: '第4章 · 第三道锁：输出合规校验与验收', subIdx: '第4章 / 第2小节', title: '全链路红队压测与安全报告生成', mins: 25 }
+    ]
+  },
+  werewolf: {
+    id: 'werewolf', title: '让 AI 陪你开黑：开发一个狼人杀网页应用', category: 'AI产品运营', level: '初级', badge: '免费', isCert: false,
+    desc: '狼人杀网页应用偏产品运营与游戏化设计，快速跑通多 Agent 角色扮演', img: './assets/covers/cover-dream.png', target: 'learning',
+    lessons: [
+      { id: 'ww-1', chapter: '第1章 · 游戏机制与角色 Prompt 设计', subIdx: '第1章 / 第1小节', title: '设计狼人、预言家、女巫的差异化人格提示词', mins: 25 },
+      { id: 'ww-2', chapter: '第1章 · 游戏机制与角色 Prompt 设计', subIdx: '第1章 / 第2小节', title: '实现昼夜状态机与法官主持流程编排', mins: 30 },
+      { id: 'ww-3', chapter: '第2章 · 网页交互与开黑体验打磨', subIdx: '第2章 / 第1小节', title: '实战任务：搭建实时发言区与投票倒计时界面', mins: 30 },
+      { id: 'ww-4', chapter: '第2章 · 网页交互与开黑体验打磨', subIdx: '第2章 / 第2小节', title: '上线联调并邀请同伴在线体验一局', mins: 30 }
+    ]
+  },
+  script: {
+    id: 'script', title: '编剧力 · 从想法到主视觉', category: 'AI内容创作', level: '初级', badge: '免费', isCert: false,
+    desc: '打通故事大纲、分镜脚本与电影级主视觉海报的 AI 创作工作流', img: './assets/covers/cover-short-film.png', target: 'learning',
+    lessons: [
+      { id: 'sc-1', chapter: '第1章 · 用 AI 放大叙事结构', subIdx: '第1章 / 第1小节', title: '从一句话灵感到三幕式冲突大纲', mins: 20 },
+      { id: 'sc-2', chapter: '第1章 · 用 AI 放大叙事结构', subIdx: '第1章 / 第2小节', title: '实战任务：提炼角色视觉锚点与世界观设定', mins: 25 },
+      { id: 'sc-3', chapter: '第2章 · 主视觉与分镜生成', subIdx: '第2章 / 第1小节', title: '控制光影、景别与角色一致性的提示词技巧', mins: 25 },
+      { id: 'sc-4', chapter: '第2章 · 主视觉与分镜生成', subIdx: '第2章 / 第2小节', title: '完成一组 6 镜概念分镜与主视觉成片', mins: 30 }
+    ]
+  },
+  digital: {
+    id: 'digital', title: '拥有分身：打造专属 AI 数字人', category: 'AI内容创作', level: '初级', badge: '免费', isCert: false,
+    desc: '从形象定制、音色克隆到口播视频批量生成，打造个人 IP 分身', img: './assets/covers/cover-digital-human.png', target: 'learning',
+    lessons: [
+      { id: 'dh-1', chapter: '第1章 · 数字分身资产准备', subIdx: '第1章 / 第1小节', title: '采集高质量参考素材与克隆专属音色', mins: 25 },
+      { id: 'dh-2', chapter: '第1章 · 数字分身资产准备', subIdx: '第1章 / 第2小节', title: '编写高完播率口播脚本与情绪停顿标注', mins: 25 },
+      { id: 'dh-3', chapter: '第2章 · 自动化口播生产流', subIdx: '第2章 / 第1小节', title: '实战任务：合成并导出首条 60 秒数字人成片', mins: 30 },
+      { id: 'dh-4', chapter: '第2章 · 自动化口播生产流', subIdx: '第2章 / 第2小节', title: '字幕包装与多平台分发规范', mins: 20 }
+    ]
+  },
+  feishu: {
+    id: 'feishu', title: '记账出表效率翻倍：飞书 CLI 一句话记账', category: 'AI办公', level: '初级', badge: '免费', isCert: false,
+    desc: '用自然语言驱动飞书多维表格，一句话完成消费记录与月度可视化报表', img: './assets/covers/cover-feishu-cli.png', target: 'learning',
+    lessons: [
+      { id: 'fs-1', chapter: '第1章 · 连接飞书 CLI 与多维表格', subIdx: '第1章 / 第1小节', title: '配置飞书开放平台应用凭证与数据表字段', mins: 20 },
+      { id: 'fs-2', chapter: '第1章 · 连接飞书 CLI 与多维表格', subIdx: '第1章 / 第2小节', title: '实战任务：把自然语言消费描述结构化写入表格', mins: 25 },
+      { id: 'fs-3', chapter: '第2章 · 自动周报与异常支出提醒', subIdx: '第2章 / 第1小节', title: '一键生成月度收支趋势图并推送到飞书群', mins: 25 },
+      { id: 'fs-4', chapter: '第2章 · 自动周报与异常支出提醒', subIdx: '第2章 / 第2小节', title: '封装个人效率命令，3 秒完成日常记账', mins: 15 }
+    ]
+  },
+  weekly: {
+    id: 'weekly', title: '用 Claude Code 把表格变成周报', category: 'AI办公', level: '初级', badge: '免费', isCert: false,
+    desc: '自动化清洗业务 Excel 数据，一键产出带图表与洞察摘要的高管周报', img: './assets/covers/cover-weekly-report.png', target: 'learning',
+    lessons: [
+      { id: 'wk-1', chapter: '第1章 · 自动化数据清洗', subIdx: '第1章 / 第1小节', title: '用自然语言指令完成多表合并与脏数据修正', mins: 25 },
+      { id: 'wk-2', chapter: '第1章 · 自动化数据清洗', subIdx: '第1章 / 第2小节', title: '提炼核心 KPI 波动归因与可复用周报模板', mins: 30 },
+      { id: 'wk-3', chapter: '第2章 · 一键导出可交付报告', subIdx: '第2章 / 第1小节', title: '实战任务：生成带可视化图表的业务周报', mins: 30 }
+    ]
+  },
+  listing: {
+    id: 'listing', title: 'AI 电商上架文案 Agent 实战', category: 'AI电商', level: '中级', badge: '免费', isCert: false,
+    desc: '批量提炼商品核心卖点，自动输出适配小红书、淘宝与独立站的转化文案', img: './assets/covers/cover-listing-agent.png', target: 'learning',
+    lessons: [
+      { id: 'ls-1', chapter: '第1章 · 卖点拆解与风格库', subIdx: '第1章 / 第1小节', title: '构建竞品评论痛点挖掘与卖点提炼流程', mins: 25 },
+      { id: 'ls-2', chapter: '第1章 · 卖点拆解与风格库', subIdx: '第1章 / 第2小节', title: '实战任务：生成多平台高点击标题与详情页文案', mins: 30 },
+      { id: 'ls-3', chapter: '第2章 · 批量生产与合规审核', subIdx: '第2章 / 第1小节', title: '接入广告法违禁词自动拦截与批量导出', mins: 30 }
+    ]
+  },
+  cert_vibe: {
+    id: 'cert_vibe', title: 'AI Vibe Coding 应用实战认证（5 项目冲刺）', category: '专业认证', level: '实战认证', badge: '专业认证', isCert: true,
+    desc: '覆盖需求拆解、全栈原型开发、自动化测试与上线部署，结业颁发可核验认证', img: './assets/covers/cert-vibe-1.png', target: 'certs',
+    lessons: [
+      { id: 'cv-1', chapter: '模块1 · AI 辅助产品原型与架构', subIdx: '认证 / 模块 1', title: '从用户故事到可交互前端界面极速成型', mins: 30 },
+      { id: 'cv-2', chapter: '模块1 · AI 辅助产品原型与架构', subIdx: '认证 / 模块 2', title: '前后端联调、状态管理与真实数据持久化', mins: 35 },
+      { id: 'cv-3', chapter: '模块2 · 真实场景交付与评审', subIdx: '认证 / 模块 3', title: '完成全栈应用部署并配置自动化回归检查', mins: 35 },
+      { id: 'cv-4', chapter: '模块2 · 真实场景交付与评审', subIdx: '认证 / 模块 4', title: '认证答辩作品打包与 AI 护照证据链写入', mins: 30 }
+    ]
+  },
+  cert_film: {
+    id: 'cert_film', title: 'AI 影视广告创作实战认证（商业成片）', category: '专业认证', level: '实战认证', badge: '专业认证', isCert: true,
+    desc: '掌握商业脚本、分镜一致性、AI 视频镜头调度与成片剪辑全流程', img: './assets/covers/cert-film-1.png', target: 'certs',
+    lessons: [
+      { id: 'cf-1', chapter: '模块1 · 商业创意与视觉策划', subIdx: '认证 / 模块 1', title: '品牌 TCV 创意脚本与情绪板视觉风格统一', mins: 30 },
+      { id: 'cf-2', chapter: '模块1 · 商业创意与视觉策划', subIdx: '认证 / 模块 2', title: '多机位一致性人物生成与运镜提示词控制', mins: 35 },
+      { id: 'cf-3', chapter: '模块2 · 商业短片后期与认证交付', subIdx: '认证 / 模块 3', title: '配音音效合成、节奏卡点剪辑与成片输出', mins: 35 },
+      { id: 'cf-4', chapter: '模块2 · 商业短片后期与认证交付', subIdx: '认证 / 模块 4', title: '提交 30 秒商业广告认证作品并完成核验', mins: 30 }
+    ]
+  }
+};
+
+/* Active state */
+const state = {
+  paused: false,
+  activeTab: 'day',
+  selectedDate: TODAY_ISO,
+  calYear: 2026,
+  calMonth: 11, // 0-indexed: 11 = December
+  streakDays: 0,
+  baseDoneLessons: 38,
+  doneLessonIds: new Set(),
+  overdueItems: [
+    {
+      id: 'ov-1',
+      origDate: '12月1日',
+      projectId: 'stock',
+      projectTitle: '盯盘太累：搭一个多证券 AI 分析助手',
+      chapter: '第3章 · 设计小白能看懂的投资看板',
+      subIdx: '第3章 / 第2小节',
+      title: '拆解 K 线与基本面数据的 Prompt 结构模板',
+      mins: 15,
+      target: 'learning'
+    }
+  ],
+  config: {
+    career: '暂不确定',
+    goals: ['职场技能提升', '在校学业 / 竞赛需求', '纯兴趣，好奇想探索'],
+    directions: ['AI金融', 'AI办公'],
+    dailyMinutes: 90,
+    weekdays: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+    startDate: TODAY_ISO,
+    certOnly: false,
+    selectedIds: ['stock', 'bank', 'werewolf', 'script', 'digital', 'feishu']
+  },
+  scheduleMap: {}, // isoDate -> [{...lesson, projectId, projectTitle, projectImg, projectMeta, target}]
+  stageRanges: [], // [{project, startIso, endIso, totalMins, totalLessons}]
+  wizard: {
+    open: false,
+    step: 1,
+    draft: null,
+    addOpen: false,
+    previewDate: TODAY_ISO,
+    previewStageId: null
+  }
+};
+
+/* Helpers */
+function parseIso(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+function toIso(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+function fmtCnDate(iso) {
+  const d = parseIso(iso);
+  return `${d.getMonth() + 1}月${d.getDate()}日`;
+}
+function getWeekName(iso) {
+  return WEEK_NAMES[parseIso(iso).getDay()];
+}
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => { el.hidden = true; }, 2200);
+}
+
+/* Dynamically build daily schedule from config */
+function buildSchedule(cfg) {
+  const allowedDays = new Set(cfg.weekdays.length ? cfg.weekdays : WEEK_ORDER);
+  const maxMins = Math.max(30, Number(cfg.dailyMinutes) || 90);
+  const activeProjects = cfg.selectedIds.map(id => PROJECT_LIB[id]).filter(Boolean);
+
+  const map = {};
+  const stages = [];
+  let cursor = parseIso(cfg.startDate || TODAY_ISO);
+
+  function nextAllowed(d) {
+    const dt = new Date(d.getTime());
+    let guard = 0;
+    while (!allowedDays.has(WEEK_NAMES[dt.getDay()]) && guard < 14) {
+      dt.setDate(dt.getDate() + 1);
+      guard++;
+    }
+    return dt;
+  }
+
+  cursor = nextAllowed(cursor);
+  let dayUsed = 0;
+
+  activeProjects.forEach(proj => {
+    let startIso = null;
+    let endIso = null;
+    let projMins = 0;
+
+    proj.lessons.forEach(ls => {
+      if (dayUsed > 0 && dayUsed + ls.mins > maxMins + 10) {
+        cursor.setDate(cursor.getDate() + 1);
+        cursor = nextAllowed(cursor);
+        dayUsed = 0;
+      }
+      const iso = toIso(cursor);
+      if (!startIso) startIso = iso;
+      endIso = iso;
+      if (!map[iso]) map[iso] = [];
+      map[iso].push({
+        ...ls,
+        projectId: proj.id,
+        projectTitle: proj.title,
+        projectImg: proj.img,
+        projectMeta: `${proj.category} · ${proj.level}`,
+        projectBadge: proj.badge,
+        target: proj.target
+      });
+      dayUsed += ls.mins;
+      projMins += ls.mins;
+    });
+
+    stages.push({
+      project: proj,
+      startIso: startIso || toIso(cursor),
+      endIso: endIso || toIso(cursor),
+      totalMins: projMins,
+      totalLessons: proj.lessons.length
+    });
+  });
+
+  const sortedDates = Object.keys(map).sort();
+  return {
+    map,
+    stages,
+    totalDays: sortedDates.length,
+    endIso: sortedDates[sortedDates.length - 1] || cfg.startDate,
+    firstIso: sortedDates[0] || cfg.startDate
+  };
+}
+
+function applyConfig(cfg) {
+  state.config = JSON.parse(JSON.stringify(cfg));
+  const built = buildSchedule(state.config);
+  state.scheduleMap = built.map;
+  state.stageRanges = built.stages;
+  state.endIso = built.endIso;
+  state.totalDays = built.totalDays;
+  if (!state.scheduleMap[state.selectedDate] && built.firstIso) {
+    state.selectedDate = built.firstIso;
+  }
+  const sd = parseIso(state.selectedDate);
+  state.calYear = sd.getFullYear();
+  state.calMonth = sd.getMonth();
+  renderAll();
+}
+
+/* Compute streak & completion */
+function isDayCompleted(iso) {
+  const list = state.scheduleMap[iso];
+  if (!list || !list.length) return false;
+  return list.every(item => state.doneLessonIds.has(item.id));
+}
+function computeStreak() {
+  let s = state.streakDays;
+  if (isDayCompleted(TODAY_ISO)) s += 1;
+  return s;
+}
+
+/* Render Main Dashboard */
+function renderHeader() {
+  const cfg = state.config;
+  const routeLabel = cfg.certOnly
+    ? '专业认证冲刺路线'
+    : (cfg.directions.length ? cfg.directions.join(' → ') : '综合 AI 实战路线');
+  document.getElementById('head-route-pill').textContent = routeLabel;
+  document.getElementById('head-meta-text').textContent =
+    `${state.stageRanges.length} 个项目 · 每天约 ${cfg.dailyMinutes} 分钟 · 预计 ${fmtCnDate(state.endIso)} 学完`;
+
+  document.getElementById('view-active').hidden = state.paused;
+  document.getElementById('view-cancelled').hidden = !state.paused;
+  document.getElementById('btn-pause').textContent = state.paused ? '恢复课表' : '暂停课表';
+
+  document.getElementById('cancel-lessons').textContent = state.baseDoneLessons + state.doneLessonIds.size;
+  document.getElementById('cancel-streak').textContent = computeStreak();
+}
+
+function renderFocusStrip() {
+  const iso = state.selectedDate;
+  const list = state.scheduleMap[iso] || [];
+  const total = list.length;
+  const doneCnt = list.filter(x => state.doneLessonIds.has(x.id)).length;
+  const remMins = list.filter(x => !state.doneLessonIds.has(x.id)).reduce((s, x) => s + x.mins, 0);
+  const pct = total ? Math.round((doneCnt / total) * 100) : 0;
+  const r = 19;
+  const c = 2 * Math.PI * r;
+  const dashOffset = c * (1 - pct / 100);
+  const isToday = iso === TODAY_ISO;
+
+  let badgeHtml = '';
+  if (!total) {
+    badgeHtml = `<span class="status-badge is-rest">休息日</span>`;
+  } else if (doneCnt === total) {
+    badgeHtml = `<span class="status-badge is-done">✓ 当日已达标</span>`;
+  } else {
+    badgeHtml = `<span class="status-badge is-active">${isToday ? '今日进行中' : '计划安排'}</span>`;
+  }
+
+  const nextItem = list.find(x => !state.doneLessonIds.has(x.id));
+  document.getElementById('focus-strip').innerHTML = `
+    <div class="focus-date-block">
+      <div class="focus-ring" aria-label="当日完成进度 ${pct}%">
+        <svg viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="${r}" fill="none" stroke="rgba(21,23,34,0.08)" stroke-width="4.2"/>
+          <circle cx="24" cy="24" r="${r}" fill="none" stroke="${doneCnt === total && total ? '#1E8755' : '#6351E8'}" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}"/>
+        </svg>
+        <span class="focus-ring-val">${total ? `${doneCnt}/${total}` : '休'}</span>
+      </div>
+      <div class="focus-meta">
+        <h2>${fmtCnDate(iso)} ${getWeekName(iso)}${isToday ? ' · 今天' : ''} ${badgeHtml}</h2>
+        <p>${total
+          ? (doneCnt === total ? `已完成当日全部 ${total} 个小节，干得漂亮！` : `已完成 ${doneCnt} / ${total} 小节 · 剩余约 ${remMins} 分钟`)
+          : '今天没有安排必学任务，可自由复盘或提前预习下一天内容'
+        }</p>
+      </div>
+    </div>
+    <div>
+      ${nextItem
+        ? (state.activeTab === 'day'
+            ? `<span style="font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;">今日完成度 <b style="color:var(--brand);font-size:15px;margin-left:4px;">${pct}%</b></span>`
+            : `<button class="btn btn-primary btn-sm" data-go-target="${nextItem.target}" type="button">继续下一小节 →</button>`
+          )
+        : `<button class="btn btn-sm" id="btn-jump-next-day" type="button">跳到下一学习日 →</button>`
+      }
+    </div>
+  `;
+
+  document.getElementById('cnt-day').textContent = total;
+  const ovCnt = state.overdueItems.filter(x => !state.doneLessonIds.has(x.id)).length;
+  const ovBadge = document.getElementById('cnt-overdue');
+  ovBadge.textContent = ovCnt;
+  ovBadge.classList.toggle('is-warn', ovCnt > 0);
+  document.getElementById('cnt-route').textContent = state.stageRanges.length;
+
+  document.querySelectorAll('.sub-tab').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.tab === state.activeTab));
+  });
+}
+
+function renderMainPanel() {
+  const root = document.getElementById('main-panel');
+
+  if (state.activeTab === 'day') {
+    const list = state.scheduleMap[state.selectedDate] || [];
+    if (!list.length) {
+      root.innerHTML = `
+        <div class="empty-card">
+          <h3>${fmtCnDate(state.selectedDate)} 为自由安排日</h3>
+          <p>休息日不会中断连续达标记录；你也可以点击右侧日历查看其他有排期的学习日。</p>
+          <button class="btn btn-primary btn-sm" id="btn-empty-next" type="button">跳到下一个学习日 →</button>
+        </div>
+      `;
+      return;
+    }
+
+    // Group lessons by project, preserving order
+    const groups = [];
+    list.forEach(ls => {
+      let g = groups.find(x => x.projectId === ls.projectId);
+      if (!g) {
+        g = {
+          projectId: ls.projectId,
+          projectTitle: ls.projectTitle,
+          projectImg: ls.projectImg,
+          projectMeta: ls.projectMeta,
+          lessons: []
+        };
+        groups.push(g);
+      }
+      g.lessons.push(ls);
+    });
+
+    const firstTodo = list.find(x => !state.doneLessonIds.has(x.id));
+    const firstTodoId = firstTodo ? firstTodo.id : null;
+
+    root.innerHTML = groups.map(g => {
+      const gDone = g.lessons.filter(x => state.doneLessonIds.has(x.id)).length;
+      const gMins = g.lessons.reduce((s, x) => s + x.mins, 0);
+      let lastChapter = '';
+      const rowsHtml = g.lessons.map(ls => {
+        const done = state.doneLessonIds.has(ls.id);
+        const isNext = ls.id === firstTodoId;
+        const chHead = ls.chapter !== lastChapter
+          ? `<div class="chapter-label">${ls.chapter}</div>`
+          : '';
+        lastChapter = ls.chapter;
+        return `
+          ${chHead}
+          <div class="lesson-row ${done ? 'is-done' : ''} ${isNext ? 'is-next' : ''}">
+            <div class="lesson-left">
+              <button class="check-btn ${done ? 'is-done' : ''}" data-toggle-lesson="${ls.id}" type="button" aria-label="标记完成">
+                ${done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
+              </button>
+              <div class="lesson-text">
+                <div class="lesson-title-line">
+                  <span class="lesson-title">${ls.title}</span>
+                  ${isNext ? '<span class="next-tag">下一小节</span>' : ''}
+                </div>
+                <div class="lesson-sub">
+                  <span>${ls.subIdx}</span>
+                  <span>·</span>
+                  <span>预计 ${ls.mins} 分钟</span>
+                </div>
+              </div>
+            </div>
+            <div class="lesson-right">
+              ${done
+                ? `<button class="btn btn-ghost btn-sm" data-go-target="${ls.target}" type="button">回顾</button>`
+                : isNext
+                  ? `<button class="btn btn-primary btn-sm" data-go-target="${ls.target}" type="button">开始学习 →</button>`
+                  : `<button class="btn btn-sm" data-go-target="${ls.target}" type="button">开始学习</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <section class="proj-group">
+          <div class="proj-group-head">
+            <div class="proj-group-left">
+              <div class="proj-mini-thumb"><img src="${g.projectImg}" alt="${g.projectTitle}"></div>
+              <div class="proj-group-title">
+                <h3>${g.projectTitle}</h3>
+                <span>${g.projectMeta} · 今日 ${g.lessons.length} 小节 · 约 ${gMins} 分钟</span>
+              </div>
+            </div>
+            <span class="proj-group-pill">${gDone} / ${g.lessons.length} 完成</span>
+          </div>
+          ${rowsHtml}
+        </section>
+      `;
+    }).join('');
+    return;
+  }
+
+  if (state.activeTab === 'overdue') {
+    const rem = state.overdueItems.filter(x => !state.doneLessonIds.has(x.id));
+    if (!rem.length) {
+      root.innerHTML = `
+        <div class="empty-card">
+          <h3>暂无历史未完成的小节</h3>
+          <p>之前的学习安排都已清零，继续保持今天的节奏即可！</p>
+        </div>
+      `;
+      return;
+    }
+    root.innerHTML = `
+      <section class="proj-group">
+        <div class="proj-group-head">
+          <div class="proj-group-title">
+            <h3>保留原学习日期的未完成小节</h3>
+            <span>随时补齐，补完后自动从历史遗留列表移除</span>
+          </div>
+          <span class="status-badge is-active">${rem.length} 小节待补</span>
+        </div>
+        ${rem.map((ls, idx) => `
+          <div class="lesson-row ${idx === 0 ? 'is-next' : ''}">
+            <div class="lesson-left">
+              <button class="check-btn" data-toggle-lesson="${ls.id}" type="button" aria-label="标记完成"></button>
+              <div class="lesson-text">
+                <div class="lesson-title-line">
+                  <span class="lesson-title">${ls.title}</span>
+                  <span class="tab-cnt is-warn">原定 ${ls.origDate}</span>
+                </div>
+                <div class="lesson-sub">
+                  <span>${ls.projectTitle}</span>
+                  <span>·</span>
+                  <span>${ls.subIdx}</span>
+                  <span>·</span>
+                  <span>${ls.mins} 分钟</span>
+                </div>
+              </div>
+            </div>
+            <div class="lesson-right">
+              <button class="btn btn-primary btn-sm" data-go-target="${ls.target}" type="button">去补学 →</button>
+            </div>
+          </div>
+        `).join('')}
+      </section>
+    `;
+    return;
+  }
+
+  /* Tab: 整体路线 */
+  root.innerHTML = `
+    <div class="route-list">
+      ${state.stageRanges.map((st, idx) => {
+        const p = st.project;
+        const doneCnt = p.lessons.filter(l => state.doneLessonIds.has(l.id)).length;
+        const isCurrent = state.selectedDate >= st.startIso && state.selectedDate <= st.endIso;
+        const cls = isCurrent ? 'is-current' : (st.startIso > state.selectedDate ? 'is-upcoming' : '');
+        return `
+          <article class="route-card ${cls}" data-jump-date="${st.startIso}">
+            <div class="route-left">
+              <span class="route-num">${String(idx + 1).padStart(2, '0')}</span>
+              <div class="route-thumb"><img src="${p.img}" alt="${p.title}"></div>
+              <div class="route-info">
+                <div class="route-tags">
+                  <span class="r-tag">${p.category} · ${p.level}</span>
+                  <span class="r-tag free">${p.badge}</span>
+                </div>
+                <h4>${p.title}</h4>
+                <p>排期 ${fmtCnDate(st.startIso)} — ${fmtCnDate(st.endIso)} · 共 ${st.totalLessons} 小节 · 约 ${st.totalMins} 分钟</p>
+              </div>
+            </div>
+            <span class="status-badge ${isCurrent ? 'is-done' : 'is-active'}">${doneCnt}/${st.totalLessons} 小节</span>
+          </article>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderCalendar() {
+  const y = state.calYear;
+  const m = state.calMonth;
+  document.getElementById('cal-month-chip').textContent = `${y}年${m + 1}月`;
+
+  const firstDay = new Date(y, m, 1);
+  const offset = (firstDay.getDay() + 6) % 7; // Monday = 0
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+  let html = '';
+  for (let i = 0; i < offset; i++) {
+    html += `<div class="cal-cell is-empty"></div>`;
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = toIso(new Date(y, m, d));
+    const list = state.scheduleMap[iso] || [];
+    const hasPlan = list.length > 0;
+    const dayDone = isDayCompleted(iso);
+    const isToday = iso === TODAY_ISO;
+    const isSel = iso === state.selectedDate;
+    const cls = [
+      'cal-cell',
+      hasPlan ? 'has-plan' : '',
+      dayDone ? 'is-day-done' : '',
+      isToday ? 'is-today' : '',
+      isSel ? 'is-selected' : ''
+    ].filter(Boolean).join(' ');
+    html += `
+      <button class="${cls}" data-cal-date="${iso}" type="button">
+        <b>${d}</b>
+        <span>${hasPlan ? (dayDone ? '✓达标' : `${list.length}小节`) : ''}</span>
+      </button>
+    `;
+  }
+  document.getElementById('cal-grid').innerHTML = html;
+}
+
+function renderStreak() {
+  const streak = computeStreak();
+  const todayDone = isDayCompleted(TODAY_ISO);
+  const segs = Array.from({ length: 10 }, (_, i) =>
+    `<span class="streak-seg ${i < streak ? 'is-on' : ''}"></span>`
+  ).join('');
+  document.getElementById('streak-card').innerHTML = `
+    <div class="streak-top">
+      <div class="streak-title">
+        <div class="streak-avatar"><img src="./assets/mascot-xiaonai.png" alt="小奈"></div>
+        <div>
+          <h3>学习达标奖励</h3>
+          <span>每日清零即计入连续达标</span>
+        </div>
+      </div>
+      <span class="status-badge ${todayDone ? 'is-done' : 'is-active'}">${todayDone ? '✓ 今日已达标' : '今日待达标'}</span>
+    </div>
+    <div class="streak-num-row">
+      <span class="streak-big">已连续达标 <b>${streak}</b> 天</span>
+      <span class="streak-frac">${streak} / 10 天</span>
+    </div>
+    <div class="streak-segs">${segs}</div>
+    <p class="streak-rule">连续 10 个学习日达标，奖励 <b>20 积分</b>。当日计划全部完成即达标，提前完成也算；休息日不中断。</p>
+  `;
+}
+
+function renderAll() {
+  renderHeader();
+  renderFocusStrip();
+  renderMainPanel();
+  renderCalendar();
+  renderStreak();
+}
+
+/* ==================== 3-Step Interactive Wizard ==================== */
+function openWizard(initialStep = 1) {
+  state.wizard.open = true;
+  state.wizard.step = initialStep;
+  state.wizard.addOpen = false;
+  state.wizard.draft = JSON.parse(JSON.stringify(state.config));
+  state.wizard.previewDate = state.wizard.draft.startDate || TODAY_ISO;
+  document.getElementById('wiz-backdrop').hidden = false;
+  renderWizard();
+}
+function closeWizard() {
+  state.wizard.open = false;
+  document.getElementById('wiz-backdrop').hidden = true;
+}
+
+function renderWizard() {
+  const step = state.wizard.step;
+  const d = state.wizard.draft;
+
+  const titles = {
+    1: ['小奈帮你排一份专属课表', '告诉小奈你的目标与可用时间，系统会为你匹配合适的实战路线。'],
+    2: ['先选项目路线，再安排每天学什么', '按你的方向优先排序，可自由增删项目、调整先后顺序或切换专业认证路线。'],
+    3: ['你的整体课表，先看一眼', '确认起止日期与每日节奏，点击确认后立即同步到「我的专属课表」。']
+  };
+  document.getElementById('wiz-title').textContent = titles[step][0];
+  document.getElementById('wiz-subtitle').textContent = titles[step][1];
+
+  document.querySelectorAll('#wiz-stepper .step-pill').forEach(btn => {
+    const s = Number(btn.dataset.step);
+    btn.classList.toggle('is-active', s === step);
+    btn.classList.toggle('is-done', s < step);
+  });
+
+  const body = document.getElementById('wiz-body');
+  const foot = document.getElementById('wiz-foot');
+
+  if (step === 1) {
+    const weeklyHours = ((d.dailyMinutes * d.weekdays.length) / 60).toFixed(1).replace(/\.0$/, '');
+    const paceLabel = Number(weeklyHours) >= 8 ? '高能冲刺节奏' : Number(weeklyHours) >= 4 ? '稳步进阶节奏' : '轻量碎片节奏';
+    body.innerHTML = `
+      <div class="step1-grid">
+        <div>
+          <div class="form-sec">
+            <div class="form-sec-head">
+              <span class="sec-idx">1</span>
+              <h3>你的学习目标</h3>
+              <span>告诉小奈，你想把 AI 用在哪里</span>
+            </div>
+            <div class="field">
+              <div class="field-label">未来职业方向 <small>选填，也可以暂不确定</small></div>
+              <select class="wiz-select" id="wiz-career">
+                ${CAREER_OPTIONS.map(opt => `<option value="${opt}" ${d.career === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-label">学习目的 <small>可多选</small></div>
+              <div class="chip-group">
+                ${GOAL_OPTIONS.map(g => `
+                  <button class="pick-chip ${d.goals.includes(g) ? 'is-on' : ''}" data-wiz-goal="${g}" type="button">${g}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="form-sec">
+            <div class="form-sec-head">
+              <span class="sec-idx">2</span>
+              <h3>这次想怎么学</h3>
+              <span>方向和时间只决定本次排期，之后随时可调整</span>
+            </div>
+            <div class="field">
+              <div class="field-label">本次学习方向 <small>必选，最多 2 个，按点击顺序排序</small></div>
+              <div class="chip-group">
+                ${DIR_OPTIONS.map(dir => {
+                  const idx = d.directions.indexOf(dir);
+                  return `
+                    <button class="pick-chip ${idx >= 0 ? 'is-on' : ''}" data-wiz-dir="${dir}" type="button">
+                      ${dir}${idx >= 0 ? `<span class="prio-badge">${idx + 1}</span>` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <div class="dir-order-bar">
+                <span>学习顺序：<b>${d.directions.length ? d.directions.join(' → ') : '请至少选 1 个方向'}</b></span>
+                ${d.directions.length === 2 ? `<button class="link-btn" id="wiz-swap-dir" type="button">⇄ 交换顺序</button>` : ''}
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">每个学习日预计学多久？</div>
+              <div class="chip-group">
+                ${MIN_OPTIONS.map(m => `
+                  <button class="pick-chip ${d.dailyMinutes === m ? 'is-on' : ''}" data-wiz-min="${m}" type="button">${m} 分钟</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span>哪些天方便学习？ <small>至少选择 1 天</small></span>
+                <span>
+                  <button class="link-btn" data-day-preset="all" type="button">每天</button> ·
+                  <button class="link-btn" data-day-preset="work" type="button">工作日</button> ·
+                  <button class="link-btn" data-day-preset="weekend" type="button">周末</button>
+                </span>
+              </div>
+              <div class="chip-group">
+                ${WEEK_ORDER.map(w => `
+                  <button class="pick-chip ${d.weekdays.includes(w) ? 'is-on' : ''}" data-wiz-day="${w}" type="button">${w}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="xiaonai-panel">
+          <div class="xiaonai-hero">
+            <img src="./assets/mascot-xiaonai.png" alt="小奈">
+            <div>
+              <b>把目标和时间，变成每天的小节</b>
+              <span>返回上一步会自动保留已填内容</span>
+            </div>
+          </div>
+          <div class="xn-row">
+            <label>未来职业方向</label>
+            <div>${d.career}</div>
+          </div>
+          <div class="xn-row">
+            <label>学习目的</label>
+            <div>${d.goals.length ? d.goals.join('、') : '未选择'}</div>
+          </div>
+          <div class="xn-row">
+            <label>本次学习方向</label>
+            <div>${d.directions.length ? d.directions.join(' → ') : '待选择'}</div>
+          </div>
+          <div class="xn-row">
+            <label>学习节奏</label>
+            <div>每学习日 ${d.dailyMinutes} 分钟 · 每周 ${d.weekdays.length} 天</div>
+            <span class="xn-pace-tag">每周约 ${weeklyHours} 小时 · ${paceLabel}</span>
+          </div>
+          <div class="xn-row" style="font-size:12px;color:var(--muted);font-weight:400;">
+            下一步默认推荐免费实战项目；如需考证，可直接切换「只安排专业认证项目」。
+          </div>
+        </aside>
+      </div>
+    `;
+
+    foot.innerHTML = `
+      <button class="btn btn-ghost" id="wiz-cancel" type="button">先不排，继续学习</button>
+      <div class="wiz-foot-right">
+        <button class="btn btn-primary" id="wiz-next-2" ${!d.directions.length || !d.weekdays.length ? 'disabled' : ''} type="button">下一步：选项目路线 →</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (step === 2) {
+    const poolIds = d.certOnly
+      ? ['cert_vibe', 'cert_film']
+      : ['stock', 'bank', 'werewolf', 'script', 'digital', 'feishu', 'weekly', 'listing'];
+    // Ensure displayed list contains current selected + optional add pool
+    const currentList = d.selectedIds.filter(id => PROJECT_LIB[id]);
+    const availableToAdd = poolIds.filter(id => !currentList.includes(id));
+    const builtPreview = buildSchedule(d);
+    const totalLessons = currentList.reduce((s, id) => s + PROJECT_LIB[id].lessons.length, 0);
+
+    body.innerHTML = `
+      <div class="step2-top">
+        <div class="seg-mode" role="tablist" aria-label="推荐模式">
+          <button data-wiz-cert="0" aria-pressed="${!d.certOnly}" type="button">AI 免费项目推荐</button>
+          <button data-wiz-cert="1" aria-pressed="${d.certOnly}" type="button">只安排专业认证项目</button>
+        </div>
+        <button class="btn btn-sm" id="wiz-toggle-add" type="button" ${!availableToAdd.length ? 'disabled' : ''}>+ 添加项目${availableToAdd.length ? `（可选 ${availableToAdd.length}）` : ''}</button>
+      </div>
+
+      ${state.wizard.addOpen && availableToAdd.length ? `
+        <div class="add-drawer">
+          <div class="add-drawer-head">
+            <span>从项目库补充加入本次课表</span>
+            <button class="link-btn" id="wiz-close-add" type="button">收起</button>
+          </div>
+          <div class="add-pool">
+            ${availableToAdd.map(id => {
+              const p = PROJECT_LIB[id];
+              return `<button class="pick-chip" data-wiz-add="${id}" type="button">+ ${p.title}（${p.lessons.length}小节）</button>`;
+            }).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="wiz-proj-list">
+        ${currentList.map((id, idx) => {
+          const p = PROJECT_LIB[id];
+          const mins = p.lessons.reduce((s, x) => s + x.mins, 0);
+          return `
+            <div class="wiz-proj-row">
+              <div class="wiz-proj-left">
+                <span class="route-num">${String(idx + 1).padStart(2, '0')}</span>
+                <div class="route-thumb"><img src="${p.img}" alt="${p.title}"></div>
+                <div class="route-info">
+                  <div class="route-tags">
+                    <span class="r-tag">${p.category} · ${p.level}</span>
+                    <span class="r-tag free">${p.badge}</span>
+                  </div>
+                  <h4>${p.title}</h4>
+                  <p>${p.desc} · 剩余 ${p.lessons.length} 小节 · 预计 ${mins} 分钟</p>
+                </div>
+              </div>
+              <div class="wiz-proj-controls">
+                <button class="ico-btn" data-wiz-move="${idx}:-1" ${idx === 0 ? 'disabled' : ''} type="button" title="上移">↑</button>
+                <button class="ico-btn" data-wiz-move="${idx}:1" ${idx === currentList.length - 1 ? 'disabled' : ''} type="button" title="下移">↓</button>
+                <button class="rm-btn" data-wiz-rm="${id}" ${currentList.length <= 1 ? 'disabled' : ''} type="button">移除</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    foot.innerHTML = `
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <button class="btn" id="wiz-prev-1" type="button">← 上一步</button>
+        <span class="wiz-foot-summary">已选 <b>${currentList.length}</b> 个项目 · 共 <b>${totalLessons}</b> 小节 · 预计 <b>${builtPreview.totalDays}</b> 个学习日</span>
+      </div>
+      <div class="wiz-foot-right">
+        <button class="link-btn" id="wiz-feedback" type="button">推荐有问题？</button>
+        <button class="btn btn-primary" id="wiz-next-3" ${!currentList.length ? 'disabled' : ''} type="button">生成排期预览 →</button>
+      </div>
+    `;
+    return;
+  }
+
+  /* Step 3: Preview Overall Schedule */
+  const built = buildSchedule(d);
+  const allDates = Object.keys(built.map).sort();
+  if (!state.wizard.previewDate || state.wizard.previewDate < (d.startDate || TODAY_ISO)) {
+    state.wizard.previewDate = built.firstIso;
+  }
+  const activeDate = state.wizard.previewDate;
+  const activeStage = built.stages.find(st => activeDate >= st.startIso && activeDate <= st.endIso) || built.stages[0];
+
+  // Build 7-day preview strip starting from draft.startDate (or aligned around activeDate)
+  const baseStart = parseIso(d.startDate || TODAY_ISO);
+  const diffDays = Math.max(0, Math.floor((parseIso(activeDate) - baseStart) / 86400000));
+  const stripOffset = Math.floor(diffDays / 7) * 7;
+  const stripDays = Array.from({ length: 7 }, (_, i) => {
+    const dt = new Date(baseStart.getTime());
+    dt.setDate(dt.getDate() + stripOffset + i);
+    const iso = toIso(dt);
+    const list = built.map[iso] || [];
+    const mins = list.reduce((s, x) => s + x.mins, 0);
+    return { iso, dayNum: dt.getDate(), week: iso === TODAY_ISO ? '今天' : WEEK_NAMES[dt.getDay()], count: list.length, mins };
+  });
+  const dayList = built.map[activeDate] || [];
+
+  body.innerHTML = `
+    <div class="prev-metrics">
+      <div class="pm-box"><span>本次包含</span><b>${built.stages.length} 个项目</b></div>
+      <div class="pm-box"><span>总学习日</span><b>${built.totalDays} 天</b></div>
+      <div class="pm-box"><span>每日节奏</span><b>约 ${d.dailyMinutes} 分钟</b></div>
+      <div class="pm-box is-accent"><span>预计完成</span><b>${fmtCnDate(built.endIso)}</b></div>
+    </div>
+
+    <div class="prev-grid">
+      <div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--ink);">本次项目路线（点击定位）</div>
+        <div class="prev-stages">
+          ${built.stages.map((st, idx) => `
+            <button class="stage-btn ${activeStage && activeStage.project.id === st.project.id ? 'is-active' : ''}" data-prev-jump="${st.startIso}" type="button">
+              <small>第 ${idx + 1} 阶段 · ${st.project.category} · ${st.project.level}</small>
+              <b>${st.project.title}</b>
+              <span>${st.startIso} — ${st.endIso} · ${st.totalLessons} 小节</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="prev-day-box">
+        <div class="prev-day-head">
+          <h4>先看看每天学什么（${fmtCnDate(activeDate)} ${getWeekName(activeDate)}）</h4>
+          <label class="start-picker">
+            开始日期
+            <input type="date" id="wiz-start-date" value="${d.startDate}">
+          </label>
+        </div>
+
+        <div class="week-strip">
+          ${stripDays.map(sd => `
+            <button class="ws-day ${sd.iso === activeDate ? 'is-active' : ''} ${!sd.count ? 'is-rest' : ''}" data-prev-day="${sd.iso}" type="button">
+              <small>${sd.week}</small>
+              <b>${sd.dayNum}</b>
+              <span>${sd.count ? `${sd.count}节·${sd.mins}分` : '休息'}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="prev-lessons">
+          ${dayList.length ? dayList.map(ls => `
+            <div class="pl-item">
+              <div>
+                <small>${ls.projectTitle} · ${ls.chapter}</small>
+                <b>${ls.title}</b>
+              </div>
+              <span class="pl-min">${ls.mins} 分钟</span>
+            </div>
+          `).join('') : `<div style="text-align:center;padding:28px 0;font-size:13px;color:var(--muted);">当日为自由休息日，无必学小节</div>`}
+        </div>
+      </div>
+    </div>
+  `;
+
+  foot.innerHTML = `
+    <button class="btn" id="wiz-prev-2" type="button">← 返回调整项目</button>
+    <div class="wiz-foot-right">
+      <button class="btn btn-primary" id="wiz-confirm" type="button">✓ 确认课表，开始学习</button>
+    </div>
+  `;
+}
+
+/* ==================== Event Handling ==================== */
+document.addEventListener('click', (e) => {
+  window.parent.postMessage({ type: 'plan:interact' }, '*');
+
+  // Main page actions
+  const tabBtn = e.target.closest('[data-tab]');
+  if (tabBtn) {
+    state.activeTab = tabBtn.dataset.tab;
+    renderFocusStrip();
+    renderMainPanel();
+    return;
+  }
+
+  const calBtn = e.target.closest('[data-cal-date]');
+  if (calBtn) {
+    state.selectedDate = calBtn.dataset.calDate;
+    state.activeTab = 'day';
+    renderFocusStrip();
+    renderMainPanel();
+    renderCalendar();
+    return;
+  }
+
+  const jumpDate = e.target.closest('[data-jump-date]');
+  if (jumpDate) {
+    state.selectedDate = jumpDate.dataset.jumpDate;
+    const dt = parseIso(state.selectedDate);
+    state.calYear = dt.getFullYear();
+    state.calMonth = dt.getMonth();
+    state.activeTab = 'day';
+    renderFocusStrip();
+    renderMainPanel();
+    renderCalendar();
+    showToast(`已定位到 ${fmtCnDate(state.selectedDate)} 的安排`);
+    return;
+  }
+
+  const toggleLs = e.target.closest('[data-toggle-lesson]');
+  if (toggleLs) {
+    const id = toggleLs.dataset.toggleLesson;
+    const wasTodayDone = isDayCompleted(TODAY_ISO);
+    if (state.doneLessonIds.has(id)) {
+      state.doneLessonIds.delete(id);
+    } else {
+      state.doneLessonIds.add(id);
+    }
+    const nowTodayDone = isDayCompleted(TODAY_ISO);
+    renderAll();
+    if (!wasTodayDone && nowTodayDone) {
+      showToast('今日全部小节已完成，连续达标 +1 天！');
+    } else {
+      showToast(state.doneLessonIds.has(id) ? '已标记完成该小节' : '已恢复为待学习');
+    }
+    return;
+  }
+
+  const goTarget = e.target.closest('[data-go-target]');
+  if (goTarget) {
+    window.parent.postMessage({ type: 'plan:navigate', page: goTarget.dataset.goTarget }, '*');
+    return;
+  }
+
+  if (e.target.id === 'btn-jump-next-day' || e.target.id === 'btn-empty-next') {
+    const dates = Object.keys(state.scheduleMap).sort();
+    const next = dates.find(d => d > state.selectedDate) || dates[0];
+    if (next) {
+      state.selectedDate = next;
+      const dt = parseIso(next);
+      state.calYear = dt.getFullYear();
+      state.calMonth = dt.getMonth();
+      state.activeTab = 'day';
+      renderFocusStrip();
+      renderMainPanel();
+      renderCalendar();
+    }
+    return;
+  }
+
+  if (e.target.id === 'cal-prev') {
+    state.calMonth -= 1;
+    if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+    renderCalendar();
+    return;
+  }
+  if (e.target.id === 'cal-next') {
+    state.calMonth += 1;
+    if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+    renderCalendar();
+    return;
+  }
+  if (e.target.id === 'cal-today') {
+    state.selectedDate = TODAY_ISO;
+    const dt = parseIso(TODAY_ISO);
+    state.calYear = dt.getFullYear();
+    state.calMonth = dt.getMonth();
+    state.activeTab = 'day';
+    renderFocusStrip();
+    renderMainPanel();
+    renderCalendar();
+    return;
+  }
+
+  if (e.target.id === 'btn-open-wizard' || e.target.id === 'rail-replan-btn' || e.target.id === 'btn-replan-wizard') {
+    openWizard(1);
+    return;
+  }
+  if (e.target.id === 'btn-pause') {
+    state.paused = !state.paused;
+    renderHeader();
+    showToast(state.paused ? '专属课表已暂停，进度与权益已保留' : '已恢复专属课表');
+    return;
+  }
+  if (e.target.id === 'btn-resume-plan') {
+    state.paused = false;
+    renderHeader();
+    showToast('已恢复你的专属课表');
+    return;
+  }
+
+  // Wizard interactions
+  if (e.target.id === 'wiz-close' || e.target.id === 'wiz-cancel' || e.target.id === 'wiz-backdrop') {
+    closeWizard();
+    return;
+  }
+  const stepBtn = e.target.closest('[data-step]');
+  if (stepBtn && state.wizard.open) {
+    state.wizard.step = Number(stepBtn.dataset.step);
+    renderWizard();
+    return;
+  }
+
+  const d = state.wizard.draft;
+  if (!state.wizard.open || !d) return;
+
+  const goalBtn = e.target.closest('[data-wiz-goal]');
+  if (goalBtn) {
+    const g = goalBtn.dataset.wizGoal;
+    d.goals = d.goals.includes(g) ? d.goals.filter(x => x !== g) : [...d.goals, g];
+    renderWizard();
+    return;
+  }
+  const dirBtn = e.target.closest('[data-wiz-dir]');
+  if (dirBtn) {
+    const dir = dirBtn.dataset.wizDir;
+    if (d.directions.includes(dir)) {
+      d.directions = d.directions.filter(x => x !== dir);
+    } else if (d.directions.length < 2) {
+      d.directions = [...d.directions, dir];
+    } else {
+      d.directions = [d.directions[1], dir];
+    }
+    renderWizard();
+    return;
+  }
+  if (e.target.id === 'wiz-swap-dir') {
+    d.directions = [d.directions[1], d.directions[0]];
+    renderWizard();
+    return;
+  }
+  const minBtn = e.target.closest('[data-wiz-min]');
+  if (minBtn) {
+    d.dailyMinutes = Number(minBtn.dataset.wizMin);
+    renderWizard();
+    return;
+  }
+  const dayBtn = e.target.closest('[data-wiz-day]');
+  if (dayBtn) {
+    const w = dayBtn.dataset.wizDay;
+    if (d.weekdays.includes(w)) {
+      if (d.weekdays.length > 1) d.weekdays = d.weekdays.filter(x => x !== w);
+    } else {
+      d.weekdays = WEEK_ORDER.filter(x => d.weekdays.includes(x) || x === w);
+    }
+    renderWizard();
+    return;
+  }
+  const presetBtn = e.target.closest('[data-day-preset]');
+  if (presetBtn) {
+    const p = presetBtn.dataset.dayPreset;
+    d.weekdays = p === 'all' ? [...WEEK_ORDER] : p === 'work' ? ['周一', '周二', '周三', '周四', '周五'] : ['周六', '周日'];
+    renderWizard();
+    return;
+  }
+
+  const certBtn = e.target.closest('[data-wiz-cert]');
+  if (certBtn) {
+    const nextCert = certBtn.dataset.wizCert === '1';
+    if (d.certOnly !== nextCert) {
+      d.certOnly = nextCert;
+      d.selectedIds = nextCert
+        ? ['cert_vibe', 'cert_film']
+        : ['stock', 'bank', 'werewolf', 'script', 'digital', 'feishu'];
+      state.wizard.addOpen = false;
+      renderWizard();
+    }
+    return;
+  }
+  if (e.target.id === 'wiz-toggle-add') {
+    state.wizard.addOpen = !state.wizard.addOpen;
+    renderWizard();
+    return;
+  }
+  if (e.target.id === 'wiz-close-add') {
+    state.wizard.addOpen = false;
+    renderWizard();
+    return;
+  }
+  const addBtn = e.target.closest('[data-wiz-add]');
+  if (addBtn) {
+    d.selectedIds.push(addBtn.dataset.wizAdd);
+    renderWizard();
+    return;
+  }
+  const moveBtn = e.target.closest('[data-wiz-move]');
+  if (moveBtn && !moveBtn.disabled) {
+    const [idx, delta] = moveBtn.dataset.wizMove.split(':').map(Number);
+    const target = idx + delta;
+    if (target >= 0 && target < d.selectedIds.length) {
+      const tmp = d.selectedIds[idx];
+      d.selectedIds[idx] = d.selectedIds[target];
+      d.selectedIds[target] = tmp;
+      renderWizard();
+    }
+    return;
+  }
+  const rmBtn = e.target.closest('[data-wiz-rm]');
+  if (rmBtn && !rmBtn.disabled) {
+    d.selectedIds = d.selectedIds.filter(x => x !== rmBtn.dataset.wizRm);
+    renderWizard();
+    return;
+  }
+  if (e.target.id === 'wiz-feedback') {
+    showToast('已记录你的推荐反馈，小奈将持续优化路线匹配');
+    return;
+  }
+
+  if (e.target.id === 'wiz-next-2') {
+    if (!d.certOnly && d.directions.length) {
+      const rank = (id) => {
+        const cat = PROJECT_LIB[id]?.category || '';
+        const idx = d.directions.indexOf(cat);
+        return idx >= 0 ? idx : 99;
+      };
+      d.selectedIds = [...d.selectedIds].sort((a, b) => rank(a) - rank(b));
+    }
+    state.wizard.step = 2;
+    renderWizard();
+    return;
+  }
+  if (e.target.id === 'wiz-prev-1') { state.wizard.step = 1; renderWizard(); return; }
+  if (e.target.id === 'wiz-next-3') { state.wizard.step = 3; state.wizard.previewDate = d.startDate; renderWizard(); return; }
+  if (e.target.id === 'wiz-prev-2') { state.wizard.step = 2; renderWizard(); return; }
+
+  const prevJump = e.target.closest('[data-prev-jump]');
+  if (prevJump) {
+    state.wizard.previewDate = prevJump.dataset.prevJump;
+    renderWizard();
+    return;
+  }
+  const prevDay = e.target.closest('[data-prev-day]');
+  if (prevDay) {
+    state.wizard.previewDate = prevDay.dataset.prevDay;
+    renderWizard();
+    return;
+  }
+
+  if (e.target.id === 'wiz-confirm') {
+    state.paused = false;
+    state.selectedDate = d.startDate || TODAY_ISO;
+    state.activeTab = 'day';
+    applyConfig(d);
+    closeWizard();
+    showToast('专属课表已更新，开始今天的学习吧！');
+    return;
+  }
+});
+
+document.addEventListener('change', (e) => {
+  if (!state.wizard.open || !state.wizard.draft) return;
+  if (e.target.id === 'wiz-career') {
+    state.wizard.draft.career = e.target.value;
+    renderWizard();
+  }
+  if (e.target.id === 'wiz-start-date' && e.target.value) {
+    state.wizard.draft.startDate = e.target.value;
+    state.wizard.previewDate = e.target.value;
+    renderWizard();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && state.wizard.open) closeWizard();
+});
+
+/* Adaptive Sticky Rail matching events.html */
+(function initSmartStickyRail() {
+  const rail = document.querySelector('.plan-rail');
+  if (!rail) return;
+  const TOP_GAP = 24;
+  const BOT_GAP = 24;
+  let lastY = window.scrollY;
+  let currentTop = TOP_GAP;
+
+  function update() {
+    if (window.innerWidth <= 1080) { rail.style.top = ''; return; }
+    const vh = window.innerHeight;
+    const rh = rail.offsetHeight;
+    if (rh + TOP_GAP + BOT_GAP <= vh) {
+      currentTop = TOP_GAP;
+    } else {
+      const minTop = vh - rh - BOT_GAP;
+      const dy = window.scrollY - lastY;
+      currentTop = Math.max(minTop, Math.min(TOP_GAP, currentTop - dy));
+    }
+    rail.style.top = currentTop + 'px';
+    lastY = window.scrollY;
+  }
+
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
+  requestAnimationFrame(update);
+})();
+
+applyConfig(state.config);
+</script>
+</body>
+</html>

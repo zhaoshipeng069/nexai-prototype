@@ -1,0 +1,2759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>银行智能体：给 AI 柜员上三道锁</title>
+  <style>
+    /* ============================================================
+       100% 离线单文件样式（零外部 CDN / 零网络依赖，发给任何人双击即看）
+       ============================================================ */
+    @font-face {
+      font-family: "MiSans";
+      font-weight: 400;
+      src: local("MiSans Regular"), local("MiSans Normal"), local("MiSans-Regular");
+    }
+    @font-face {
+      font-family: "MiSans";
+      font-weight: 500;
+      src: local("MiSans Medium"), local("MiSans-Medium");
+    }
+    @font-face {
+      font-family: "MiSans";
+      font-weight: 600;
+      src: local("MiSans Semibold"), local("MiSans Demibold"), local("MiSans-Semibold"), local("MiSans-Demibold");
+    }
+    @font-face {
+      font-family: "MiSans";
+      font-weight: 700;
+      src: local("MiSans Bold"), local("MiSans-Bold");
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #F6F6F8;
+      color: #111827;
+      font-family: "MiSans", "MiSans VF", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    ol, ul, dl, dd, dt, p, h1, h2, h3 {
+      margin: 0;
+      padding: 0;
+    }
+
+    li {
+      list-style: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ==================== 页面外层框架 ==================== */
+    .stage-root {
+      min-height: 100vh;
+      background: #F6F6F8;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      background: #F6F6F8;
+    }
+
+    /* 左侧平台导航栏（PC >=1024px 显示） */
+    .left-rail {
+      display: none;
+      width: 64px;
+      flex-shrink: 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      border-right: 1px solid #E5E7EB;
+      background: #FFFFFF;
+      padding: 20px 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 20;
+    }
+
+    .rail-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: #F5F3FF;
+      border: 1px solid #EDE9FE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6D28D9;
+    }
+
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rail-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6B7280;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .rail-btn:hover {
+      background: #F3F4F6;
+      color: #111827;
+    }
+
+    .rail-btn.is-active {
+      background: #F5F3FF;
+      color: #6D28D9;
+    }
+
+    .rail-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-sm {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: #111827;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .main-viewport {
+      flex: 1;
+      min-width: 0;
+      background: #F6F6F8;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    /* ==================== 顶部导航 & 评审切换栏 ==================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(13, 11, 26, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+    }
+
+    .top-bar-inner {
+      padding: 0 16px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pc-breadcrumb {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.6);
+      min-width: 0;
+    }
+
+    .pc-breadcrumb a:hover {
+      color: #FFFFFF;
+    }
+
+    .pc-breadcrumb .crumb-current {
+      color: rgba(255, 255, 255, 0.92);
+      font-weight: 500;
+    }
+
+    .h5-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .h5-back-btn {
+      width: 32px;
+      height: 32px;
+      margin-left: -6px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+    }
+
+    .h5-back-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .h5-nav-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #FFFFFF;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .h5-nav-title.is-visible {
+      opacity: 1;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill-switch {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 3px;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+
+    .pill-switch-label {
+      display: none;
+      color: rgba(255, 255, 255, 0.6);
+      padding: 0 6px;
+    }
+
+    .pill-switch button {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.78);
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .pill-switch button:hover {
+      color: #FFFFFF;
+    }
+
+    .pill-switch button.is-active {
+      background: #FFFFFF;
+      color: #111827;
+    }
+
+    .device-switch {
+      display: none;
+    }
+
+    .hero-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 14px;
+      padding: 4px 10px 4px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .hero-back-link:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+    }
+
+    /* ==================== 深色高质感 Hero ==================== */
+    .commercial-hero {
+      background: linear-gradient(135deg, #131024 0%, #1E173B 55%, #2B1D54 100%);
+      color: #FFFFFF;
+    }
+
+    .hero-inner {
+      padding: 16px 16px 24px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .hero-cover-mobile {
+      display: block;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 16px;
+      background: #C9C6CE;
+    }
+
+    .hero-cover-mobile img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sponsor-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .sponsor-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.55);
+      font-weight: 400;
+    }
+
+    .sponsor-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    .sponsor-brand-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .sponsor-x {
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 12px;
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .hero-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.28;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .hero-tag svg {
+      width: 14px;
+      height: 14px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* ==================== 主体两栏响应式布局 ==================== */
+    .page-main {
+      padding: 0 14px 96px;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    /* H5 顺序：报名卡 order:1 在上，三Tab详情卡 order:2 在下 */
+    .left-col {
+      order: 2;
+      min-width: 0;
+    }
+
+    .right-col {
+      order: 1;
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 10;
+    }
+
+    /* ==================== 左侧白底三 Tab 卡片 ==================== */
+    .main-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      border: 1px solid rgba(229, 231, 235, 0.9);
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.03);
+      padding: 0 16px 24px;
+    }
+
+    .tabs-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #FFFFFF;
+      border-radius: 16px 16px 0 0;
+      margin: 0 -16px 20px;
+      padding: 0 16px;
+      border-bottom: 1px solid #E5E7EB;
+    }
+
+    .tabs-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+    }
+
+    .tab-btn {
+      padding: 12px 0;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #6B7280;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: #111827;
+    }
+
+    .tab-btn.is-active {
+      color: #111827;
+      font-weight: 600;
+      border-bottom-color: #6D28D9;
+    }
+
+    /* ==================== 通用富文本/Markdown (.rich-doc) ==================== */
+    .rich-doc {
+      color: #374151;
+      font-size: 14.5px;
+      line-height: 1.75;
+    }
+
+    .rich-doc > *:first-child {
+      margin-top: 0;
+    }
+
+    .rich-doc h2 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #111827;
+      letter-spacing: -0.01em;
+      margin: 24px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rich-doc h2::before {
+      content: "";
+      display: inline-block;
+      width: 3px;
+      height: 15px;
+      border-radius: 99px;
+      background: #6D28D9;
+      flex-shrink: 0;
+    }
+
+    .rich-doc p {
+      margin: 0 0 14px;
+      color: #4B5563;
+    }
+
+    .rich-doc blockquote {
+      margin: 18px 0 0;
+      padding: 12px 16px;
+      border-left: 3px solid #7C3AED;
+      background: #FAF8FF;
+      border-radius: 0 10px 10px 0;
+      color: #4B5563;
+      font-size: 13.5px;
+    }
+
+    .rich-doc code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #F3F4F6;
+      color: #111827;
+      border: 1px solid #E5E7EB;
+    }
+
+    .rich-doc .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      margin: 16px 0 10px;
+      background: #FFFFFF;
+    }
+
+    .rich-doc table {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .rich-doc thead th {
+      background: #F9FAFB;
+      color: #6B7280;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-bottom: 1px solid #E5E7EB;
+      white-space: nowrap;
+    }
+
+    .rich-doc tbody td {
+      padding: 14px 16px;
+      color: #374151;
+      border-bottom: 1px solid #F3F4F6;
+      vertical-align: top;
+    }
+
+    .rich-doc tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .rich-doc tbody tr:hover td {
+      background: #FAFAFC;
+    }
+
+    .rich-doc tbody td:first-child {
+      font-weight: 600;
+      color: #111827;
+      min-width: 130px;
+    }
+
+    .mobile-scroll-hint {
+      font-size: 11px;
+      color: #9CA3AF;
+      text-align: right;
+      margin: 0 0 16px;
+    }
+
+    /* ==================== 评论区 Tab ==================== */
+    .comments-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .composer-box {
+      border-radius: 14px;
+      border: 1px solid #E5E7EB;
+      background: #FFFFFF;
+      overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .composer-box:focus-within {
+      border-color: #C4B5FD;
+      box-shadow: 0 0 0 3px #F5F3FF;
+    }
+
+    .composer-textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 14px 16px 8px;
+      font-size: 14px;
+      color: #111827;
+      background: transparent;
+      display: block;
+    }
+
+    .composer-textarea::placeholder {
+      color: #9CA3AF;
+    }
+
+    .composer-footer {
+      padding: 10px 16px;
+      background: #FAFAFB;
+      border-top: 1px solid #F3F4F6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #6B7280;
+    }
+
+    .upload-btn:hover {
+      color: #111827;
+    }
+
+    .publish-btn {
+      padding: 6px 16px;
+      border-radius: 8px;
+      background: #6D28D9;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background-color 0.15s;
+    }
+
+    .publish-btn:hover {
+      background: #5B21B6;
+    }
+
+    .comment-list {
+      border: 1px solid #E5E7EB;
+      border-radius: 14px;
+      background: #FFFFFF;
+      padding: 0 18px;
+    }
+
+    .comment-item {
+      padding: 16px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid #F3F4F6;
+    }
+
+    .comment-item:last-child {
+      border-bottom: none;
+    }
+
+    .avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .comment-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .comment-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .comment-author {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .comment-time {
+      font-size: 12px;
+      color: #9CA3AF;
+    }
+
+    .comment-text {
+      font-size: 13.5px;
+      color: #4B5563;
+      line-height: 1.65;
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .page-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid #E5E7EB;
+      color: #9CA3AF;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-btn:hover {
+      background: #F9FAFB;
+    }
+
+    .page-btn.is-current {
+      background: #6D28D9;
+      border-color: #6D28D9;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    /* ==================== 岗位机会 Tab ==================== */
+    .jobs-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .partner-banner {
+      border-radius: 12px;
+      border: 1px solid #E5E7EB;
+      background: #FAFAFB;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .partner-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .partner-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      color: #059669;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .partner-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .partner-desc {
+      font-size: 12px;
+      color: #6B7280;
+      margin-top: 2px;
+    }
+
+    .outline-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid #D1D5DB;
+      background: #FFFFFF;
+      font-size: 12px;
+      font-weight: 500;
+      color: #111827;
+      flex-shrink: 0;
+    }
+
+    .outline-btn:hover {
+      background: #F9FAFB;
+    }
+
+    .jobs-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .job-card {
+      border-radius: 12px;
+      border: 1px solid #E5E7EB;
+      background: #FFFFFF;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s;
+    }
+
+    .job-card:hover {
+      border-color: #D1D5DB;
+    }
+
+    .job-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .company-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .company-byte {
+      background: #EFF6FF;
+      border: 1px solid #DBEAFE;
+      color: #2563EB;
+    }
+
+    .company-iqiyi {
+      background: #ECFDF5;
+      border: 1px solid #D1FAE5;
+      color: #059669;
+    }
+
+    .job-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .job-loc {
+      font-size: 12px;
+      color: #6B7280;
+      margin-top: 2px;
+    }
+
+    .job-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .job-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #F3F4F6;
+      color: #4B5563;
+    }
+
+    .job-desc {
+      font-size: 12px;
+      color: #6B7280;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .job-foot {
+      padding-top: 12px;
+      border-top: 1px solid #F3F4F6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .job-salary {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .job-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .job-link-muted {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #6B7280;
+    }
+
+    .job-link-muted:hover {
+      background: #F3F4F6;
+      color: #111827;
+    }
+
+    .job-link-primary {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #DDD6FE;
+      background: #FAF8FF;
+      font-size: 12px;
+      font-weight: 500;
+      color: #6D28D9;
+    }
+
+    .job-link-primary:hover {
+      background: #F5F3FF;
+    }
+
+    /* ==================== 右侧 / H5 内嵌报名卡片 ==================== */
+    .enroll-card {
+      border-radius: 16px;
+      background: #FFFFFF;
+      overflow: hidden;
+      border: 1px solid rgba(229, 231, 235, 0.9);
+      box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
+    }
+
+    .pc-cover-wrap {
+      display: none;
+      position: relative;
+      background: #C9C6CE;
+      height: 188px;
+    }
+
+    .pc-cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .h5-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: #FAFAFC;
+      border-bottom: 1px solid #F3F4F6;
+    }
+
+    .h5-card-head h2 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .enroll-body {
+      padding: 16px;
+    }
+
+    .pc-card-head {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .pc-card-head h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #F5F3FF;
+      color: #6D28D9;
+    }
+
+    .status-pill.is-enrolled {
+      background: #ECFDF5;
+      color: #059669;
+    }
+
+    /* H5 紧凑单行双列属性 */
+    .h5-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .h5-meta-item {
+      border-radius: 12px;
+      background: #F9FAFB;
+      border: 1px solid #F3F4F6;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .h5-meta-key {
+      color: #6B7280;
+    }
+
+    .h5-meta-val {
+      font-weight: 600;
+      color: #111827;
+    }
+
+    /* PC 纵向属性列表 */
+    .pc-meta-list {
+      display: none;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .pc-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .pc-meta-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .pc-meta-row dt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #6B7280;
+    }
+
+    .pc-meta-row dd {
+      font-weight: 600;
+      color: #111827;
+    }
+
+    /* AI 护照盒 */
+    .passport-box {
+      border-radius: 12px;
+      background: #FAF8FF;
+      border: 1px solid #EDE9FE;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .passport-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #EDE9FE;
+      color: #6D28D9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .passport-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .passport-desc {
+      font-size: 11px;
+      color: #6B7280;
+      line-height: 1.45;
+      margin-top: 2px;
+    }
+
+    /* 进度条块 */
+    .pc-progress-strip {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #FAF8FF;
+      border: 1px solid #EDE9FE;
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #E5E7EB;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 33.33%;
+      border-radius: 999px;
+      background: #6D28D9;
+    }
+
+    /* H5 折叠项目进度 */
+    .h5-progress-box {
+      margin-bottom: 14px;
+      border-radius: 12px;
+      border: 1px solid #EDE9FE;
+      background: #FAF8FF;
+      overflow: hidden;
+    }
+
+    .h5-progress-trigger {
+      width: 100%;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      gap: 12px;
+    }
+
+    .h5-progress-list {
+      border-top: 1px solid #EDE9FE;
+      background: #FFFFFF;
+      font-size: 12px;
+    }
+
+    .h5-progress-item {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #F3F4F6;
+      cursor: pointer;
+    }
+
+    .h5-progress-item:last-child {
+      border-bottom: none;
+    }
+
+    .h5-progress-item.is-current {
+      background: rgba(250, 248, 255, 0.7);
+    }
+
+    /* 主 CTA 按钮 */
+    .cta-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #6D28D9 0%, #7C3AED 100%);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(109, 40, 217, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .cta-btn:hover {
+      background: linear-gradient(90deg, #5B21B6 0%, #6D28D9 100%);
+    }
+
+    .cta-btn:active {
+      transform: scale(0.99);
+    }
+
+    .plan-aside-btn {
+      margin-top: 9px;
+      width: 100%;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(99, 81, 232, 0.24);
+      background: #F6F3FF;
+      color: #6351E8;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+
+    .plan-aside-btn:hover {
+      background: #ECE6FF;
+      border-color: rgba(99, 81, 232, 0.42);
+    }
+
+    .plan-aside-btn.is-planned {
+      background: #EAF8F1;
+      border-color: rgba(30, 135, 85, 0.24);
+      color: #1E8755;
+    }
+
+    .plan-aside-btn.is-planned:hover {
+      background: #DCF3E7;
+    }
+
+    /* Unified 3-Option Schedule Placement Modal (Mobile Bottom Sheet Ready) */
+    .plan-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 17, 28, 0.44);
+      backdrop-filter: blur(4px);
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .plan-modal-backdrop[hidden] { display: none !important; }
+    .plan-modal {
+      width: 100%;
+      max-width: 478px;
+      background: #FFFFFF;
+      border-radius: 20px;
+      box-shadow: 0 28px 70px -18px rgba(15, 17, 28, 0.32);
+      overflow: hidden;
+    }
+    .plan-modal-head {
+      padding: 20px 22px 15px;
+      background: linear-gradient(135deg, #F6F4FF 0%, #FFFFFF 100%);
+      border-bottom: 1px solid rgba(21, 22, 34, 0.07);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .plan-modal-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #6351E8;
+      background: #F0EDFF;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 7px;
+    }
+    .plan-modal-title {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #151622;
+      line-height: 1.35;
+    }
+    .plan-modal-sub {
+      margin: 0;
+      font-size: 12.5px;
+      color: #53576C;
+      line-height: 1.5;
+    }
+    .plan-modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(21, 22, 34, 0.12);
+      background: #FFFFFF;
+      color: #53576C;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .plan-modal-close:hover { background: #F5F6FA; color: #151622; }
+    .plan-modal-body { padding: 16px 22px 18px; }
+    .plan-pos-list { display: flex; flex-direction: column; gap: 9px; }
+    .plan-pos-opt {
+      width: 100%;
+      text-align: left;
+      border: 1.5px solid rgba(21, 22, 34, 0.11);
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+    .plan-pos-opt:hover { border-color: rgba(99, 81, 232, 0.35); background: #FCFBFD; }
+    .plan-pos-opt.is-selected {
+      border-color: #6351E8;
+      background: rgba(99, 81, 232, 0.055);
+      box-shadow: 0 6px 18px -12px rgba(99, 81, 232, 0.45);
+    }
+    .plan-radio-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.8px solid rgba(21, 22, 34, 0.24);
+      margin-top: 2px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .plan-pos-opt.is-selected .plan-radio-dot { border-color: #6351E8; background: #6351E8; }
+    .plan-pos-opt.is-selected .plan-radio-dot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #FFFFFF;
+    }
+    .plan-pos-copy { flex: 1; min-width: 0; }
+    .plan-pos-copy b {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #151622;
+      margin-bottom: 3px;
+    }
+    .plan-pos-copy span { display: block; font-size: 12.5px; color: #53576C; line-height: 1.48; }
+    .plan-rec-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #F0EDFF;
+      color: #6351E8;
+    }
+    .plan-modal-foot {
+      padding: 13px 22px;
+      border-top: 1px solid rgba(21, 22, 34, 0.07);
+      background: #FCFCFE;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .plan-foot-left, .plan-foot-right { display: flex; align-items: center; gap: 8px; }
+    .plan-link-btn, .plan-remove-btn {
+      border: 0;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .plan-link-btn { color: #6351E8; }
+    .plan-link-btn:hover { text-decoration: underline; }
+    .plan-remove-btn { color: #C53D4F; margin-left: 4px; }
+    .plan-remove-btn:hover { text-decoration: underline; }
+    .plan-cancel-btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(21, 22, 34, 0.12);
+      background: #FFFFFF;
+      color: #53576C;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .plan-cancel-btn:hover { background: #F5F6FA; color: #151622; }
+    .plan-confirm-btn {
+      height: 34px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 0;
+      background: #6351E8;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 16px -8px rgba(99, 81, 232, 0.58);
+    }
+    .plan-confirm-btn:hover { background: #5240D9; }
+    @media (max-width: 760px) {
+      .plan-modal-backdrop { align-items: flex-end; padding: 0; }
+      .plan-modal { max-width: 100%; border-radius: 20px 20px 0 0; max-height: 88dvh; overflow-y: auto; }
+      .plan-modal-foot { flex-direction: column-reverse; align-items: stretch; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+      .plan-foot-right { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+      .plan-foot-left { justify-content: space-between; }
+      .plan-cancel-btn, .plan-confirm-btn { height: 40px; }
+    }
+
+    /* PC 独立项目进度卡 */
+    .pc-progress-card {
+      display: none;
+      border-radius: 16px;
+      border: 1px solid #E5E7EB;
+      background: #FFFFFF;
+      padding: 20px;
+    }
+
+    .pc-progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .pc-progress-head h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .pc-progress-head span {
+      font-size: 12px;
+      color: #6B7280;
+    }
+
+    .step-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      margin-bottom: 4px;
+      transition: background-color 0.15s;
+    }
+
+    .step-btn:hover {
+      background: #F9FAFB;
+    }
+
+    .step-btn.is-current {
+      background: #FAF8FF;
+    }
+
+    .step-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      min-width: 0;
+    }
+
+    .step-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-dot.is-done {
+      background: #ECFDF5;
+      color: #059669;
+    }
+
+    .step-dot.is-active {
+      background: #6D28D9;
+      color: #FFFFFF;
+    }
+
+    .step-dot.is-todo {
+      border: 1px solid #D1D5DB;
+      color: #6B7280;
+      font-weight: 500;
+    }
+
+    /* ==================== H5 智能吸底报名栏 ==================== */
+    .sticky-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid #E5E7EB;
+      padding: 12px 16px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 24px rgba(17, 24, 39, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .sticky-bottom-bar.is-shown {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .bottom-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .bottom-sub {
+      font-size: 11px;
+      color: #6B7280;
+      margin-top: 2px;
+    }
+
+    .bottom-cta-btn {
+      padding: 10px 20px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #6D28D9 0%, #7C3AED 100%);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 3px 10px rgba(109, 40, 217, 0.28);
+      flex-shrink: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 60;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.is-open {
+      opacity: 1;
+    }
+
+    /* ==================== 平板小优化 (>=640px) ==================== */
+    @media (min-width: 640px) {
+      .pill-switch-label { display: inline; }
+      .pill-switch { font-size: 12px; }
+      .pill-switch button { padding: 4px 10px; }
+      .hero-title { font-size: 28px; }
+      .jobs-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ==================== PC 桌面端布局 (>=1024px，且未开启模拟 H5 模式) ==================== */
+    @media (min-width: 1024px) {
+      body:not(.force-h5) .left-rail { display: flex; }
+      body:not(.force-h5) .top-bar { position: static; }
+      body:not(.force-h5) .top-bar-inner { padding: 0 40px; }
+      body:not(.force-h5) .pc-breadcrumb { display: flex; }
+      body:not(.force-h5) .h5-nav-left { display: none; }
+      body:not(.force-h5) .device-switch { display: flex; }
+
+      body:not(.force-h5) .hero-inner { padding: 48px 40px; }
+      body:not(.force-h5) .hero-grid { grid-template-columns: repeat(12, 1fr); }
+      body:not(.force-h5) .hero-left { grid-column: span 8; padding-right: 24px; }
+      body:not(.force-h5) .hero-cover-mobile { display: none; }
+      body:not(.force-h5) .sponsor-row { gap: 12px; margin-bottom: 16px; }
+      body:not(.force-h5) .sponsor-label { font-size: 13px; }
+      body:not(.force-h5) .sponsor-brand-name { font-size: 15px; }
+      body:not(.force-h5) .hero-title { font-size: 36px; line-height: 1.24; margin-bottom: 20px; }
+
+      body:not(.force-h5) .page-main { padding: 0 40px 64px; }
+      body:not(.force-h5) .content-grid { grid-template-columns: repeat(12, 1fr); gap: 44px; }
+      body:not(.force-h5) .left-col { order: 1; grid-column: span 8; padding-top: 24px; }
+      body:not(.force-h5) .right-col {
+        order: 2;
+        grid-column: span 4;
+        padding-top: 0;
+        margin-top: -188px; /* 封面图高度严格 188px，与深色背景分界线 0px 精准齐平 */
+        position: sticky;
+        top: 24px;
+        gap: 20px;
+      }
+
+      body:not(.force-h5) .main-card { padding: 8px 32px 32px; }
+      body:not(.force-h5) .tabs-bar {
+        position: static;
+        margin: 0 0 28px;
+        padding: 0;
+        border-radius: 0;
+      }
+      body:not(.force-h5) .tabs-list {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        text-align: left;
+      }
+      body:not(.force-h5) .tab-btn { padding: 14px 0; font-size: 14px; }
+      body:not(.force-h5) .mobile-scroll-hint { display: none; }
+
+      body:not(.force-h5) .enroll-card {
+        border: none;
+        box-shadow: 0 12px 32px rgba(17, 24, 39, 0.1);
+      }
+      body:not(.force-h5) .pc-cover-wrap { display: block; }
+      body:not(.force-h5) .h5-card-head { display: none; }
+      body:not(.force-h5) .enroll-body {
+        padding: 24px;
+        border-left: 1px solid #E5E7EB;
+        border-right: 1px solid #E5E7EB;
+        border-bottom: 1px solid #E5E7EB;
+        border-radius: 0 0 16px 16px;
+      }
+      body:not(.force-h5) .pc-card-head { display: flex; }
+      body:not(.force-h5) .status-pill { font-size: 12px; }
+      body:not(.force-h5) .h5-meta-grid { display: none; }
+      body:not(.force-h5) .pc-meta-list { display: block; }
+      body:not(.force-h5) .passport-box { padding: 14px; margin-bottom: 20px; }
+      body:not(.force-h5) .passport-icon { width: 24px; height: 24px; }
+      body:not(.force-h5) .passport-desc { font-size: 11.5px; }
+      body:not(.force-h5) .h5-progress-box { display: none !important; }
+      body:not(.force-h5) .sticky-bottom-bar { display: none !important; }
+      body:not(.force-h5) .toast { bottom: 24px; }
+
+      body:not(.force-h5).is-learning .pc-progress-strip { display: block; }
+      body:not(.force-h5).is-learning .pc-progress-card { display: block; }
+    }
+
+    /* ==================== 桌面端一键「📱 H5 手机框预览」模式 ==================== */
+    body.force-h5 {
+      background: #E5E7EB;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 12px 28px;
+    }
+
+    .h5-preview-banner {
+      display: none;
+      width: 100%;
+      max-width: 390px;
+      margin-bottom: 12px;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 8px 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    body.force-h5 .h5-preview-banner {
+      display: flex;
+    }
+
+    body.force-h5 .stage-root {
+      width: 390px;
+      max-width: 100%;
+      height: 760px;
+      border-radius: 32px;
+      border: 6px solid #18181B;
+      box-shadow: 0 24px 60px rgba(17, 24, 39, 0.2);
+      overflow: hidden;
+      min-height: 0;
+      position: relative;
+      transform: translateZ(0); /* 让内部的 position:fixed 吸底栏精准吸附在手机框底部 */
+    }
+
+    body.force-h5 .app-shell {
+      height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      display: block;
+    }
+
+    body.force-h5 .jobs-grid {
+      grid-template-columns: 1fr;
+    }
+
+    body.force-h5 .hero-title {
+      font-size: 21px;
+    }
+
+    body.force-h5 .pill-switch-label {
+      display: none;
+    }
+
+    body.force-h5 .device-switch {
+      display: none;
+    }
+  </style>
+  <link rel="stylesheet" href="./misans.css?v=5" />
+  <style id="shell-project-embed">
+    .left-rail { display: none !important; }
+    .pc-breadcrumb a { cursor: pointer; }
+    .pc-breadcrumb a:hover { color: #6351E8; text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <!-- 仅在桌面点击「📱 H5」模拟框时显示的快捷返回 PC 条 -->
+  <div class="h5-preview-banner">
+    <span style="font-weight:600;color:#111827;">📱 H5 移动端预览（390px）</span>
+    <button onclick="setDevice('pc')" style="padding:5px 12px;border-radius:8px;background:#111827;color:#fff;font-size:11.5px;font-weight:600;">返回 PC 宽屏</button>
+  </div>
+
+  <div class="stage-root">
+    <div id="app-shell" class="app-shell">
+
+      <!-- 左侧平台导航栏（PC 端显示） -->
+      <aside class="left-rail">
+        <div class="rail-top">
+          <div class="brand-mark" title="平台首页">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="5" r="2.2" />
+              <circle cx="18" cy="9" r="1.8" opacity="0.7" />
+              <circle cx="18" cy="15" r="1.8" opacity="0.5" />
+              <circle cx="12" cy="19" r="2.2" opacity="0.85" />
+              <circle cx="6" cy="15" r="1.8" opacity="0.6" />
+              <circle cx="6" cy="9" r="1.8" opacity="0.8" />
+              <circle cx="12" cy="12" r="2.4" />
+            </svg>
+          </div>
+          <nav class="rail-nav">
+            <button class="rail-btn" title="首页">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+            </button>
+            <button class="rail-btn" title="学习路径">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14"/></svg>
+            </button>
+            <button class="rail-btn is-active" title="实战项目">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+            </button>
+            <button class="rail-btn" title="社区">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 0 0-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 0 1 5.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 0 1 9.288 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+            </button>
+            <button class="rail-btn" title="岗位机会">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2ZM10 5h4v2h-4V5Z"/></svg>
+            </button>
+          </nav>
+        </div>
+        <div class="rail-bottom">
+          <button class="rail-btn" title="通知">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0h6Z"/></svg>
+          </button>
+          <div class="user-avatar-sm">U</div>
+        </div>
+      </aside>
+
+      <!-- 主视口 -->
+      <div class="main-viewport">
+
+        <!-- ==================== 1. 深色高质感 Hero ==================== -->
+        <section class="commercial-hero">
+          <div class="container hero-inner">
+            <div class="hero-grid">
+              <div class="hero-left">
+                <button type="button" class="hero-back-link" id="heroBackMarketBtn">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5"/></svg>
+                  <span>返回项目集市</span>
+                </button>
+                <!-- H5 专属顶部封面图 -->
+                <div class="hero-cover-mobile">
+                  <img class="project-cover-img" alt="银行AI智能体实战封面" />
+                </div>
+
+                <!-- 顶部联合发起双品牌 Lockup（无边框胶囊） -->
+                <div class="sponsor-row">
+                  <span class="sponsor-label">联合发起</span>
+                  <div class="sponsor-brand">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <rect x="7.8" y="7.8" width="3" height="3" transform="rotate(45 9.3 9.3)" />
+                      <rect x="13.2" y="7.8" width="3" height="3" transform="rotate(45 14.7 9.3)" />
+                      <rect x="7.8" y="13.2" width="3" height="3" transform="rotate(45 9.3 14.7)" />
+                      <rect x="13.2" y="13.2" width="3" height="3" transform="rotate(45 14.7 14.7)" />
+                      <rect x="4.6" y="4.6" width="2.6" height="2.6" transform="rotate(45 5.9 5.9)" />
+                      <rect x="16.8" y="4.6" width="2.6" height="2.6" transform="rotate(45 18.1 5.9)" />
+                      <rect x="4.6" y="16.8" width="2.6" height="2.6" transform="rotate(45 5.9 18.1)" />
+                      <rect x="16.8" y="16.8" width="2.6" height="2.6" transform="rotate(45 18.1 18.1)" />
+                      <rect x="10.9" y="1.6" width="2.2" height="2.2" />
+                      <rect x="10.9" y="20.2" width="2.2" height="2.2" />
+                      <rect x="1.6" y="10.9" width="2.2" height="2.2" />
+                      <rect x="20.2" y="10.9" width="2.2" height="2.2" />
+                    </svg>
+                    <span class="sponsor-brand-name">奈势AI</span>
+                  </div>
+                  <span class="sponsor-x">×</span>
+                  <div class="sponsor-brand">
+                    <svg width="20" height="16" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true">
+                      <path d="M1.5 2H13.2L11.2 5.2H1.5V2Z" />
+                      <path d="M16.2 2H21.2L9.8 18H4.8L16.2 2Z" />
+                      <path d="M13.2 14.8H21.2V18H11.2L13.2 14.8Z" />
+                    </svg>
+                    <span class="sponsor-brand-name">智谱</span>
+                  </div>
+                </div>
+
+                <!-- 主标题 -->
+                <h1 class="hero-title">银行智能体：给 AI 柜员上三道锁</h1>
+
+                <!-- 全端展示项目标签 -->
+                <div class="hero-tags">
+                  <span class="hero-tag">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/></svg>
+                    中级
+                  </span>
+                  <span class="hero-tag">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/></svg>
+                    AI金融
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. 主体两栏区 ==================== -->
+        <main class="container page-main">
+          <div class="content-grid">
+
+            <!-- 左侧白底三 Tab 卡片（H5 自动在报名卡下方，PC 在左侧 8 栏） -->
+            <div class="left-col">
+              <div class="main-card">
+                <div class="tabs-bar">
+                  <div class="tabs-list" role="tablist">
+                    <button id="tab-detail" class="tab-btn is-active" onclick="switchTab('detail')">详情</button>
+                    <button id="tab-comments" class="tab-btn" onclick="switchTab('comments')">评论区</button>
+                    <button id="tab-jobs" class="tab-btn" onclick="switchTab('jobs')">岗位机会</button>
+                  </div>
+                </div>
+
+                <!-- Tab 1：通用富文本详情 (.rich-doc) -->
+                <div id="panel-detail">
+                  <article class="rich-doc">
+                    <p>弄懂银行 AI 智能体，跑通「对话 → 工具调用 → 结果」链路，做出一个带权限分级的最小 Agent。</p>
+
+                    <h2>任务说明与学习材料</h2>
+
+                    <div class="table-wrap">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>模块</th>
+                            <th>内容</th>
+                            <th>交付物</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>模块一 读懂命题</td>
+                            <td>什么是银行 AI 智能体；6 大核心场景；评分标准；3 个标杆案例</td>
+                            <td>《场景初选卡》1 张/队：选定场景 + ≥2 句用户原话 + ≥3 个工具</td>
+                          </tr>
+                          <tr>
+                            <td>模块二 Agent 核心技术</td>
+                            <td>LLM API 调用三要素；Function Calling 与 MCP；Agent 循环（ReAct）；多步任务与失败处理</td>
+                            <td>简答题 1 题：「钱是模型转走的，还是程序转走的？」</td>
+                          </tr>
+                          <tr>
+                            <td>模块三 安全与权限</td>
+                            <td>安全挑战四问；三级权限分级（🟢 🟡 🔴）；操作审计；防注入原理</td>
+                            <td>简答题 1 题/组（笔答 3–5 行）：查账单 / 转 5000 各定哪级、依据、🔴 补什么</td>
+                          </tr>
+                          <tr>
+                            <td>模块四 环境搭建</td>
+                            <td>环境检查清单；导师演示 Hello-World Agent；常见问题排查</td>
+                            <td>上传 <code>hello_agent.py</code></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <p class="mobile-scroll-hint">← 左右滑动查看完整表格 →</p>
+
+                    <blockquote>
+                      提示：以上内容由后台通用富文本 / Markdown 直接渲染，无论课程详情使用表格、图文段落、清单还是代码块，套用 <code>.rich-doc</code> 样式均可保持统一的高级阅读质感。
+                    </blockquote>
+                  </article>
+                </div>
+
+                <!-- Tab 2：评论区 -->
+                <div id="panel-comments" class="hidden comments-stack">
+                  <div class="composer-box">
+                    <textarea id="comment-input" class="composer-textarea" rows="3" placeholder="分享项目的精彩瞬间、心得体会..."></textarea>
+                    <div class="composer-footer">
+                      <button class="upload-btn" onclick="triggerAction('选择上传图片')">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M3.75 19.5h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Z"/></svg>
+                        上传图片
+                      </button>
+                      <button class="publish-btn" onclick="submitComment()">发布</button>
+                    </div>
+                  </div>
+
+                  <div id="comment-list" class="comment-list">
+                    <div class="comment-item">
+                      <div class="avatar-circle" style="background:#EDE9FE;color:#6D28D9;">李</div>
+                      <div class="comment-body">
+                        <div class="comment-meta">
+                          <span class="comment-author">李翌瑞</span>
+                          <span class="comment-time">1个月前</span>
+                        </div>
+                        <p class="comment-text">收获颇多</p>
+                      </div>
+                    </div>
+                    <div class="comment-item">
+                      <div class="avatar-circle" style="background:#ECFDF5;color:#059669;">周</div>
+                      <div class="comment-body">
+                        <div class="comment-meta">
+                          <span class="comment-author">周明远</span>
+                          <span class="comment-time">3周前</span>
+                        </div>
+                        <p class="comment-text">模块三的红黄绿三级权限切分很有启发，终于理清楚金融场景里哪些工具能直接放行、哪些必须二次确认。</p>
+                      </div>
+                    </div>
+                    <div class="comment-item">
+                      <div class="avatar-circle" style="background:#EFF6FF;color:#2563EB;">林</div>
+                      <div class="comment-body">
+                        <div class="comment-meta">
+                          <span class="comment-author">林嘉禾</span>
+                          <span class="comment-time">2周前</span>
+                        </div>
+                        <p class="comment-text">环境检查清单写得很细，hello_agent.py 一次跑通，推荐先做完模块二思考题再动手写代码。</p>
+                      </div>
+                    </div>
+                    <div class="comment-item">
+                      <div class="avatar-circle" style="background:#FEF3C7;color:#B45309;">陈</div>
+                      <div class="comment-body">
+                        <div class="comment-meta">
+                          <span class="comment-author">陈思琪</span>
+                          <span class="comment-time">1周前</span>
+                        </div>
+                        <p class="comment-text">第一次用 MCP 串银行模拟接口，防提示注入那一块讲得特别透彻，交完交付物已经同步到 AI 护照了。</p>
+                      </div>
+                    </div>
+                    <div class="comment-item">
+                      <div class="avatar-circle" style="background:#F3F4F6;color:#374151;">王</div>
+                      <div class="comment-body">
+                        <div class="comment-meta">
+                          <span class="comment-author">王一帆</span>
+                          <span class="comment-time">3天前</span>
+                        </div>
+                        <p class="comment-text">小组讨论《场景初选卡》时踩了不少坑，复盘完再回头看 ReAct 循环逻辑顺畅很多。</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="pagination">
+                    <button class="page-btn">«</button>
+                    <button class="page-btn">‹</button>
+                    <button class="page-btn is-current">1</button>
+                    <button class="page-btn">›</button>
+                    <button class="page-btn">»</button>
+                  </div>
+                </div>
+
+                <!-- Tab 3：岗位机会 -->
+                <div id="panel-jobs" class="hidden jobs-stack">
+                  <div class="partner-banner">
+                    <div class="partner-info">
+                      <div class="partner-icon">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/></svg>
+                      </div>
+                      <div>
+                        <div class="partner-title">企业合作入驻</div>
+                        <p class="partner-desc">发布岗位，直连已完成路线训练的人才。</p>
+                      </div>
+                    </div>
+                    <button class="outline-btn" onclick="triggerAction('跳转：企业合作申请入驻')">申请入驻</button>
+                  </div>
+
+                  <div class="jobs-grid">
+                    <div class="job-card">
+                      <div>
+                        <div class="job-head">
+                          <div class="company-badge company-byte">字节</div>
+                          <div style="min-width:0;flex:1;">
+                            <h3 class="job-title truncate">AI应用开发工程师-应用产品</h3>
+                            <p class="job-loc">字节跳动 · 北京</p>
+                          </div>
+                        </div>
+                        <div class="job-tags">
+                          <span class="job-tag">Agent开发</span>
+                          <span class="job-tag">全职</span>
+                        </div>
+                        <p class="job-desc line-clamp-2">负责支付系统AI应用端到端设计与迭代，探索AI技术在支付场景中的深度应用。</p>
+                      </div>
+                      <div class="job-foot">
+                        <span class="job-salary">20-60K/每月</span>
+                        <div class="job-actions">
+                          <button class="job-link-muted" onclick="triggerAction('查看岗位详情')">查看详情</button>
+                          <button class="job-link-primary" onclick="triggerAction('跳转岗位投递链接')">立即投送 ↗</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="job-card">
+                      <div>
+                        <div class="job-head">
+                          <div class="company-badge company-iqiyi">爱奇艺</div>
+                          <div style="min-width:0;flex:1;">
+                            <h3 class="job-title truncate">AIGC导演实习生(视觉方向)</h3>
+                            <p class="job-loc">爱奇艺 · 北京</p>
+                          </div>
+                        </div>
+                        <div class="job-tags">
+                          <span class="job-tag">AIGC视频创作</span>
+                          <span class="job-tag">实习</span>
+                        </div>
+                        <p class="job-desc line-clamp-2">协助完成项目视觉风格探索与美术方向执行，使用AI工具进行视觉内容创作。</p>
+                      </div>
+                      <div class="job-foot">
+                        <span class="job-salary">200-300元/天</span>
+                        <div class="job-actions">
+                          <button class="job-link-muted" onclick="triggerAction('查看岗位详情')">查看详情</button>
+                          <button class="job-link-primary" onclick="triggerAction('跳转岗位投递链接')">立即投送 ↗</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="job-card">
+                      <div>
+                        <div class="job-head">
+                          <div class="company-badge company-byte">字节</div>
+                          <div style="min-width:0;flex:1;">
+                            <h3 class="job-title truncate">AI应用开发实习生-飞书项目</h3>
+                            <p class="job-loc">字节跳动 · 杭州</p>
+                          </div>
+                        </div>
+                        <div class="job-tags">
+                          <span class="job-tag">Agent开发</span>
+                          <span class="job-tag">实习</span>
+                        </div>
+                        <p class="job-desc line-clamp-2">参与飞书项目智能化能力研发，落地大模型工具调用与自动化工作流场景。</p>
+                      </div>
+                      <div class="job-foot">
+                        <span class="job-salary">300-400元/天</span>
+                        <div class="job-actions">
+                          <button class="job-link-muted" onclick="triggerAction('查看岗位详情')">查看详情</button>
+                          <button class="job-link-primary" onclick="triggerAction('跳转岗位投递链接')">立即投送 ↗</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="job-card">
+                      <div>
+                        <div class="job-head">
+                          <div class="company-badge company-iqiyi">爱奇艺</div>
+                          <div style="min-width:0;flex:1;">
+                            <h3 class="job-title truncate">AIGC导演</h3>
+                            <p class="job-loc">爱奇艺 · 北京</p>
+                          </div>
+                        </div>
+                        <div class="job-tags">
+                          <span class="job-tag">AIGC视频创作</span>
+                          <span class="job-tag">全职</span>
+                        </div>
+                        <p class="job-desc line-clamp-2">负责 AIGC 短剧与创意视觉内容全流程导演与生成管线打磨。</p>
+                      </div>
+                      <div class="job-foot">
+                        <span class="job-salary">20-35K/每月</span>
+                        <div class="job-actions">
+                          <button class="job-link-muted" onclick="triggerAction('查看岗位详情')">查看详情</button>
+                          <button class="job-link-primary" onclick="triggerAction('跳转岗位投递链接')">立即投送 ↗</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- 右侧悬浮卡（PC 右侧 0px 齐平 / H5 Luma 首屏内嵌卡片） -->
+            <aside class="right-col">
+              <div id="enroll-card" class="enroll-card">
+                <!-- PC 端封面图（188px 高度，底边与 Hero 0px 对齐） -->
+                <div class="pc-cover-wrap">
+                  <img class="project-cover-img" alt="银行AI智能体实战封面" />
+                </div>
+
+                <!-- H5 Luma 浅灰顶栏 -->
+                <div class="h5-card-head">
+                  <h2>参与本项目</h2>
+                  <span class="status-pill">开放报名</span>
+                </div>
+
+                <div class="enroll-body">
+                  <!-- PC 标题栏 -->
+                  <div class="pc-card-head">
+                    <h2>参与本项目</h2>
+                    <span class="status-pill">开放报名</span>
+                  </div>
+
+                  <!-- PC 实战中进度条 -->
+                  <div class="pc-progress-strip">
+                    <div class="progress-top">
+                      <span style="font-weight:500;color:#374151;">当前进度</span>
+                      <span style="font-weight:600;color:#6D28D9;">1 / 3</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill"></div></div>
+                  </div>
+
+                  <!-- H5 单行双列元数据 -->
+                  <div class="h5-meta-grid">
+                    <div class="h5-meta-item">
+                      <span class="h5-meta-key">难度</span>
+                      <span class="h5-meta-val">中级</span>
+                    </div>
+                    <div class="h5-meta-item">
+                      <span class="h5-meta-key">岗位</span>
+                      <span class="h5-meta-val">AI金融</span>
+                    </div>
+                  </div>
+
+                  <!-- PC 纵向元数据 -->
+                  <dl class="pc-meta-list">
+                    <div class="pc-meta-row">
+                      <dt>
+                        <svg width="16" height="16" fill="none" stroke="#9CA3AF" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/></svg>
+                        难度
+                      </dt>
+                      <dd>中级</dd>
+                    </div>
+                    <div class="pc-meta-row">
+                      <dt>
+                        <svg width="16" height="16" fill="none" stroke="#9CA3AF" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/></svg>
+                        岗位
+                      </dt>
+                      <dd>AI金融</dd>
+                    </div>
+                  </dl>
+
+                  <!-- 可写入 AI 护照 -->
+                  <div class="passport-box">
+                    <div class="passport-icon">
+                      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg>
+                    </div>
+                    <div>
+                      <div class="passport-title">可写入 AI 护照</div>
+                      <p class="passport-desc">完成学习并复核后，项目经历可沉淀为能力证据。</p>
+                    </div>
+                  </div>
+
+                  <!-- H5 实战中折叠进度 -->
+                  <div id="h5-progress-box" class="h5-progress-box hidden">
+                    <button class="h5-progress-trigger" onclick="toggleMobileProgress()">
+                      <div style="flex:1;">
+                        <div class="progress-top">
+                          <span style="font-weight:600;color:#111827;">项目进度</span>
+                          <span style="font-weight:600;color:#6D28D9;">1 / 3 节</span>
+                        </div>
+                        <div class="progress-track"><div class="progress-fill"></div></div>
+                      </div>
+                      <svg id="progress-chevron" width="16" height="16" fill="none" stroke="#6B7280" stroke-width="2" viewBox="0 0 24 24" style="transition:transform 0.2s;flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7"/></svg>
+                    </button>
+                    <ol id="h5-progress-list" class="h5-progress-list hidden">
+                      <li class="h5-progress-item" onclick="triggerAction('进入：1. 什么是AI智能体')">
+                        <span class="step-left" style="color:#6B7280;"><span class="step-dot is-done">✓</span>什么是AI智能体</span>
+                        <span style="color:#9CA3AF;">继续</span>
+                      </li>
+                      <li class="h5-progress-item is-current" onclick="triggerAction('进入：2. Agent核心技术')">
+                        <span class="step-left" style="font-weight:600;color:#111827;"><span class="step-dot is-active">2</span>Agent核心技术</span>
+                        <span style="font-weight:600;color:#6D28D9;">继续</span>
+                      </li>
+                      <li class="h5-progress-item" onclick="triggerAction('进入：3. 安全与权限')">
+                        <span class="step-left" style="color:#374151;"><span class="step-dot is-todo">3</span>安全与权限</span>
+                        <span style="color:#9CA3AF;">进入</span>
+                      </li>
+                    </ol>
+                  </div>
+
+                  <!-- 主按钮 + 加入课表（与全站统一按钮组） -->
+                  <button class="cta-btn" onclick="handlePrimaryCta()">
+                    <span class="cta-label">立即报名</span>
+                  </button>
+                  <button type="button" class="plan-aside-btn" id="projectPlanBtn">
+                    <span>+ 加入课表</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- PC 实战中独立进度卡 -->
+              <div class="pc-progress-card">
+                <div class="pc-progress-head">
+                  <h3>项目进度</h3>
+                  <span>共 3 节</span>
+                </div>
+                <ol>
+                  <li>
+                    <button class="step-btn" onclick="triggerAction('进入：1. 什么是AI智能体')">
+                      <span class="step-left" style="color:#6B7280;"><span class="step-dot is-done">✓</span><span class="truncate">什么是AI智能体</span></span>
+                      <span style="font-size:12px;color:#9CA3AF;flex-shrink:0;">继续</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button class="step-btn is-current" onclick="triggerAction('进入：2. Agent核心技术')">
+                      <span class="step-left" style="font-weight:600;color:#111827;"><span class="step-dot is-active">2</span><span class="truncate">Agent核心技术</span></span>
+                      <span style="font-size:12px;font-weight:600;color:#6D28D9;flex-shrink:0;">继续</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button class="step-btn" onclick="triggerAction('进入：3. 安全与权限')">
+                      <span class="step-left" style="color:#374151;"><span class="step-dot is-todo">3</span><span class="truncate">安全与权限</span></span>
+                      <span style="font-size:12px;color:#9CA3AF;flex-shrink:0;">进入</span>
+                    </button>
+                  </li>
+                </ol>
+              </div>
+            </aside>
+
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- H5 智能吸底报名栏（带项目标题 + 状态副文案，滑过报名卡自动浮现） -->
+    <div id="sticky-bottom-bar" class="sticky-bottom-bar">
+      <div class="bottom-info">
+        <div id="bottom-meta-title" class="bottom-title truncate">银行智能体：给 AI 柜员上三道锁</div>
+        <div id="bottom-meta-sub" class="bottom-sub truncate">中级 · AI金融 · 可写入 AI 护照</div>
+      </div>
+      <button class="bottom-cta-btn" onclick="handlePrimaryCta()">
+        <span class="cta-label">立即报名</span>
+      </button>
+    </div>
+
+    <!-- Unified 3-Option Schedule Placement Modal -->
+    <div class="plan-modal-backdrop" id="planModalBackdrop" hidden>
+      <div class="plan-modal" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
+        <div class="plan-modal-head">
+          <div>
+            <span class="plan-modal-kicker" id="planModalKicker">加入专属课表</span>
+            <h3 class="plan-modal-title" id="planModalTitle">银行智能体：给 AI 柜员上三道锁</h3>
+            <p class="plan-modal-sub" id="planModalSub">单个实战项目 · 选择何时接入你的专属课表</p>
+          </div>
+          <button type="button" class="plan-modal-close" id="planModalClose" aria-label="关闭">✕</button>
+        </div>
+        <div class="plan-modal-body">
+          <div class="plan-pos-list" id="planPosList" role="radiogroup" aria-label="选择排期位置"></div>
+        </div>
+        <div class="plan-modal-foot">
+          <div class="plan-foot-left">
+            <button type="button" class="plan-link-btn" id="planGoScheduleBtn">去专属课表调序 →</button>
+            <button type="button" class="plan-remove-btn" id="planRemoveBtn" hidden>移出课表</button>
+          </div>
+          <div class="plan-foot-right">
+            <button type="button" class="plan-cancel-btn" id="planCancelBtn">取消</button>
+            <button type="button" class="plan-confirm-btn" id="planConfirmBtn">确认加入课表</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 轻提示 Toast -->
+    <div id="toast" class="toast">操作成功</div>
+  </div>
+
+  <script>
+    const COVER_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAgMDAwMDBAcFBAQEBAkGBwUHCgkLCwoJCgoMDREODAwQDAoKDhQPEBESExMTCw4UFhQSFhESExL/2wBDAQMDAwQEBAgFBQgSDAoMEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhL/wAARCADwAa8DASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6r7Ddz3GaXcaQ9c+tFagOB9/1pCeep/M0lFABk+tK3WkpW60AA4GaN1JniigBcn/JpCSe9FFABvPrSkn1pKCc0AFFFFABn2FLupKKAF3H1I+hpMn1P5miigAyf7x/Ol3H6/WkooAcD7/rQeRTaM8UAKpI4y350FjnrSA4ooAXcaN1JRQAu6kyfU/gaKKAF3H/APXSZNFFABz6n86Mn1NFFAC54oyRSEYNBOaAF3UmT6kfQ0UUAA/2sn60p4+7xTe/4UtABk0ZI7kfQ0UUAKWJ7mkyR3b86KKAFBz979aCcfdpKKACl3UlFABk+p/A0c+p/OiigAz+P1pd1JRQA4sR3P5mjOaRqAaAFLEfd/nQpDkK24jPOeR39eO1I3WmkAjBGR6UALRRRQAUUUoA7UAJQTmiigAooooAKKKKACiiigAooooAKKKKAClAHakooAKKCMUY4oAKKKKACiiigBQBikoooAKKKKACigjFBGKACiiigAJzRRRQAUUUUAFFFFAADil6jNJRnigAooooAKKKKACiiigAooooAKKKKAAnNJ3/AApaKACiiigAooooAKKKKACiiigAooooAKKKKAClIwKSgnNABRRRQAUUY4ooAKKKKAF6jNJnijPFFABRRRQAUUUUAFFFFABRRRQAE5oJzRRQAUUUUAFFFFABRRRQAUUUUAFFFAOKACijqf8A69AHUtnA9ePy9acVcaVworI1Pxbo2jSeXqOo26S52lFfcy/7yrkge5q9Z6ja6jD5thc29zH03RSAir5J9iuSfYs0UZGcdD2B4Jo/T2rMgAcUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABniiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoopruI0LuQqIMljwAPrQFm9EOowMcmufv8Ax1o1gWT7WlzKnVLb97/LgfnXN6l8TriTcukWqQekk53HH0HQ10Qw1WXQ6qWCrT6HonfC8nvt5xWNf+MdG02Qx3d/F5ozlIz5jfkOleU6prup6uD/AGldzyxt0jJwn5DiseSHcMEdOldtLLl9pnoU8qt8bO41b4zFllHh7T/NVDj7RcHci+vCnr9SD7Vw+reONc1rK31/L5Un/LKE+UmPfH3h9c1SmtVZw7KBIilY5Bw0eeu09R+FU5C6MfuSpxlZEyQo6kMCDn/abdXpUsJSgtEejTwdGC91DWO7lgD6cdPwqW21C4sJBLY3E9vKP+WkUhVvzBqu11DIMy+ZBwWdseaoHYDb8xP/AAED3pBC0iO0ZSVIsea0ThvKz/exnafY10uEWrNGrp30sdpo/wAWdb03at20F/EOMTjDH6MMc/Wu10n4xaPeMsepRz6fJ0Jcb1B+oyf0rxEZHGNx7g4/+vThzj+6R2ORXJUwFGfkzkq4CjPyZ9P2GqWeqIH0+6t7hT/ccH+XP5irR47j8eK+WLe6mspN9nLLBIOjRMVP6V1OlfFzXtJAS4li1CEYGy5HP4MMYPuc1wVcrmtYnn1crnHWOp7909jRXnWi/GzSL8hdVgudOkOctjzo8/Uc/pXc6brFhrEW/S7u3uwBkiGTcRxnkdQfbFefKhUhpJHBKhUp7ouUUnI4PUdeCP50tY+hj6BRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUAZoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACuO+It69ktjsEbrJvDRyxh1YYHXNdjXB/FV8Rab2+aX+S10YZJ1kmduXwUsQkznkGmXmPtFrLbuP4rZiQP8AgBJGPpSjQknGNNura4PURt+6f8iMfrWOk2O/XtVgXOQAx3AevI/Kvc9m90z6b2LWqYt5p81rkXcMsWOpYf5H61lyJgnb+nNdBDrVzboVjmcof4H+ZfyPFMmu9OvWB1CyCM5yZbU7SP8AgJyKcW09iffjq0ctNjB5FZs6jJ9fpXWXPh+3u1LaZqduzYz5Vz+4OfQE8H9KwdV0G/0wk31tLEg48zblD9G6frXRTmik1uYUrMP4n/OoSqtIjsPmj5jYcGM+x6irrRbuWGADyc9v61E0IjBL4AQZcn/PT3roTua8xGt3cRkZcXCgk4uck/XeMMT9SRUguoHH71Z7fsGx5qk/Uc/htP1qtdXkFnGJJnVEzgOxCqTjPBOM/hmudvPGMKsRZ5ckDe8fr6bm/liqVNtk6XOtMReKSWNkkiiGZZEO5Y/du6/RgOlYt54htLZcqZJD/scLkdtxwDXl3jnxJfQS6JNZzyWrz6vFbyNFIcmKRHDLn0I6gcHjNacchk+Z2LN6k8/n1rVUUtQcUlc37vxRdThlg8qBOQDGNzfmePyFdX8CpJZPippTSO7tKkwkLtu3DyWwP/rCvPUxj3r0P4DAn4o6R9Jz/wCQWrHFxiqDOTEP90z6149MUUdKK+KZ8owooopABOaKKOM/nQAUEYpQpPQbumODz6kevQ0EA4OadgEoIxS7eP6+n9KQ9uxI4B789fp2/EdelIAopWUgNtHT17HnHTNBU/h/MfTrTsAlFLjjOcdufWhQST8p4/nkemfekAlFGOBzn3IwD/OlyAue2efTt3/H8SRQAlAOKUqd2MY5x+PYGk4IBGSD0PrTsAUUmQc8gY9T09z7UuOnBwen14x/hjrz+aAKMcUY5PPHUH1Gcf596UAn5cgn/P8A9egBKKFGcdg/cjoO/wBccfnRg7ehB+hx/wDq4PPT3oAKKCpH3geRxkY/GkDAj/69AC0UDB/iHA9ev+H1oIK8N19+P0qwDHFFBOBjK8gkZ7/QdetKq7iQASQRwo3H8hUAJRSEfdG4ZPuCPw55/Cl/DH45oAKKKKACiiigAooooAK89+Lsnlw6Z/vy/wAlr0KvNfjQ2220r/rpL/Ja7MEr1kd+Wf7wjhVuOKkWbHc1mRynpmpPOOOtfRcqPruU0WueOpqNrokcEj6Gs9pj61GZyOM00g5S81yc5zjIwccZ+vrVm1127sBmzuJIweSucqfw6Vjef+NNkn464puCe4nBPcZ8RfGSad4Xu77+zLM30e0R3EX7pgSwBJHQnHfFeR3XjzULtv8ARmjt15wQNzjPueh+gFdb8U5S3gy8XOcun/oQP9K8tQnPzbia6qNNKBNRKK0NCS6muZTLPLJLK/V3Ykn6nvViDgKOu0dxVGLqKvQj+7Wxjuc78QSdnh/b1/t23PJ9Fet+2bAG6sTx1HvHh7/sNwf+gSV0EMWAOKphNe6i3Gc4r0j4Cj/i52lle0c//otq85QYFek/s/pn4maf7Qz/APoBrkxn+7z9DkxStSZ9XEYOKKM5xRXxB8swooooAKP4SWOFA6kcDg/z/pRR2J6EDrnHHc88cVYHwHpfiv4qfF79ofxB8VPgp4e0vWNG0MPoWmDW777PAEUfMdvmIWJ3OfQb+ma57x/8Qdau/j74w0r4pfGnxR8LI7K1091ttJe8u7b7U1rAZ4Y44n+UBy1ebfGTxb8JfEX7T17q15pXjC28JF5l161s47eG4e/Uypvt1D7FiLCE8kH7/HTPW+N/HHiCL48fFHxx8OvDXh/XtOj0TTtRvoPEemi5NvZy29rtcR5wGG9c4JwATzjNVYlnRfCT4g30P7UXgDRPCfxq8X/Enw/fmU6h9ua7t0WXyZf3ZhlY7uADn39q9s/a5+L/AIsv9e/4U58JNPubXWddsDc6trkzeTb2enHcHdXz8q4DBpDwBkD5iCvhvgO/128+Pnwa8c/EaD4e+GdO1goukwaE0ds1wk0UgjdoVZmUmR9uW2gHAOa63/goD+0mttLefDDwV5sF28caeJdQEW0iAjzFtVJ7EMHYqcYOAcM+Jt7wXPWZf2d/Fmq/CXwDovwm+MmsaXBoVrL5+rW8z3K6n5uzZ5ZWUBYk2kIASAuBXPH9kz4zgH/jIrxCBnGTFcKp54/5eOc8Vb/4Y41W+8P+GY/hx8VPFPgbSbPRLeI6Zp5kKyzkGSSd2S4QGRy5J47YHAFfPT+B/iEv7VsXwb/4XN448uSPcdY/tC5Df8eRuceT9o+i43e9EVdFH6WQq1hYoL2Yu9vCBLO/DMR95jyeev1/CvgnwT+3L4v139oLTItXkgX4Ya54kn0vTxFYRqWQYSNjI2D8plt5X54DV7b+054wuPgL+ylLpU2s3Gra9eWEGh2+ozsY57uWRcSXDckhvLEjZycEjmvkPxta/DT/AIYw8M6ToninQZvHui3/APa91axM0k8z3LBJoQWxtKx+RnHB+zY5zmhK5LP0S+O3inUPAvwf8XeIfDkkcOqaPpk1zaySRKwVlHGQeo/pivB/hV+0t4s1L9j/AMUfEjxVeadd+I9LnuLe0lmUW0Zf90sQOxcE75OhxkkAlQc1r6t8TR8XP2Dtc8Su4kvrjwncRX4GB/pMK7JunTLDcPZhXGfscR6zL+xprS+DNE0fxJrSardtY6XqpAt7iUeVjfng4xkAkAkDlfvBdAufPPwx+K3iH4aeJbPw74W+NukaZpPiS3bVdb1s6GL6Oz1BlbMBMkZlc5RfmXC5fOK9/sviN8Tvif8AF/RPBvwz+L9vHp8vg1NVk1xPDNrLHqEyztG7CN1yueOM4+XpzXzdBb6bqviXxfeeNYfiAPirpepOrf8ACKaBbT6fpLwu0ZQxrIN8XyleNoG3Pzc11er+Nri61nSvGv234ueEtf0vw3Dp2q3+keBYIoXWMtJNL/x9IEQkgn5QOM9yKuwXPpT9ln4u+N9R1v40af8AFjxDP4qHw3vlgtpYNOgtmPlNdiZkSNRksIFwCTzgV826V+1O/iX40eJvifqMuuQ6xY6XLZeC9DtbFp7VQVYILso6krlskDJ3PuxhFU/Tf7DvgGw0/wAH+I/H2meI9X8RR/EWcTXEmq6YlpcRywSXCzMwSWQEuzk8HPQ18n/D74ufE3xJ4L1HUpfFvxf8yxaaON/D3heO+sIVSMNiSfzkMeC3zDYdo2nJ3EUrahc634kftLa18UdL+BuvWum6g/i3QPE81rqujQu0H9o3cTWZRQMAASAgYx8pJXoAT9K/Bvxp8TH+KMcH7QPiDw9od14r0920LwRaWvmyqIsMZvPGQGCqxILsSPTGK+XrPXbT4sfCT4Qx/FDXPE0PijW/GV/DpfiCxaLdZyebaqXkLFeMsrblbcNp68CvYf2b/Cfw4P7Qt3PafFTXPij430LSm+w31/I0sESNlJRHKWbzSFfGA20B2IBIJUYXKf7Zfjq58cfHLwH8M/DFxd7tElbXtYjsp2jmLRxtOI128iUW6Oy4P/Lde4ryj9r39q5/i74C0jw8PBvijwhdQ6wuoJc6kdnnKsMiFVGASSZVP4VP8NfCfir4eftz+Gb74zXlmmua5HqWs38yXA8mCJoL1Ad2cKuI9wH8KkAgYIHEftUeLNT+O11q/wAVIS9v4L03W4PDfh1ZEI+0J5c8skwB90DHuPMVf4SaEkFz67+G37b6/EjxJoOlad8NfFlraa7dxW6amQGtosttLFguCAQQfoawf2gPjj8VtI/aLTwF8KNZ0DTLSTRP7RMmrwIIohGsjyM0hBwAqfTjt1q5+zJ4sm+BvxP1v4DeNpZYrKOZ9Q8F3d0Sqz2sx3iDcQMt988DG5Zhk4Arvf2mvGWlL4c1DQ/DHxA+HnhHxyhgeRfEU0AaS3Iy0Lq+dqupA5Rwy/KQA2VlrUo+S/GGk/Fr41aXpPxM1Pxv8NJ7TwZKkkerWV79n+ysZFaNZ1EYYHeAVV1BG89M12XxC+PP7R/w2+Hum+N9V1jwJf8Ah3V7lIrS60u1E5l8xWdSBtX5SqNz7eprza71fwFL8DPidq8lt4Y8K/EPUUt9Gk0XQ9dSe01FTdW073NtaqzBRjglGKDy224ya+u/2fvjL8MdD+BHgTR/EfjnwRDd2mh2guLO71m23wybASjIWyrKSRjGat6EHefFPUZ9Q/Zp8XX8jiO5vPA93cSsnyjc1mzZ46cn8K+cP2Pv2i7u1+Hng3wLqPgfxNJYyfaYpfFEqZsEVppX3M5GAo3bOT1Fehftf/Gu/wDDnhjw14P8B6NYeI2+Lthe6XYSi8CAebHHFG0Z+6277SCNxA4HNeS/CBddeDw1+zB8fPA8dhpt1ZT6k1ymsK08kS3E10pBhZlX96uwgMDgHpxSsO55f8EviI/hv4Ai90P4qW/gzxfoHi65vLbS724ZoNYt5La0VhPEgZmUEPtJBH3wOeV/SH4eeNdO+IvgrSfEegX1vqVlqkG9Lq3ieKOVgSr7VcBgAysAGGRjHbNfmLomoeGPhxe/E/wXo/hLSNb+IMni86N4Pe9sUvHgT7RJGxHmhkyuyPaSc5kBzgGv098AaFeeGvBOi6Zrf2A6lZ2USXzWFoLaBp8DzCkYACgtngAVLKN+iiipAKKKKACiiigArgPi7omo6vp1lJo9nJem2kYyxxOobBA6BiM9Ogyfau/rkfiFrVxpVtbRWs9xbC73B5LfBYYx2/H1H1rfDOSqpxOzAKXt1yHhsdxtvGtLkSW12gybeeNo5P8AvlgDj35qyxIXsD9elZfxF8La74hWK40aez1pYXLmGY7Jz/u7jy3spJ6etefx+MdW8M3X2XWF1DTJozg2+pxM6DjoG6gfXAr6qCckmfeU6LnFN6M9QYk8rULZrndN+IFtdRo15bSKkoytxaHz4m4/2RuH/fJroLK+tNWiEmm3MVyh6CNgT+I6/pTaa6Gc6MluNLH1ppk5+apGiJJ6EjtnBqJoyud3X0NCZLgcp8Sfn8J3QX++v8688jhPHFejfEFM+GLj/fX+dcXFbGuqEly2JqQukQRQE4q7DEQOlTQ2pPbPvV2O0IBORgc/T8qal2MfZnJeMYC8nh7/ALDUR/KOSukFvtHzdM9a5zxfrmnRzaXi4SdrPUFmlWHDEARyDHUAHkd8+1cxr/xjMZZNNVLcnONv7yQjJ7dB/L3rVKUuhpOleKPS3Cw481gm/hAcZY+gH+c17P8AALwNr1r4rh1rUdMubHTIInUTXaeU0hYYACH5u/cV8peAbvxTfeIrXVVs5Y7WIljPckAke2f6Zr6z+CPxA8R6p4ws9L1W987T3t5cwn5iMAkYY8gfTA68V5+Y+1VJqGq6nm5hTkqT5T6HC4UZ447c/r3pCMUbv5UE5r44+T9QooopAFHY45ODx39f6fpRR+vtQB8N/tIav4x079t7w1qHwo8Lz+Itf0vwqIbeKeFhbEy/alaZmBA8tROMnIyQRkd+Ktvijf6R+058WrWHwNqXjXXPFmmwaPNotojKgcQxR3Du+3IhBDAPgBlYHIr9F9i+ZvKoXIALEc4GcDPbGTjHqarW2kWNleXt5Z2Vpb3eousl5cRQqslwyqFVnYDLEAADPoPQVVwPgLwL8PtV/Yy+Nltd6z8P7jxvoPiOaK20HW7KNpr3TGlO3yFUnYJiGZSPl35+VwCyj0j/AIKV6dZwfBTS7+3tLeK/vfE9ilxOkQEsyR2t3sVmHOF3nA7bj6nP2AfmJL/Nk5Oe59f8+tVdQ0uz1a3WDVbS2vYEO4RXEKyKDgjIBGAcE/nRcVjkda+IGnfC/wCD9v4n16K8uNM0jS7eW5WyiWaQKQo3BSRnG7JP1r4o+EXjaD47f8FC4PG3gWz1F9CjtpHkknXa8MQ01rbc4DHAMpUAc8Nmv0Kmtobi2a3nhilt3TY8LrlCuMYK9Me1Qafo9hpKOumWVpZiT/WfZ4Vj3n3wKNBnyX+1R8L/ABf8fPj74C8MpoOqH4eaNKsmp6ksYWGRpSHnwc8kRIqhsZBY+pr2K8/ZD+EF7p89qPAmhQC4haITQxYePIIDKf4SOufXFevlievP+f8A61IOAB7Y559P8KLtbAfAXwZ+FHxO8DfB/wCNfw217wrqhttQsLmbQrhI90d3cD9y4Q5OdyiMjp0Ne8fsLeBNf+HXwNGkeN9Ju9G1JNZuJvstyMOARHg+2cHn2r6F/u8AgcY7Y9KBwMfSi4rH5aWniGz8P/tD/GE6l4m+JPh1ZvEt4EbwXFvknIu5sedyMKBggj1Navjr4gaTqHgnX7a0+I37ReoT3GmXCpbatbBbOclG+Wc7uIifvE9Bmv0qtdHsLG4nuLKxs7ee7fdPLFbqjzHJJLEDJ5JPNWJ7eG6geC7iinhlQpJHLGGVlIwQQeCCOxp8wWPn/wDYOwn7K/hQ5AG/UME4z/x9z475FfHfwY0DTdN/Zh8S+LvE3xC+I/hazGu3WmW2leH7uVbW8uTaRugmjVCMuTsLMwU4QEjiv1DsLG20y1W3023gtbdekUEYRBzn7owKqr4b0iKwkso9K05LKV90lstqgjc8clcYJ4HJpXCx+U9/pEFn+z18DtR8ZaffS+Ff+Ep1V9Ta3Q7pLV5rYMFIwdzLHMByM4NfSvwB+NXhzV/jp4W8Gfs0eG5NI8ALply/iX7RpaiWV1RzE8s5LOfmWNcsxH7wjtX2cltDHarbxQxJbou1IljARR0AA6DA4HoKILaC2RltoIIVPVY4woP1A60+YLHwj+1f8OB8Wv21PBvhGbU5tJXXPCJiN9GMmMhb5zu9VOwKwzyCR3rkP2yfgV4g+DXwt0u3tfGLX3gGDX4rfR/DhsghspTbzsJnlH3mO2Qk/wDTQ1+jD6XZT6hFfz2dpJfQDbFdPCpljHPAfGQOTxnuabqui6dr1ukGu2NnqMMcgkWO7hWZVYAgMAwIzyfzNK4WPl8/sYax47uNM1H41fEC68S6rpV/azaZf2NitjPFaxljLa71YH5iYyr5yhVsY3nMn7TPxM+BHw48XyxfE/wPb+J/F9zZJMq/2Kszyx4KxkzS4XA27fl3EY6EgV9T/d4TgYxx6VRn0LTbrU4tSudPsJdQt4/Liu2tl86Nc52h8bgPoffrRcZ+cS/s++Lv2qtYivPCXw28PfB3wbbxs8Estj5Ut023uditJzjoqoB3J67UMtp8ALi20j9p74C+GNR0sMsUXirQ9PVo5uD8zBvkZjxxmJhg/KSK/RH/AL5568den+FQ3Vpb39u8F/BBcwSjbJFLGGVh7jvVNgfGP7Z0t1o3iz9nzV/BfhfVdQg0K7e6t9Fs7VllCRtZMlvtUNsOFCYwe/vnlb/xh8XPH37RFt8SPCnwd8TaJqejeFprKztNbtLhIXlHm/OZGiQbsTnamVLEEbhmvv7Ocbvmxjr6+v6ZoBwcqACOhHHPrS5hWPzasYPEf7JHxts/iN+0Row8T3ni7S7y4+12SxstnqMhJ2K2NgYKArbcBVnbaDtNfYH7I/i3xd46+B+ka/8AE25e61HVZppbWR7ZYWNoG2wkgAZyFJDHkggknOa9b1PSrHWrX7NrFlaX1vkN5VxCHXI74NWERY0VEUKqDACgAAdqV7jHUUUVIBRRRQAUUUUAFcD8Vo/Mh032aU/otd9XFfEuPfBYf77j9BXRhrKqehlf+8RR5yy4b5ffH40twUvrY22pQ299bY/1N3EJk/ANnH4Yqz5JPUUx4cjn8q9qEz7C9nocHq3wf8PX7mfQpb7w7dOQSYCZ4Wx0DKxzj8T9K47WPhv4u0NmuIYINfijGTdaZIROBknLAYb8wBXtBix7U0FlIKE5HOc8g10QrzXodVPFTWktUeD6f8S9S06YW945k2HBt9RjKyAf7w/rmut074h6XeqFv0lsZPVxuTHruHb64r0LWNOsPEUXleItPtNSU95Uw5+jDBz9ePauD1X4I6VOXfwvqtxo83a3vPniJ+oHH/fP4+nQq1KW+jNfaUam6sQeOTDeeFppLSSOaN3Qho2Bzz7VxN5qmn6PGW1K6ihx2J+Y/Qd6f4p+HXizQ9NuRPp/mwMoP2yzbMX3gAWIyAf97B6V5qPhlr+rTltUmjsYyeWkPmSHv93qP0rppqFr3NHhYcqfNdGxrPxks7CNl0e081h0luOF/Lr+tcXc+J/FXjqby7KK8uoyfuRApEv4dPzP416Honwq0TS2V7qF9RuB/FcfdH4D+pNdrb2SRxLFCkccY4CooCj6DoKftIR2OaaprY8UHw11SGKwHiG9jjj1C9WDyLb7wJRmHPT+Ejv9a9O8M/DnQvDwRrCxjeUHInnG9/rzVvxNZk3Gglev9qqfyikxXT21ptApSraIVWD9mmvMhFvuI4HHqK9E+BtuE+INs+BkQTHP/Aa4+KzJ7V6D8FrfZ43iOOltKf0A/rXDjKl6MvQ8jGwtRl6H0JRQwwTRXyR8aFFFFABQASfbvRQDj6fXHY1YLqiCS+toZlimuYEkIBCM4DHccKcehORn1qSOWOYuImDtE4WQA/dYgHB98EH8RXz3461O8/4S3XptYGq2txbahaNbxacYmP2G3/emQ7x127pVAOPnw3HNdH8Ml1u28R+IPtE13e3llDLLqGnC4QrNezXDhArFVx+5hjxnH3x90DFHKfSVcg5cN7aNTp1R7JS8DHfkd/0+vSuQPi3xKVB/4QbUOecf2nace33+341Bq194v13T4bXSdKHh2e8keO4vbu6SZrSEBfnRUJDM25gBngrmlY8pYCpze80ordnX217b3hmFpcQTm3kMcojfcY3HVD6Hmie8t7T/AI+54osRtId7BRtXG5snooyMnpyPWvIvCvh690m51m8+HUccVxpGqPp19Y3d0SmsKoVhM7dEn+cnPTtisf4tCzj8Q6tLriWdm501xAs2s3Cy3aSIuZEjVWUbWRk2nAbbkg8YFA9CGTUpYjkVTT8fme7xzxTO6W8scjxnDhXHGQCM88ZBB/GpDx146f5x3ryD4UWNlP4i1GXTY7S6t5ICZZrXWbi5EDbERYmjdRncqs2cHG0jIGMWJPCOnxu4T4da64QnBXV4QOfT/Su57e9O1hVMppxxEqak2l1PVDKisqu6BnzgZ5OB2HU++M/j2iXULV2jVLq2Z5pWhjCy58yVQSyD1I2nI7YOa4LxFp9vpun+EoYtHNtbR6gkYje/ZLiyaQEEBhuDAgtkF8YxyT08b8PpHeX2i3s1vI76pqFpE0TJcKkKzSqjFGMm4MysMtyTge+WoXNsHkKxFGVRztv+B9S3FzDaRNLczRwxINzvK4QAcckngD+fFSbTnGOfpXhXxC059U8dnR7jS9QvLjV7lbgQvrhii+wwqquFhSUAFiARkZOTgEDjZ+HsNzNf6hqvhPTtUs7eO2lsok1XWXuLea5jkGWBLMwHDDKjBxip5CKuRKOG9sp2TXyPVze2yXC27zxLO8ZlSIuN7oP4gPTkc+9OnuYbYxrcyxxNK/lqGYDc2CSFzjJwrcdeD6Zr5vvdVkl1zfd674TuPEk5ee18QQa+USx8ojy4QnlMqqwc/J82cOT0GOt8czag48Ey+I549QkuJpVRtHF4EZmjJWdHt8vu8tWAXPIkJ6AlXylvIUqkIe0Xvf8ADnsX2mDz3h86MzRgM0YbJCkkA8evb16Zoa7gW6NqZ4RcbN/lNKofbnGcZ6V87aDJdy6lod/N/Z5tLm60+T+zo4ZBGsUt9OE2nzT91mdwuNoG0YwCDo6pJqF5451AaRd67a6veapdaXHdxo32YW4tJHSFDwvmCTLDkYPXgGq5DWPDfv8AK6mlr/jY94guIrq3Se1kjmglG6OVXyrDsQRnORz+NSEcHH5/qOO9eT+A9ZtfDlxeS2N3rC6Fp3hqG6FpqLkyWZWSVHTHYr5BX/gJ9awvg34zZ/Fb2epazBfy+K7JtREC3PmtZXIZiYMDkfuWU/VDzU8pz/2BUm58stFZrTdM9xluYYNnnyxxCRgkZcgbiew55PsOacsqE9R97GAwz1xj/wDVnrXzFpWv3s3w6+GyQ3msXGoHULi4mW0ljaTZ9omVW+dW+fqqAnB2ycHHGp4TuNM06bw823wVfXtzrKwSwyWh/tCHdO2XJ8zqMDnb6cU+Q6ZcOKFJVJS1ba+4+gptQtbaQR3VzbwyFc7HlCsfoCc44qS3uobtN9pNFPH03xuGGfTIrxT4hx3Go+NtcurbR7C6h0pLKwuXvBDKN0nzxkRvGxBzMFOPTrXU/BqKXTIvEWl39mLK7s9SWa4jRk8v97ChAUKAFGAvbuaXKcWIyeFLB+25nzafiej0UEYJDevpRUHhbhRRRQAUA4oooAXdSE5oooAAcUE5oooAK5Tx9EZbezxkkMx4HsOtdXWP4nsrS9tY0vjcAgkxtB94HvWlJ2lc68DLkrpnnP2fODjIIpj2nsaTUNai0efbesZUY8uqYZfqP8K0rG5s9UjDWFxHNnsPvflXpqoz7Juo1zJaGQ1n6iq8ltjtiujksmBIxz6Gqc1oPf8AKrVQhST6nPyQk9eRTPLZFwpIA7ZNa8lr/dFQNAcdK1U7mqaOQ8Ysx0CdVJGWUHB9xXmyQ5xx26V614ttd2jTcY5B/WvPobAk9K6qdRWsdVOF43M6K1JI2jA9qvRWJyOMCtODTskHFaMOn8cin7dIr2SOR1zTTJLo+BnZqAb/AMhvXSW2ncDjirl1o/nPZnH+quN//jjD+tbMVpHFDvdgkYGdzdOlZyr3tY6pxXs4ryZjrZiNeldn8H4ceMlOMf6NLj9K5EaxY3d39msZ4nkPBdidi/kDXqvwv0fSLO7M9veXF1qjwsHVlCoo46AEkfifwrHEVWqTTPCzV8lGSa6Hpv3ueeaPu0ZI/wDr0hOa+fPhxSKSgnNFABQByPrxRR2I7Hr70B0sef8Aij4Q2fi3VtQvdR1XU7cXvAjsyIto8soyvkHcCucgY4BHfA0PB/w9n8Jam96dbvdRu9QhI1QXPIu7jPyzKP8AlmFXKbRxs2DtmuwPPXn60dRhuR3/AK07s9CWZ4mVH2TlePYU4K5Xoen0zxRzkBep7ZxmkJJ6nJ9aDyKRwXd0zE8NeGz4cuNab7T5/wDbGpvfY8rZ5W5EUr1Ofu5z71W8Q+B4Nck1y5inliu9Z0YaXI+0OkSjzdr465HnNk56CujAx2o2j0oOmOMqxquonqzC03wh/Zr6rPDqV+13q4RXuGWPMKxgqiou3AC5ONwY+pNRHwtq5xu8Y66T6/ZrPn6/6PXR5/P1oBxTuaPMa8pOTlqzkdX+H8+uw2Can4j1uU6dM11FIggibzhgoxCxgHbzgEYOTkGsFPgsLe4gkttZjha2kSSLboNhmJhzkfuhtOe4HWvTDz15Hpigcd6pMunm2LhHlUtP8zifFPw2k8c3TQ+LdT8/Ro2VoNOt7REKkc/NOdzjIOPkK8cetXPDngiXwpZ3djoWsahFpkkRWytZgsp09jnmN2HzAZBCtuAx6HFdSQDngYPqBS9wep9+alilmWJlBU7+6uhwz/DnUZNXt9Vl8Xan9ttoHghl+wWowshBYY8vuVHX39au6/4Dl8R6Rpdnf6zfi60u6+1R3kaLBJK4R0APlhSBiQg7NpxnBB5rrBwKO54H5UXZTzXFylF82sdjz2y+D9taxW92+p3MmtQSwyPqCRIkR8vpGLbGwRA5IG3IJJzkk1p2/wAOY7fxINTbVdQeOPU21MWJihEYmkjMbNnZvPynoW9PSuvz0PGR3wKBwML064ouw/tXGXb5jgpfhW+rRasnizX73VH1UQxSMtvHb7beKRnWPAXByXbce4IHGK6HxB4OsdebSDI09qdEu0urVrVxGdygjaeD8pBII9+tbg4xt4pAMCi7I/tPFJpqbVtjjdM+GFpomheH9J0i8uEtdA1P7cHuFEry/NIxUldoBzMcHFO0fwFqOgwxW2l+J9Ris4JS4tfsVsRy24gMY84yTzXY9OnH9aBxV3ZSzTFpOPNdM4a++F0XiLVbu58XX32+0lujNDptpb/Y4eAoRpCvzySAKDu3YyeAMVr+GPCB8L3uoPb6lcX1tfkOEvAJJo3GeWnwGcYIA3liNo56V0Q4GKMkfd4qW2Z1MwrzhySenYD29DyKKO5Pc9aKk4goooxxQAY4oozxRQAv40lLwetJQAUA4BpCeD93j1IA/MnivK/GH7RXhnw1NNbaWZdavon2lbf5YlPu7dv90GqSb0Qr2PVC3A9fyrnvFF1DNJHBbzxvcW53SJHJl4wehIHY4P5V81+Jvj54q8UF4ra4Gj2rkgxWeQ5Hoz9fyx9K3PgTKBPrk107yMRAWZ3LM3L9TyTW8KDWrOjByvXSPW7izg1BNl/BHOPUjDfn61zuofD62dzLpNw9rL1AJx+orqIZlkAwQwAHI57DuKsBd/YEe9bptH1EMVWouyZwbX/iLw6oW/gN9bIf4hg4+tXdP8ZaXqLeXcE2cv8AdmGB+ddhsIzxkeh5H61j6p4U03VlP2i2ET/30HFVzxOmGLo1NJxs+6ENosyB4CHQ915qtJZHnj8qx38Gato8hm8OXkkqDrHnP6ZpsXjS6sJPK8Q2DpjgyRjJ/EVSmbKk3rSkpL8RPEdiX0qcY7Vw1vpxODt616Zc6jp+raZMba5iPycqx2kVwGpeJdK0TKPL9pnT/llAMn8T0FaKo0d+DjOUXGxPa6aScbcn0qW/uLDRYRJqdzFAP7rH5j9B6+1cs/iHxB4iLRaJbfYoScbgMn/vr/CrOnfDbzpPO1u4kuJOpAJJH40c9zrVGnHWrL5Iz9S+Ib3Ev2fwxZPO2SPMlQ8+4XPvUcPhrXfE8gk127MEUhJEQPQZ6bRXcx+HILCGL7NBHEkb5G0c9O561btMRcsMjHetIT7BVxVJRSpoz/D/AIGstJw1vAJJP78gyfwr0XwFb/Z9ZcysFzCwUE8k9cdcnoazNLurd2AlYJx36VyH7R0Zs/hzZXNs5UnWIQjoe/kyngjp0HfPSpqtyVmfLZtiJTpvmPofdtyG4IP4/l1pBKOh618R+Ev2i/GHhDbFJepq9lGMeRqAMhUez8EfmfpXuvgT9pvw74tvLXTtVim0XU7txHCkx3xzOeiq4/qK86eHaPjudM9p3ilyKpiYdyMjrinecD3rLkKLdFFFZgFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFALTYKKKKBWCiiigYUUUUAFFFFABRRRQAUZ4oooAAM0EYpcfNSHrQAUce9FI33T60AKemecema+D5tdnS8mgv4or+FJWCLcgsVGegcEMo9OcdeK+5pN5Q+vTnPH6V8ZeMPAGqeFdRu5NasbmKzMpK3gi3QlSTgllJA6dDiurD2W5E7mdbw6ZfFRYzSWEjdIbvDJ+EijA+hA+tGpaRqtksctnd3mmyRuGiuLaQ4JHTleD+dVBZAAbSNuPTj256fhVyxvbvS3P2OaSIdCoPyt7EdCPY5rrv1Hh6ns6imbfhr43eMPC/lw+I7O38RWoO0zRYt7gjJJJA+Vj+C/WvXfBnxt8LeLPLhjvxp1+/H2LUR5Dk5xgE5Un6E14st5Y3wI1K0+zt/z2tRtH4oeP++SKivfBMGrRZsfs+pp1AjGJR/wAnd+I3Um0z6GGOpVdJH1pGVZN2QQeQQf8cUuwMPWvkXQ9e8V+B3C+GdZn8mLj7BfAXEWPQAnK/hjFeleGv2lrZGjt/HmlXGlyY5u7TNxbn1PHzD8jisnT7GjpX1gz24w59vpwfzqG8s4rxCLyGOdf9scj8ap6H4q0nxLZLd6DqNnf2xGfMgmDAevvn2x3FagcZPOO3P+P61OqFF1IO60OG8ReBNOltZJIDLDnqgGR+dcraeC9NtJc+R5z5zmTkflXq+rRCSyk3Y4rjmZEbdx74Faptnt4PHVpUmnIbaaaiqFVQo7ADAH5VrQaaqrnAqhDeAHCkfL1Oelch40+PvhHwEk0Op6ol7qMf8Ay4af+/lB7A44XjHLEVWr2HVnUk73Ow14x2emuWIXJ6n/AD7ivPtd8Z6X4btGudev7TT4QOs8oUn2A6k47AGvn34kftH+LPGk8KeG7UeHrGAuRuIlmlBGPmPQfQfma8wbS7vVbs3viK8uLu4PJluZCx/AHpXTSVlqc1bMKdFavU+gtU/akgWfyPh9o76tch9q3l8TDbj3Cj5n+mVrnfEPjXxR4j2XPjrXhdo5Bj0yEBILf0wo6nk/McnBxnivM7WdNOXbYrjjG7kfy5pst+7ZaaQn/eNVUkmfPZhm8aseRI6K91VSxFtkYJw2c9fStH4bTg/EXw0XPXVbcnPOQHHGeuK4ObVVhG7OF7Eng/nXf/Czwj4h1HxVpOoPp8lpY213FMZbrKFgCDwuM+lYtXR4MdGfoHHfhv4s57ipVvFHeuE025uNvybwOSN31rXGpCObYzZIP9K4nA6k0ei0dz7UnrS/xNXIAUUUUgCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAF/ipD1pf4qQ9aACkYfKaWmybjGREUDdt3SgCDdyCQDx1I5H41DNZw3AIYIQQRtI/P86iOoC3O3UInt8fxtyh/Ht+NW1YMAVI2nkEc5/wA++Pp63EDzTxP8CvDmsN5tjbPol05A8zTtqK3JPMeCnU8kAE+teU+I/g14l0AF7eCPW7YYBksh5cq8ZOYWOfwVmPtX1FztKt3HIP8AnmkeJZMnGOc47VpCq0KyPihY08505ing4kilBjeM+jKQGU+2KfgxngFT1ya+tPEngTR/FEITW7C3vNgwJSMSR/7rj5h+BryjxH+z7cRM0vhHUvMGc/Y78Eg+wkUbvzVvc1sqqe5HJ7x5f/bszqqarFFqMY+79pJ3r9JAQw9skj2qN7PSNTyIJ3tJJOsF8Ay59PMHH5gD3o8QaDqfheUJ4m0+fTv3m0TSANET/suCVJ9ASD9KxpFJAyuP8/l+tbQa6G1PEVKWzHz+EJ9DuxqGlPd6RdcBbyyuDHnBzjeh+YHAyM11uhfG7xd4aCx+IYIPEdonDSLi3uOWznj5TgHAyq9OSa5C01a90wltOuZIQeqg5Vh6FTx+lXodcsLz5dSsjBIRxLZDr9YzwfwK1Z6VHNU9Jo9itvjx4V1nRpWa/Ol3MY/eW2or5LDkjgn5W4HY15B4w/aZ0TS5XtvDVvca9cg43pmK3Vs9DKRz+Ax71wHjHxr4et7yXT3Et48bAectt8p49TXJajrlqoK6baxpxxJswf8APNNJI7VmtGlH3UXvEvxP8a+O8prGrPpdg5BNlp+YVI54ZvvHr0JxwOOtcza29npaAW0SmRejkZPTGc9aguNQeVz5jZz2HaqxuVU9T/hV3XQ8zEZzUqaR0L7XOW+UAdegqCS65JJ57k07RdJ1TxNctBoFjPesDh2T5Y4/952wB+efavVfCv7OFzdsk3i27JU/8utnkD6GQjJ/AD60mzyJ1KlR+8zx2Kaa+uVt7CGW6uJD8kNujSu30ABP6flXoXhf4GeINeKSa06aPAcEoAJZ+fYHC/Uk/SvpLwl8JdP8P2wjsLO20+I9flyze5zyfxrt7PTLPTx+5i3Pwdz8/kKhzsNRPKPAnwJ0rQDFPZWOLkf8v1380hPqG/h/4Dtr1HTvD1nphDY82UDGcYH+J/lV6S4B++eBycnAH1rL1LXbXS499/cJAP7rH5ifQL1P4UrtjsjXacn5cjBOAo4rNvLtvt0oRuh6Z6VzkvibUNQcjSLb7JH0+0XX3yPZOo/H8qntIHjG6WV5Hfl3buaLDT1Poj1p38bU0HrTv+Wj15ZsFFLtpKQBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAC/wAVIetLnnNIeTQAjdKFOKMZo20ADKG9fzqhJpEaMZLOR7Vj97ZjYfquMfkM1e3UoYZ5oAzRLdW2BdQeauM77YZP/fJPT6En2qa3u4boHyJUYg4K55B9COoP4Vb3Z/rVe606C6IZ0CuOkifKw/EVVwHA4Py8e1DKkgIkUHPtVRoby1OIWS7T0fh8fUcfnj60R6lE7+XLvgl6bZRjP0PQ/gTTAdc6fFcxyJIqPHIpSRGHDA9RXmHin9n/AMP6sJJtHSTQrggnNoB9nLYwoMJ+XGR0TYec55r1gfrQDg5GDTU3ED5N8UfBrxT4dZ3S1TWrUZPn6fzJgY5aEndk8jC7sYrgXVXd4+FkjO2SN+GjPoV659jX3aYVZcdOMY7fXHrXOeKfhxoPi+Mf29p0U8if6u4TKzKT/dcYYfnW8MRciVO5+afjq1YeKLp2XA8wb89uPfn8KydRvEtQRIdmMYJOAfzIr7W8RfsYaRq+pzXFr4i1O1V2z5b20blR6BsDH5Ve8Ofsn+EPBki3PmPeXSc/arzEkmfbjj8MVvGrHqZezPjbw38NPE/jAh7DT2tLYjP2i8zEpGR0GNx4Ppg+te2+Cf2YrC2ZJNe83WbpM/LKnlwg56+Xz2xwxP4V9GQeH9L0zAtU83BHWpvNWJAqYRPReAP8KPadh8nc5vRfAVno0EUeyC3hhGI4YFC7R6Ljp+FbsUVvZgfY4Ui4+9jLfmf6Uye8UIW3Zx3xwPf1/Q1y1942t/MaLSlfUJgcHySNgPu/T8sn2o1ZSstjppbgAk8c8c8//XrE1LxTZae5iaQyzj/ljCPMf8QDgfiawZl1TWSRe3Bt4T/yxtSQfxf735bfpVuw8PpbIFtoVjXvxyfzqkkJu5Wn1nVtVbbDs0yAdSuJJiPrgqPpz9aSz0aG3l83Z5k5GDLIfMY/if5V0EGjsANo+70q7Bo5GPlp3Q+WRmW1mWH09q0rbT/l6AfQVp22lleFWtK308gYxUudiuU9HH8X0p5/1ktMH8X0p5/1steayx1Np1NpAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAm2kIxTqQ5NADMc0oYg04DFBXNWAm7IG45xTJYIrlCs6LIp/hYZFO8v0o8vFAGedLktcNptw8IH/LN/3kf5dR+HFM+3vbgC/gMYH/AC2j+ZPxwMr+P51qYPoP++aXGevX60cwFWKVJ1DwukiHoUOc025YiBypPSifSYZXMkIeCU9ZIuCfr2P41XnS+ghZWRLpSMAqdrfl0/lQmBzN1fXIbCTSADpzWVczMw3TSOx7lnz/ADNWdROpRM2zRNRm5x+6MbZ/J64/VofFOouY7DS5NOj/AOetwFkcfRQSPzroptMhov6nrdvp8DTXk8dvCnWSSQKMfU4rl7rxnLegpoVq8oPS4nzHH+AIy36fWrFp8Nr+4uVn1FZ7icf8tp23MP8Ad/u/hXX6V4DSEhpU3N3bpW3NCJNmzz1fD97rsgbWZpb0E58lhthHts7/AI5rp9O8IMiooQKoGAo4Ar0Oy8Oxw4CoB+FacemJGMBRUOqVynE2vhpY1A2D6itCPQlUfdrq1sh/dp/2MelZ+0uWcwmjAfw1ai0kAfdrfWzGemKkFsB2FL2gGNFpgXsKnXTwvQZrWWH2/KniLFTzgSj+P6VKf9dN7VGFI3ZxyMDmpD/rZW/hf7p9axYC02nZzTaQBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFMAooooAKKKKACiiigAooopAFFFFABRRRQAUUUUAFFFKAO1ABgUlK3WkoAAPeiiigAooop3AKKKKQAOKRiR04460tIRmgCBiSfX6mkMYbqo/LFSlOaUL6VVwK5t0PO0Z9aPIXOcVZC8UmymBCIgO1O8vFShcU7Ge1K4EGw0oX+9U23iilcCPyhSiMfxCn0ce9FwGhAKcFyOlHfA5zSrhgduWHVgp5x/wDroVwP/9k=";
+    document.querySelectorAll('.project-cover-img').forEach(function (img) {
+      img.src = COVER_DATA_URI;
+    });
+
+    var currentMode = 'unenrolled';
+    var enrollCardVisible = true;
+    var isTypingComment = false;
+    var observer = null;
+
+    var enrollCard = document.getElementById('enroll-card');
+    var bottomBar = document.getElementById('sticky-bottom-bar');
+    var mobileNavTitle = document.getElementById('mobile-nav-title');
+    var commentInput = document.getElementById('comment-input');
+    var appShell = document.getElementById('app-shell');
+
+    function updateStickyBottomBar() {
+      if (!bottomBar) return;
+      var shouldShow = !enrollCardVisible && !isTypingComment;
+      bottomBar.classList.toggle('is-shown', shouldShow);
+      if (mobileNavTitle) {
+        mobileNavTitle.classList.toggle('is-visible', !enrollCardVisible);
+      }
+    }
+
+    function bindObserver() {
+      if (observer) observer.disconnect();
+      if (!enrollCard) return;
+      var isForceH5 = document.body.classList.contains('force-h5');
+      observer = new IntersectionObserver(function (entries) {
+        enrollCardVisible = entries[0].isIntersecting;
+        updateStickyBottomBar();
+      }, {
+        root: isForceH5 ? appShell : null,
+        threshold: 0.08
+      });
+      observer.observe(enrollCard);
+    }
+
+    bindObserver();
+
+    if (commentInput) {
+      commentInput.addEventListener('focus', function () {
+        isTypingComment = true;
+        updateStickyBottomBar();
+      });
+      commentInput.addEventListener('blur', function () {
+        isTypingComment = false;
+        updateStickyBottomBar();
+      });
+    }
+
+    function setDevice(dev) {
+      var isH5 = dev === 'h5';
+      document.body.classList.toggle('force-h5', isH5);
+      var btnPc = document.getElementById('dev-pc');
+      var btnH5 = document.getElementById('dev-h5');
+      if (btnPc && btnH5) {
+        btnPc.classList.toggle('is-active', !isH5);
+        btnH5.classList.toggle('is-active', isH5);
+      }
+      if (isH5 && appShell) {
+        appShell.scrollTop = 0;
+      } else {
+        window.scrollTo(0, 0);
+      }
+      enrollCardVisible = true;
+      updateStickyBottomBar();
+      bindObserver();
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      ['unenrolled', 'enrolled', 'learning'].forEach(function (m) {
+        var btn = document.getElementById('mode-' + m);
+        if (btn) btn.classList.toggle('is-active', m === mode);
+      });
+
+      document.body.classList.toggle('is-learning', mode === 'learning');
+
+      var pills = document.querySelectorAll('.status-pill');
+      var ctaLabels = document.querySelectorAll('.cta-label');
+      var h5Prog = document.getElementById('h5-progress-box');
+      var bottomSub = document.getElementById('bottom-meta-sub');
+
+      if (mode === 'unenrolled') {
+        pills.forEach(function (p) {
+          p.textContent = '开放报名';
+          p.classList.remove('is-enrolled');
+        });
+        ctaLabels.forEach(function (el) { el.textContent = '立即报名'; });
+        h5Prog.classList.add('hidden');
+        bottomSub.textContent = '中级 · AI金融 · 可写入 AI 护照';
+      } else if (mode === 'enrolled') {
+        pills.forEach(function (p) {
+          p.textContent = '✓ 已报名';
+          p.classList.add('is-enrolled');
+        });
+        ctaLabels.forEach(function (el) { el.textContent = '开始实战'; });
+        h5Prog.classList.add('hidden');
+        bottomSub.textContent = '✓ 已报名 · 点击右侧进入学习';
+      } else {
+        pills.forEach(function (p) {
+          p.textContent = '实战中';
+          p.classList.remove('is-enrolled');
+        });
+        ctaLabels.forEach(function (el) { el.textContent = '继续实战'; });
+        h5Prog.classList.remove('hidden');
+        bottomSub.textContent = '当前进度 1/3 · 下一节 Agent核心技术';
+      }
+    }
+
+    function openClassroom(step) {
+      var titleEl = document.querySelector('.hero-title');
+      var title = titleEl ? titleEl.textContent.trim() : '与大模型倾诉：做一个会解梦的 AI';
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'project:startLearning', title: title, step: step || 'task' }, '*');
+      } else {
+        triggerAction('正在进入实战上课工作台…');
+      }
+    }
+
+    function handlePrimaryCta() {
+      if (currentMode === 'unenrolled') {
+        setMode('enrolled');
+        triggerAction('报名成功！点击「开始实战」进入上课工作台');
+      } else if (currentMode === 'enrolled') {
+        setMode('learning');
+        openClassroom('materials');
+      } else {
+        openClassroom('task');
+      }
+    }
+
+    function toggleMobileProgress() {
+      var list = document.getElementById('h5-progress-list');
+      var chev = document.getElementById('progress-chevron');
+      var hidden = list.classList.toggle('hidden');
+      chev.style.transform = hidden ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+
+    function switchTab(name) {
+      ['detail', 'comments', 'jobs'].forEach(function (t) {
+        var active = t === name;
+        document.getElementById('panel-' + t).classList.toggle('hidden', !active);
+        document.getElementById('tab-' + t).classList.toggle('is-active', active);
+      });
+    }
+
+    function submitComment() {
+      var text = commentInput.value.trim();
+      if (!text) {
+        triggerAction('请先输入评论内容');
+        return;
+      }
+      var list = document.getElementById('comment-list');
+      var item = document.createElement('div');
+      item.className = 'comment-item';
+      item.innerHTML =
+        '<div class="avatar-circle" style="background:#111827;color:#FFFFFF;">我</div>' +
+        '<div class="comment-body">' +
+          '<div class="comment-meta">' +
+            '<span class="comment-author">我</span>' +
+            '<span class="comment-time">刚刚</span>' +
+          '</div>' +
+          '<p class="comment-text"></p>' +
+        '</div>';
+      item.querySelector('.comment-text').textContent = text;
+      list.prepend(item);
+      commentInput.value = '';
+      triggerAction('评论已发布');
+    }
+
+    var toastTimer;
+    function triggerAction(label) {
+      var toast = document.getElementById('toast');
+      toast.textContent = label || '操作成功';
+      toast.classList.add('is-open');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove('is-open');
+      }, 2200);
+    }
+  </script>
+<script>
+(function () {
+  function goBackToMarket() {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "project:back" }, "*");
+    }
+  }
+
+  document.querySelectorAll(".pc-breadcrumb a").forEach(function (a, idx) {
+    if (idx === 0) a.textContent = "项目集市";
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      goBackToMarket();
+    });
+  });
+
+  var heroBackBtn = document.getElementById("heroBackMarketBtn");
+  if (heroBackBtn) {
+    heroBackBtn.onclick = function () { goBackToMarket(); };
+  }
+
+  document.addEventListener("click", function () {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "project:interact" }, "*");
+    }
+  });
+
+  // Snapshot default Bank Agent content so returning to Bank Agent restores 100% original copy
+  var DEFAULT_PROJECT = {
+    id: 7,
+    title: "银行智能体：给 AI 柜员上三道锁",
+    category: "AI金融",
+    difficulty: "中级",
+    duration: "约 65 分钟",
+    outcome: "弄懂银行 AI 智能体，跑通「对话 → 工具调用 → 结果」链路，做出一个带权限分级的最小 Agent。",
+    cover: typeof COVER_DATA_URI === "string" ? COVER_DATA_URI : ""
+  };
+
+  var currentProj = DEFAULT_PROJECT;
+  var plannedProjectIds = new Set([7]);
+  var projectPlanPositions = { 7: "now" };
+  var modalSelectedPos = "end";
+
+  var PLAN_POSITIONS = [
+    { id: "now", title: "立刻开始（插到最前）", desc: "今天（12月3日）就开始学，当前未学计划自动顺延" },
+    { id: "next", title: "紧接当前项目学", desc: "先把《盯盘太累》学完，12月4日起紧接着学它" },
+    { id: "end", title: "排到课表末尾", desc: "不打乱现有排期，12月10日起接在当前路线最后", rec: true }
+  ];
+
+  function syncProjectPlanBtn() {
+    var btn = document.getElementById("projectPlanBtn");
+    if (!btn) return;
+    var planned = plannedProjectIds.has(currentProj.id);
+    btn.classList.toggle("is-planned", planned);
+    btn.innerHTML = planned ? "<span>✓ 已加入课表 · 调序</span>" : "<span>+ 加入课表</span>";
+  }
+
+  function renderPlanPosOptions() {
+    var listEl = document.getElementById("planPosList");
+    if (!listEl) return;
+    listEl.innerHTML = PLAN_POSITIONS.map(function (opt) {
+      var sel = modalSelectedPos === opt.id;
+      return (
+        '<button type="button" class="plan-pos-opt ' + (sel ? 'is-selected' : '') + '" data-plan-pos="' + opt.id + '" role="radio" aria-checked="' + sel + '">' +
+          '<span class="plan-radio-dot" aria-hidden="true"></span>' +
+          '<span class="plan-pos-copy">' +
+            '<b>' + opt.title + (opt.rec ? '<span class="plan-rec-tag">推荐</span>' : '') + '</b>' +
+            '<span>' + opt.desc + '</span>' +
+          '</span>' +
+        '</button>'
+      );
+    }).join("");
+  }
+
+  function openProjectPlanModal() {
+    var already = plannedProjectIds.has(currentProj.id);
+    modalSelectedPos = already ? (projectPlanPositions[currentProj.id] || "end") : "end";
+    document.getElementById("planModalKicker").textContent = already ? "调整专属课表排期" : "加入专属课表";
+    document.getElementById("planModalTitle").textContent = currentProj.title;
+    document.getElementById("planModalSub").textContent = "单个实战项目 · " + (currentProj.duration || "约 45 分钟") + " · " + (currentProj.category || "实战") + " · " + (currentProj.difficulty || "初级");
+    document.getElementById("planRemoveBtn").hidden = !already;
+    document.getElementById("planConfirmBtn").textContent = already ? "更新排期位置" : "确认加入课表";
+    renderPlanPosOptions();
+    document.getElementById("planModalBackdrop").hidden = false;
+  }
+
+  function closeProjectPlanModal() {
+    var bd = document.getElementById("planModalBackdrop");
+    if (bd) bd.hidden = true;
+  }
+
+  var projectPlanBtn = document.getElementById("projectPlanBtn");
+  if (projectPlanBtn) {
+    projectPlanBtn.addEventListener("click", openProjectPlanModal);
+  }
+
+  var planModalBackdrop = document.getElementById("planModalBackdrop");
+  if (planModalBackdrop) {
+    planModalBackdrop.addEventListener("click", function (e) {
+      if (e.target === planModalBackdrop || e.target.closest("#planModalClose") || e.target.closest("#planCancelBtn")) {
+        closeProjectPlanModal();
+        return;
+      }
+      var optBtn = e.target.closest("[data-plan-pos]");
+      if (optBtn) {
+        modalSelectedPos = optBtn.dataset.planPos;
+        renderPlanPosOptions();
+        return;
+      }
+      if (e.target.closest("#planGoScheduleBtn")) {
+        closeProjectPlanModal();
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "project:navigate", page: "plan" }, "*");
+        }
+        return;
+      }
+      if (e.target.closest("#planRemoveBtn")) {
+        plannedProjectIds.delete(currentProj.id);
+        delete projectPlanPositions[currentProj.id];
+        syncProjectPlanBtn();
+        closeProjectPlanModal();
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "project:planChanged", id: currentProj.id, planned: false }, "*");
+        }
+        triggerAction("已移出专属课表");
+        return;
+      }
+      if (e.target.closest("#planConfirmBtn")) {
+        plannedProjectIds.add(currentProj.id);
+        projectPlanPositions[currentProj.id] = modalSelectedPos;
+        syncProjectPlanBtn();
+        closeProjectPlanModal();
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "project:planChanged", id: currentProj.id, planned: true, pos: modalSelectedPos }, "*");
+        }
+        var posLabel = modalSelectedPos === "now" ? "今天（12月3日）插队开始" : modalSelectedPos === "next" ? "紧接当前项目（12月4日起）" : "课表末尾（12月10日起）";
+        triggerAction("已排入专属课表：" + posLabel);
+      }
+    });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeProjectPlanModal();
+  });
+
+  function applyProjectData(proj) {
+    var p = (proj && proj.id && proj.id !== 7 && proj.id !== "bank") ? proj : DEFAULT_PROJECT;
+    currentProj = p;
+    if (typeof proj?.isPlanned === "boolean") {
+      if (proj.isPlanned) plannedProjectIds.add(p.id);
+      else plannedProjectIds.delete(p.id);
+    }
+    syncProjectPlanBtn();
+    document.title = p.title + " · 奈势 AI";
+    var heroTitle = document.querySelector(".hero-title");
+    if (heroTitle) heroTitle.textContent = p.title;
+    var crumbCur = document.querySelector(".crumb-current");
+    if (crumbCur) crumbCur.textContent = p.title;
+    var mobileTitle = document.getElementById("mobile-nav-title");
+    if (mobileTitle) mobileTitle.textContent = p.title;
+    var bottomTitle = document.getElementById("bottom-meta-title");
+    if (bottomTitle) bottomTitle.textContent = p.title;
+    var crumbs = document.querySelectorAll(".pc-breadcrumb a");
+    if (crumbs[1]) crumbs[1].textContent = p.category;
+
+    var tags = document.querySelectorAll(".hero-tag");
+    if (tags[0]) {
+      var svg0 = tags[0].querySelector("svg");
+      tags[0].innerHTML = (svg0 ? svg0.outerHTML : "") + " " + p.difficulty;
+    }
+    if (tags[1]) {
+      var svg1 = tags[1].querySelector("svg");
+      tags[1].innerHTML = (svg1 ? svg1.outerHTML : "") + " " + p.category;
+    }
+
+    var h5Vals = document.querySelectorAll(".h5-meta-val");
+    if (h5Vals[0]) h5Vals[0].textContent = p.difficulty;
+    if (h5Vals[1]) h5Vals[1].textContent = p.category;
+    var pcDds = document.querySelectorAll(".pc-meta-row dd");
+    if (pcDds[0]) pcDds[0].textContent = p.difficulty;
+    if (pcDds[1]) pcDds[1].textContent = p.category;
+
+    var leadP = document.querySelector("#panel-detail .rich-doc > p");
+    if (leadP && p.outcome) leadP.textContent = p.outcome;
+
+    var coverSrc = p.cover || DEFAULT_PROJECT.cover;
+    if (coverSrc) {
+      document.querySelectorAll(".project-cover-img").forEach(function (img) {
+        img.src = coverSrc;
+      });
+    }
+    window.scrollTo(0, 0);
+  }
+
+  // Auto-select "实战中" mode when opened from "继续练习"
+  var params = new URLSearchParams(window.location.search);
+  var initMode = params.get("mode");
+  if (initMode && typeof window.setMode === "function") {
+    window.setMode(initMode);
+  }
+  syncProjectPlanBtn();
+
+  window.addEventListener("message", function (ev) {
+    if (!ev.data) return;
+    if (ev.data.type === "project:loadData") {
+      applyProjectData(ev.data.project);
+      if (ev.data.mode && typeof window.setMode === "function") {
+        window.setMode(ev.data.mode);
+      }
+      return;
+    }
+    if (ev.data.type === "project:setMode" && typeof window.setMode === "function") {
+      window.setMode(ev.data.mode);
+    }
+  });
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "project:ready" }, "*");
+  }
+})();
+</script>
+</body>
+</html>

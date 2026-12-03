@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 护照 · 奈势 AI</title>
+  <link rel="stylesheet" href="./misans.css?v=5" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface-soft: #f8f9fb;
+      --surface-lilac: #f7f4ff;
+      --ink: #171923;
+      --ink-secondary: #5c6070;
+      --ink-muted: #9398a8;
+      --line: #eceef4;
+      --accent: #7c3aed;
+      --accent-soft: #efeaff;
+      --accent-mid: #8b5cf6;
+      --accent-hover: #6d28d9;
+      --ease: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    [hidden] { display: none !important; }
+
+    /* ======================================================================
+       Top Dreamy Periwinkle-Lavender Silk Banner (Faithful to Screenshot 1)
+       ====================================================================== */
+    .passport-banner {
+      position: relative;
+      height: 220px;
+      border-radius: 0 0 24px 24px;
+      overflow: hidden;
+      background:
+        radial-gradient(48% 125% at 18% 92%, rgba(235, 224, 255, 0.85) 0%, rgba(235, 224, 255, 0) 68%),
+        radial-gradient(56% 130% at 44% 10%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 62%),
+        radial-gradient(50% 110% at 72% 28%, rgba(215, 195, 255, 0.75) 0%, rgba(215, 195, 255, 0) 64%),
+        radial-gradient(54% 120% at 88% 95%, rgba(126, 152, 255, 0.72) 0%, rgba(126, 152, 255, 0) 68%),
+        linear-gradient(122deg, #c1c8ff 0%, #a5a5fd 26%, #d5c7ff 50%, #b39dfb 76%, #9cb0ff 100%);
+    }
+
+    .banner-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 40px 0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .banner-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.92);
+      color: #2c2f3e;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(55, 42, 128, 0.08);
+      transition: transform 0.2s var(--ease), background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .banner-btn:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(55, 42, 128, 0.13);
+    }
+
+    .banner-btn.is-dark {
+      background: #171822;
+      border-color: #171822;
+      color: #ffffff;
+    }
+
+    .banner-btn.is-dark:hover {
+      background: #272838;
+    }
+
+    .banner-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* ======================================================================
+       Centered Passport Column (Matches exact 780px editorial measure)
+       ====================================================================== */
+    .passport-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 40px 24px;
+    }
+
+    /* Profile Header Block */
+    .profile-head {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-top: -54px;
+      margin-bottom: 16px;
+    }
+
+    .avatar-box {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      border: 3.5px solid #ffffff;
+      background: #d8d4ff;
+      box-shadow: 0 10px 26px -8px rgba(84, 62, 168, 0.24);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 31px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid #e4e6ee;
+      background: #ffffff;
+      color: #4b4f5e;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 4px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .edit-btn:hover {
+      background: #f6f7fa;
+      border-color: #d5d8e5;
+    }
+
+    .edit-btn svg { width: 13px; height: 13px; }
+
+    .identity-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-name {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 23px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8b5cf6 0%, #7c3aed 100%);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .identity-meta {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: #a4a8b8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .identity-bio {
+      margin: 8px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    /* ======================================================================
+       Shared Section Headers (Vertical Purple Bar + Title + Muted Subtitle)
+       ====================================================================== */
+    .passport-section {
+      margin-top: 46px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      position: relative;
+      margin: 0;
+      padding-left: 11px;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .section-title::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 15px;
+      border-radius: 99px;
+      background: #8454f6;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .icon-square-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid #e7e9f0;
+      background: #ffffff;
+      color: #5c6070;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .icon-square-btn:hover {
+      background: #f5f3ff;
+      color: var(--accent);
+      border-color: #dfd6fe;
+    }
+
+    .icon-square-btn svg { width: 15px; height: 15px; }
+
+    /* ======================================================================
+       Section 1: 在学项目 (With signature soft lilac progress-fill background!)
+       ====================================================================== */
+    .learning-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .learning-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid #eceef4;
+      background: #ffffff;
+      overflow: hidden;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s var(--ease);
+    }
+
+    .learning-item:hover {
+      border-color: #dcd6f8;
+      box-shadow: 0 8px 22px -12px rgba(92, 62, 180, 0.14);
+      transform: translateY(-1px);
+    }
+
+    /* Signature Left-to-Right Soft Lilac Progress Background Fill (50% on Card 1) */
+    .learning-progress-bg {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: linear-gradient(90deg, #f7f4ff 0%, #f5f1ff 100%);
+      pointer-events: none;
+      z-index: 0;
+      transition: width 0.5s var(--ease);
+    }
+
+    .learning-left {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .learning-thumb {
+      width: 88px;
+      height: 52px;
+      border-radius: 8px;
+      border: 1px solid rgba(23, 25, 35, 0.06);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #ffffff;
+    }
+
+    .learning-thumb svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .learning-info {
+      min-width: 0;
+    }
+
+    .learning-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .learning-meta {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .learning-btn {
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+      height: 32px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1px solid #e4e6ef;
+      background: #ffffff;
+      color: #3d4050;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .learning-btn:hover {
+      border-color: var(--accent-mid);
+      color: var(--accent);
+      background: #faf8ff;
+    }
+
+    .show-more-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .show-more-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: none;
+      background: transparent;
+      color: #6b7080;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .show-more-btn:hover {
+      color: var(--accent);
+      background: #f6f4ff;
+    }
+
+    .show-more-btn svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.24s var(--ease);
+    }
+
+    .show-more-btn.is-open svg {
+      transform: rotate(180deg);
+    }
+
+    /* ======================================================================
+       Section 2: 能力概览 (AI 通用能力测评 + 5轴雷达图 + 技能勋章)
+       ====================================================================== */
+    .sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sub-heading {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #242636;
+    }
+
+    .sub-heading small {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    .text-link-accent {
+      border: none;
+      background: transparent;
+      color: #844df7;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      transition: background-color 0.2s ease;
+    }
+
+    .text-link-accent:hover {
+      background: #f3eeff;
+    }
+
+    .persona-card {
+      background: #f8f5ff;
+      border-radius: 14px;
+      padding: 26px 24px;
+      text-align: center;
+    }
+
+    .persona-kicker {
+      font-size: 12px;
+      color: #8e93a4;
+    }
+
+    .persona-name {
+      margin: 6px 0 8px;
+      font-size: 24px;
+      font-weight: 700;
+      color: #7b3ff2;
+      letter-spacing: 0.02em;
+    }
+
+    .persona-quote {
+      margin: 0;
+      font-size: 13px;
+      color: #6b7080;
+    }
+
+    .score-summary {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 26px 0 18px;
+      text-align: center;
+    }
+
+    .score-value {
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+    }
+
+    .score-value strong {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .score-value span {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .score-desc {
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    /* 5-Axis Radar Chart Stage (Exact layout from Screenshot 2) */
+    .radar-stage {
+      position: relative;
+      width: 440px;
+      max-width: 100%;
+      height: 246px;
+      margin: 4px auto 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .radar-svg {
+      width: 176px;
+      height: 176px;
+      overflow: visible;
+    }
+
+    .radar-pill {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 6px;
+      background: #f5f4fa;
+      color: #7b5bf2;
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.2s ease, transform 0.2s var(--ease);
+    }
+
+    .radar-pill:hover {
+      background: #ece7ff;
+      transform: scale(1.03);
+    }
+
+    .radar-pill.pos-top { top: 0; left: 50%; transform: translateX(-50%); }
+    .radar-pill.pos-top:hover { transform: translateX(-50%) scale(1.03); }
+    .radar-pill.pos-right { top: 82px; right: 26px; }
+    .radar-pill.pos-br { bottom: 6px; right: 56px; }
+    .radar-pill.pos-bl { bottom: 6px; left: 56px; }
+    .radar-pill.pos-left { top: 82px; left: 26px; }
+
+    /* ======================================================================
+       Section 3 / 4 / 5: Tabs + Soft Empty State Panels + User Added Items
+       ====================================================================== */
+    .result-tabs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .result-tabs {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .result-tab {
+      border: none;
+      background: transparent;
+      padding: 4px 0;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #7d8292;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: color 0.2s ease;
+    }
+
+    .result-tab:hover { color: var(--ink); }
+    .result-tab.is-active {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .result-tab span.cnt {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .manage-link {
+      border: none;
+      background: transparent;
+      color: #5c6070;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .manage-link:hover {
+      color: var(--accent);
+      background: #f5f3ff;
+    }
+
+    .empty-panel {
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .empty-badge-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: #efeaff;
+      color: #8b5cf6;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .empty-badge-icon svg { width: 20px; height: 20px; }
+
+    .empty-panel h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #262938;
+    }
+
+    .empty-panel p {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .purple-cta {
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(90deg, #8b5cf6 0%, #7c3aed 100%);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px -4px rgba(124, 58, 237, 0.45);
+      transition: transform 0.2s var(--ease), box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .purple-cta:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px -6px rgba(124, 58, 237, 0.52);
+    }
+
+    .purple-cta:active { transform: scale(0.97); }
+
+    /* Added Honor / Social Cards (When User Interactively Adds One) */
+    .added-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .added-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .added-card-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .added-card-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .added-card-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+
+    .add-inline-btn {
+      align-self: flex-start;
+      margin-top: 6px;
+      border: 1px dashed #d7cff9;
+      background: #faf8ff;
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .add-inline-btn:hover { background: #f2edff; }
+
+    /* Footer */
+    .passport-footer {
+      text-align: center;
+      padding: 46px 0 36px;
+      font-size: 11.5px;
+      color: #a6abb9;
+    }
+
+    /* ======================================================================
+       Clean Interactive Modal & Toast
+       ====================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(21, 22, 34, 0.32);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      width: min(440px, 100%);
+      background: #ffffff;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      box-shadow: 0 24px 60px -12px rgba(23, 25, 42, 0.22);
+      padding: 22px 24px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .modal-close:hover { background: #f3f4f8; color: var(--ink); }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #464a59;
+      margin-bottom: 6px;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #e2e5ef;
+      background: #fafbfd;
+      outline: none;
+      font-size: 13.5px;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--accent-mid);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13.5px;
+    }
+    .switch-row:last-of-type { border-bottom: none; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-cancel {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid #e2e5ef;
+      background: #ffffff;
+      color: #5c6070;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      height: 34px;
+      padding: 0 16px;
+      border-radius: 9px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      transform: translateX(-50%) translateY(14px);
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: #171923;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+      transition: opacity 0.24s var(--ease), transform 0.28s var(--ease);
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .passport-banner { height: 176px; border-radius: 0 0 18px 18px; }
+      .banner-inner { padding: 16px 16px 0; }
+      .passport-wrap { padding: 0 16px 24px; }
+      .avatar-box { width: 80px; height: 80px; border-radius: 18px; }
+      .profile-head { margin-top: -44px; }
+      .learning-item { flex-direction: column; align-items: stretch; }
+      .learning-btn { align-self: flex-end; }
+      .radar-stage { width: 100%; height: 256px; }
+      .radar-pill.pos-left { left: 4px; }
+      .radar-pill.pos-right { right: 4px; }
+      .radar-pill.pos-bl { left: 16px; }
+      .radar-pill.pos-br { right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Silk Gradient Banner -->
+  <header class="passport-banner">
+    <div class="banner-inner">
+      <button type="button" class="banner-btn" id="shareSettingsBtn">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M3.5 6h9M15.5 6h1M3.5 14h2M8.5 14h8" />
+          <circle cx="14" cy="6" r="1.8" />
+          <circle cx="7" cy="14" r="1.8" />
+        </svg>
+        <span>分享设置</span>
+      </button>
+      <button type="button" class="banner-btn is-dark" id="sharePassportBtn">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="14.5" cy="4.5" r="2" />
+          <circle cx="5.5" cy="10" r="2" />
+          <circle cx="14.5" cy="15.5" r="2" />
+          <path d="M7.3 9l5.4-3.4M7.3 11l5.4 3.4" />
+        </svg>
+        <span>分享护照</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="passport-wrap">
+    <!-- Identity Section -->
+    <section aria-label="个人名片">
+      <div class="profile-head">
+        <div class="avatar-box">
+          <img src="./assets/passport-avatar.png" alt="奈斯5876 头像" />
+        </div>
+        <button type="button" class="edit-btn" id="editProfileBtn">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13.8 3.6l2.6 2.6-9.2 9.2H4.6v-2.6l9.2-9.2z" />
+          </svg>
+          <span>编辑</span>
+        </button>
+      </div>
+
+      <div class="identity-row">
+        <h1 class="user-name" id="displayName">奈斯5876</h1>
+        <span class="role-pill" id="displayRole">AI 应用者</span>
+      </div>
+      <div class="identity-meta" id="displayMeta">
+        <span>—</span>
+        <span>|</span>
+        <span>—</span>
+      </div>
+      <p class="identity-bio" id="displayBio">喜欢用 AI 把想法变成文案、方案与作品，先看看大家在做什么，发现感兴趣的方向。</p>
+    </section>
+
+    <!-- Section 1: 在学项目 -->
+    <section class="passport-section" aria-label="在学项目">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 class="section-title">在学项目</h2>
+          <span class="section-sub">正在开展、尚未完成的学习实践项目</span>
+        </div>
+        <button type="button" class="icon-square-btn" id="openPlanBtn" title="查看专属课表" aria-label="查看专属课表">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.5" y="4.5" width="13" height="12" rx="2" />
+            <path d="M7 2.8v3M13 2.8v3M3.5 8.5h13" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="learning-list" id="learningList"></div>
+
+      <div class="show-more-wrap">
+        <button type="button" class="show-more-btn" id="toggleMoreBtn">
+          <span>查看更多</span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.5 6.5L8 10l3.5-3.5" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Section 2: 能力概览 -->
+    <section class="passport-section" aria-label="能力概览">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 class="section-title">能力概览</h2>
+          <span class="section-sub">能力画像与已获得的技能勋章</span>
+        </div>
+      </div>
+
+      <div class="sub-row">
+        <h3 class="sub-heading">AI 通用能力测评</h3>
+        <button type="button" class="text-link-accent" id="retestBtn">重新测评</button>
+      </div>
+
+      <div class="persona-card">
+        <div class="persona-kicker">你的 AI 人设：</div>
+        <div class="persona-name" id="personaName">「 AI 云玩家 」</div>
+        <p class="persona-quote" id="personaQuote">“视频看完了，等于我会了。”</p>
+      </div>
+
+      <div class="score-summary">
+        <span class="score-value"><strong id="totalScore">31</strong><span>/100</span></span>
+        <span class="score-desc" id="scoreDesc">你在清晰表达需求、核验 AI 输出方面表现较好，可以继续提升复用工作流程的能力。</span>
+      </div>
+
+      <!-- 5-Axis Radar Chart (Faithful to Screenshot 2) -->
+      <div class="radar-stage" aria-label="AI 能力五维雷达图">
+        <svg class="radar-svg" id="radarSvg" viewBox="0 0 180 180"></svg>
+        <div class="radar-pill pos-top" id="pill0">输出核验 35</div>
+        <div class="radar-pill pos-right" id="pill1">流程复用 5</div>
+        <div class="radar-pill pos-br" id="pill2">资料整合 35</div>
+        <div class="radar-pill pos-bl" id="pill3">工具选型 25</div>
+        <div class="radar-pill pos-left" id="pill4">需求表达 55</div>
+      </div>
+
+      <div class="sub-row">
+        <h3 class="sub-heading">技能勋章 <small>已获得 0 枚</small></h3>
+      </div>
+
+      <div class="empty-panel">
+        <div class="empty-badge-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="9" r="5" />
+            <path d="M8.5 13.5L7.5 21l4.5-2.4L16.5 21l-1-7.5" />
+          </svg>
+        </div>
+        <h3>等待解锁你的技能勋章</h3>
+        <p>完成项目实践后，获得的技能勋章将在这里展示。</p>
+      </div>
+    </section>
+
+    <!-- Section 3: 实践成果 -->
+    <section class="passport-section" aria-label="实践成果">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 class="section-title">实践成果</h2>
+          <span class="section-sub">你的努力实践在成果中展示</span>
+        </div>
+      </div>
+
+      <div class="result-tabs-row">
+        <div class="result-tabs" role="tablist">
+          <button type="button" class="result-tab is-active" data-result-tab="works">作品 <span class="cnt">0</span></button>
+          <button type="button" class="result-tab" data-result-tab="projects">项目 <span class="cnt">0</span></button>
+          <button type="button" class="result-tab" data-result-tab="events">活动 <span class="cnt">0</span></button>
+        </div>
+        <button type="button" class="manage-link" id="manageWorksBtn">管理精选作品</button>
+      </div>
+
+      <div class="empty-panel" id="resultPanel">
+        <div class="empty-badge-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5L14 3.5z" />
+            <path d="M14 3.5v5h5M9 13h6M9 16.5h4" />
+          </svg>
+        </div>
+        <h3 id="resultEmptyTitle">暂无精选作品</h3>
+        <p id="resultEmptyDesc">前往我的作品，选择要展示在护照中的作品。</p>
+        <button type="button" class="purple-cta" id="resultEmptyCta">去我的作品</button>
+      </div>
+    </section>
+
+    <!-- Section 4: 赛事荣誉 -->
+    <section class="passport-section" aria-label="赛事荣誉">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 class="section-title">赛事荣誉</h2>
+          <span class="section-sub">记录值得被记住的认可</span>
+        </div>
+      </div>
+
+      <div id="honorsContainer">
+        <div class="empty-panel">
+          <div class="empty-badge-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 4h8v5a4 4 0 0 1-8 0V4z" />
+              <path d="M8 6H5a2 2 0 0 0 2 3.5M16 6h3a2 2 0 0 1-2 3.5M12 13v4M9 20h6M10 17h4" />
+            </svg>
+          </div>
+          <h3>记录值得记住的认可</h3>
+          <p>添加赛事或荣誉，让这段经历成为成长档案的一部分。</p>
+          <button type="button" class="purple-cta" id="addHonorBtn">添加荣誉</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: 社交媒体 -->
+    <section class="passport-section" aria-label="社交媒体">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 class="section-title">社交媒体</h2>
+          <span class="section-sub">在其他平台继续找到我</span>
+        </div>
+      </div>
+
+      <div id="socialsContainer">
+        <div class="empty-panel">
+          <div class="empty-badge-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M3.8 12h16.4M12 3.5c2.5 2.4 3.8 5.3 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.3-3.8-8.5s1.3-6.1 3.8-8.5z" />
+            </svg>
+          </div>
+          <h3>添加你常用的社交账号</h3>
+          <p>让访客在其他平台继续找到你。</p>
+          <button type="button" class="purple-cta" id="addSocialBtn">添加社媒</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="passport-footer">
+      你的护照由真实学习、实践与成长记录组成 · 奈势 AI
+    </footer>
+  </main>
+
+  <!-- Interactive Modal Host -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle">编辑资料</h3>
+        <button type="button" class="modal-close" id="modalClose" aria-label="关闭">×</button>
+      </div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const THUMBS = {
+      codex: `
+        <svg viewBox="0 0 132 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="132" height="78" fill="#F8F9FC"/>
+          <text x="10" y="31" fill="#171923" font-size="11.5" font-weight="700" font-family="MiSans, sans-serif">同一个脑子，</text>
+          <text x="10" y="46" fill="#171923" font-size="11.5" font-weight="700" font-family="MiSans, sans-serif">不同身体？</text>
+          <rect x="86" y="13" width="18" height="16" rx="4.5" fill="#6D4BF2"/>
+          <circle cx="95" cy="21" r="3" fill="#fff"/>
+          <path d="M95 29v9M95 38H79v6M95 38v6M95 38h16v6" stroke="#9C8AF6" stroke-width="1.4" stroke-linecap="round"/>
+          <rect x="72" y="44" width="14" height="14" rx="4" fill="#3B82F6"/>
+          <rect x="88" y="44" width="14" height="14" rx="4" fill="#8B5CF6"/>
+          <rect x="104" y="44" width="14" height="14" rx="4" fill="#22C55E"/>
+        </svg>
+      `,
+      aiHot: `
+        <svg viewBox="0 0 132 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="132" height="78" fill="#FAF5EE"/>
+          <text x="10" y="32" fill="#2B241E" font-size="11" font-weight="700" font-family="MiSans, sans-serif">AI</text>
+          <text x="10" y="47" fill="#C25D1F" font-size="11" font-weight="700" font-family="MiSans, sans-serif">为啥突然火了？</text>
+          <circle cx="101" cy="40" r="20" fill="#F4DFC8"/>
+          <rect x="91" y="24" width="20" height="18" rx="6" fill="#FFFFFF" stroke="#D99B66" stroke-width="1.5"/>
+          <circle cx="97" cy="33" r="2.2" fill="#2B241E"/>
+          <circle cx="105" cy="33" r="2.2" fill="#2B241E"/>
+          <rect x="93" y="44" width="16" height="16" rx="5" fill="#E6823E"/>
+        </svg>
+      `,
+      bank: `
+        <svg viewBox="0 0 132 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="132" height="78" fill="#FAF2FB"/>
+          <text x="10" y="33" fill="#171923" font-size="11" font-weight="700" font-family="MiSans, sans-serif">银行智能体</text>
+          <text x="10" y="47" fill="#9D42B8" font-size="9.5" font-weight="600" font-family="MiSans, sans-serif">三道安全锁</text>
+          <rect x="86" y="22" width="32" height="34" rx="8" fill="#E8C6F3"/>
+          <rect x="94" y="30" width="16" height="16" rx="4" fill="#A855F7"/>
+        </svg>
+      `,
+      ecom: `
+        <svg viewBox="0 0 132 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="132" height="78" fill="#FFF6F0"/>
+          <text x="10" y="33" fill="#171923" font-size="11" font-weight="700" font-family="MiSans, sans-serif">秒哒建站</text>
+          <text x="10" y="47" fill="#D96627" font-size="9.5" font-weight="600" font-family="MiSans, sans-serif">无代码电商实战</text>
+          <rect x="88" y="22" width="30" height="30" rx="8" fill="#F97316"/>
+        </svg>
+      `
+    };
+
+    const passportState = {
+      name: "奈斯5876",
+      role: "AI 应用者",
+      city: "—",
+      industry: "—",
+      bio: "喜欢用 AI 把想法变成文案、方案与作品，先看看大家在做什么，发现感兴趣的方向。",
+      showAllProjects: false,
+      activeResultTab: "works",
+      scores: [35, 5, 35, 25, 55],
+      labels: ["输出核验", "流程复用", "资料整合", "工具选型", "需求表达"],
+      shareSettings: {
+        learning: true,
+        radar: true,
+        results: true,
+        socials: true
+      },
+      projects: [
+        { id: 1, title: "Codex入门篇：同一个脑子，不同身体？", status: "进行中", progress: 50, cta: "继续学习", thumb: "codex" },
+        { id: 2, title: "AI为啥突然火了？", status: "未开始", progress: 0, cta: "开始学习", thumb: "aiHot" },
+        { id: 3, title: "银行智能体：给 AI 柜员上三道锁", status: "进行中", progress: 25, cta: "继续学习", thumb: "bank" },
+        { id: 4, title: "快速搭建：用秒哒自建电商平台", status: "未开始", progress: 0, cta: "开始学习", thumb: "ecom" }
+      ],
+      honors: [],
+      socials: []
+    };
+
+    const RESULT_COPY = {
+      works: { title: "暂无精选作品", desc: "前往我的作品，选择要展示在护照中的作品。", cta: "去我的作品", nav: "works" },
+      projects: { title: "暂无已完成项目", desc: "完成实战项目后，项目成果卡片将自动归档到这里。", cta: "去项目集市", nav: "catalog" },
+      events: { title: "暂无参与活动记录", desc: "报名并打卡平台共学活动，留下你的成长足迹。", cta: "查看活动", nav: "events" }
+    };
+
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("is-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 2400);
+    }
+
+    function notifyParent(payload) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(payload, "*");
+      }
+    }
+
+    /* Render Learning Projects */
+    function renderLearning() {
+      const visible = passportState.showAllProjects ? passportState.projects : passportState.projects.slice(0, 2);
+      const listEl = document.getElementById("learningList");
+      listEl.innerHTML = visible.map((p) => `
+        <article class="learning-item">
+          <div class="learning-progress-bg" style="width:${p.progress}%"></div>
+          <div class="learning-left">
+            <div class="learning-thumb">${THUMBS[p.thumb]}</div>
+            <div class="learning-info">
+              <div class="learning-title">${p.title}</div>
+              <div class="learning-meta">${p.status} · 已完成 ${p.progress}%</div>
+            </div>
+          </div>
+          <button type="button" class="learning-btn" data-open-project="${p.id}">${p.cta}</button>
+        </article>
+      `).join("");
+
+      const toggleBtn = document.getElementById("toggleMoreBtn");
+      toggleBtn.classList.toggle("is-open", passportState.showAllProjects);
+      toggleBtn.querySelector("span").textContent = passportState.showAllProjects ? "收起" : "查看更多";
+    }
+
+    /* Render 5-Axis Radar SVG (Concentric Circles + Spokes + Violet Polygon + Dots) */
+    function renderRadar() {
+      const cx = 90, cy = 90, maxR = 72;
+      const levels = [0.25, 0.5, 0.75, 1];
+      const count = 5;
+
+      const getPoint = (i, ratio) => {
+        const angle = (-90 + i * (360 / count)) * (Math.PI / 180);
+        return [cx + Math.cos(angle) * maxR * ratio, cy + Math.sin(angle) * maxR * ratio];
+      };
+
+      const ringsHtml = levels.map((r) =>
+        `<circle cx="${cx}" cy="${cy}" r="${maxR * r}" fill="none" stroke="#eceef4" stroke-width="1" />`
+      ).join("");
+
+      const spokesHtml = Array.from({ length: count }, (_, i) => {
+        const [x, y] = getPoint(i, 1);
+        return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#eceef4" stroke-width="1" />`;
+      }).join("");
+
+      const dataPoints = passportState.scores.map((val, i) => getPoint(i, Math.max(val, 4) / 100));
+      const polyStr = dataPoints.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+      const dotsHtml = dataPoints.map(([x, y]) =>
+        `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="#ffffff" stroke="#8b5cf6" stroke-width="1.8" />`
+      ).join("");
+
+      document.getElementById("radarSvg").innerHTML = `
+        ${ringsHtml}
+        ${spokesHtml}
+        <polygon points="${polyStr}" fill="rgba(139, 92, 246, 0.16)" stroke="#8b5cf6" stroke-width="1.8" stroke-linejoin="round" />
+        ${dotsHtml}
+      `;
+
+      passportState.scores.forEach((val, i) => {
+        const pill = document.getElementById(`pill${i}`);
+        if (pill) pill.textContent = `${passportState.labels[i]} ${val}`;
+      });
+
+      const avg = Math.round(passportState.scores.reduce((a, b) => a + b, 0) / count);
+      document.getElementById("totalScore").textContent = avg;
+
+      if (avg < 45) {
+        document.getElementById("personaName").textContent = "「 AI 云玩家 」";
+        document.getElementById("personaQuote").textContent = "“视频看完了，等于我会了。”";
+      } else if (avg < 75) {
+        document.getElementById("personaName").textContent = "「 AI 实干派 」";
+        document.getElementById("personaQuote").textContent = "“遇事不决先跑个工作流试试看。”";
+      } else {
+        document.getElementById("personaName").textContent = "「 AI 造物主 」";
+        document.getElementById("personaQuote").textContent = "“把复杂业务拆解成可复用的智能体系统。”";
+      }
+    }
+
+    function renderProfile() {
+      document.getElementById("displayName").textContent = passportState.name;
+      document.getElementById("displayRole").textContent = passportState.role;
+      document.getElementById("displayMeta").innerHTML = `<span>${passportState.industry}</span><span>|</span><span>${passportState.city}</span>`;
+      document.getElementById("displayBio").textContent = passportState.bio;
+    }
+
+    function renderResultTab() {
+      const cfg = RESULT_COPY[passportState.activeResultTab];
+      document.querySelectorAll(".result-tab").forEach((t) =>
+        t.classList.toggle("is-active", t.dataset.resultTab === passportState.activeResultTab)
+      );
+      document.getElementById("resultEmptyTitle").textContent = cfg.title;
+      document.getElementById("resultEmptyDesc").textContent = cfg.desc;
+      document.getElementById("resultEmptyCta").textContent = cfg.cta;
+    }
+
+    function renderHonors() {
+      const el = document.getElementById("honorsContainer");
+      if (passportState.honors.length === 0) return;
+      el.innerHTML = `
+        <div class="added-list">
+          ${passportState.honors.map((h) => `
+            <div class="added-card">
+              <div class="added-card-left">
+                <div class="empty-badge-icon" style="margin:0;width:36px;height:36px">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 4h8v5a4 4 0 0 1-8 0V4z" />
+                    <path d="M12 13v4M9 20h6" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="added-card-title">${h.title}</div>
+                  <div class="added-card-sub">${h.org} · ${h.date}</div>
+                </div>
+              </div>
+              <span style="font-size:12px;color:#7c3aed;font-weight:600">已收录</span>
+            </div>
+          `).join("")}
+          <button type="button" class="add-inline-btn" id="addHonorInlineBtn">+ 继续添加荣誉</button>
+        </div>
+      `;
+      document.getElementById("addHonorInlineBtn").addEventListener("click", openAddHonorModal);
+    }
+
+    function renderSocials() {
+      const el = document.getElementById("socialsContainer");
+      if (passportState.socials.length === 0) return;
+      el.innerHTML = `
+        <div class="added-list">
+          ${passportState.socials.map((s) => `
+            <div class="added-card">
+              <div class="added-card-left">
+                <div class="empty-badge-icon" style="margin:0;width:36px;height:36px">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="8.5" />
+                    <path d="M3.8 12h16.4" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="added-card-title">${s.platform}</div>
+                  <div class="added-card-sub">${s.handle}</div>
+                </div>
+              </div>
+              <span style="font-size:12px;color:#7c3aed;font-weight:600">已绑定</span>
+            </div>
+          `).join("")}
+          <button type="button" class="add-inline-btn" id="addSocialInlineBtn">+ 添加更多社媒</button>
+        </div>
+      `;
+      document.getElementById("addSocialInlineBtn").addEventListener("click", openAddSocialModal);
+    }
+
+    /* Modal Helpers */
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalContent = document.getElementById("modalContent");
+
+    function openModal(title, html) {
+      modalTitle.textContent = title;
+      modalContent.innerHTML = html;
+      modalBackdrop.hidden = false;
+    }
+
+    function closeModal() {
+      modalBackdrop.hidden = true;
+    }
+
+    document.getElementById("modalClose").addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    function openAddHonorModal() {
+      openModal("添加赛事或荣誉", `
+        <div class="field"><label>荣誉名称</label><input id="hTitle" placeholder="例如：2026 AI Agent 黑客松最佳应用奖" /></div>
+        <div class="field"><label>颁发机构</label><input id="hOrg" placeholder="例如：奈势 AI 创新实验室" /></div>
+        <div class="field"><label>获得时间</label><input id="hDate" placeholder="例如：2026-11" /></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="mCancel">取消</button>
+          <button type="button" class="btn-save" id="mSave">保存荣誉</button>
+        </div>
+      `);
+      document.getElementById("mCancel").onclick = closeModal;
+      document.getElementById("mSave").onclick = () => {
+        const title = document.getElementById("hTitle").value.trim() || "2026 AI 实战挑战赛优秀奖";
+        const org = document.getElementById("hOrg").value.trim() || "奈势 AI 社区";
+        const date = document.getElementById("hDate").value.trim() || "2026-11";
+        passportState.honors.push({ title, org, date });
+        renderHonors();
+        closeModal();
+        showToast("已添加到赛事荣誉");
+      };
+    }
+
+    function openAddSocialModal() {
+      openModal("添加社交账号", `
+        <div class="field">
+          <label>平台</label>
+          <select id="sPlatform">
+            <option>小红书</option>
+            <option>GitHub</option>
+            <option>即刻</option>
+            <option>个人主页 / Blog</option>
+            <option>微信公众号</option>
+          </select>
+        </div>
+        <div class="field"><label>账号 ID 或链接</label><input id="sHandle" placeholder="例如：@奈斯5876 或 https://..." /></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="mCancel">取消</button>
+          <button type="button" class="btn-save" id="mSave">添加账号</button>
+        </div>
+      `);
+      document.getElementById("mCancel").onclick = closeModal;
+      document.getElementById("mSave").onclick = () => {
+        const platform = document.getElementById("sPlatform").value;
+        const handle = document.getElementById("sHandle").value.trim() || "@" + passportState.name;
+        passportState.socials.push({ platform, handle });
+        renderSocials();
+        closeModal();
+        showToast("社媒账号已添加");
+      };
+    }
+
+    /* Event Bindings */
+    document.getElementById("toggleMoreBtn").addEventListener("click", () => {
+      passportState.showAllProjects = !passportState.showAllProjects;
+      renderLearning();
+    });
+
+    document.getElementById("learningList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-open-project]");
+      if (!btn) return;
+      const pid = Number(btn.dataset.openProject);
+      if (pid === 3) {
+        notifyParent({ type: "passport:navigate", page: "project-bank" });
+      } else {
+        notifyParent({ type: "passport:navigate", page: "catalog" });
+      }
+      showToast("正在前往学习项目…");
+    });
+
+    document.getElementById("openPlanBtn").addEventListener("click", () => {
+      notifyParent({ type: "passport:navigate", page: "plan" });
+    });
+
+    document.getElementById("editProfileBtn").addEventListener("click", () => {
+      openModal("编辑护照资料", `
+        <div class="field"><label>昵称</label><input id="eName" value="${passportState.name}" /></div>
+        <div class="field"><label>身份标签</label><input id="eRole" value="${passportState.role}" /></div>
+        <div class="field"><label>个人简介</label><textarea id="eBio" rows="3">${passportState.bio}</textarea></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="mCancel">取消</button>
+          <button type="button" class="btn-save" id="mSave">保存修改</button>
+        </div>
+      `);
+      document.getElementById("mCancel").onclick = closeModal;
+      document.getElementById("mSave").onclick = () => {
+        passportState.name = document.getElementById("eName").value.trim() || passportState.name;
+        passportState.role = document.getElementById("eRole").value.trim() || passportState.role;
+        passportState.bio = document.getElementById("eBio").value.trim() || passportState.bio;
+        renderProfile();
+        closeModal();
+        showToast("护照资料已更新");
+      };
+    });
+
+    document.getElementById("shareSettingsBtn").addEventListener("click", () => {
+      const s = passportState.shareSettings;
+      openModal("护照分享设置", `
+        <label class="switch-row"><span>公开展示在学项目</span><input type="checkbox" id="sw1" ${s.learning ? "checked" : ""} /></label>
+        <label class="switch-row"><span>公开展示 AI 能力雷达图</span><input type="checkbox" id="sw2" ${s.radar ? "checked" : ""} /></label>
+        <label class="switch-row"><span>公开展示实践成果与勋章</span><input type="checkbox" id="sw3" ${s.results ? "checked" : ""} /></label>
+        <label class="switch-row"><span>公开展示社交媒体链接</span><input type="checkbox" id="sw4" ${s.socials ? "checked" : ""} /></label>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="mCancel">取消</button>
+          <button type="button" class="btn-save" id="mSave">保存设置</button>
+        </div>
+      `);
+      document.getElementById("mCancel").onclick = closeModal;
+      document.getElementById("mSave").onclick = () => {
+        s.learning = document.getElementById("sw1").checked;
+        s.radar = document.getElementById("sw2").checked;
+        s.results = document.getElementById("sw3").checked;
+        s.socials = document.getElementById("sw4").checked;
+        closeModal();
+        showToast("分享权限设置已保存");
+      };
+    });
+
+    document.getElementById("sharePassportBtn").addEventListener("click", () => {
+      const link = "https://nexai.link/passport/5876";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).catch(() => {});
+      }
+      showToast("已复制 AI 护照专属分享链接");
+    });
+
+    document.getElementById("retestBtn").addEventListener("click", () => {
+      openModal("模拟更新能力测评", `
+        <p style="margin:0 0 14px;font-size:12.5px;color:#6b7080">拖动滑块可预览重新测评后的 AI 人设与雷达图变化：</p>
+        ${passportState.labels.map((lb, i) => `
+          <div class="field" style="margin-bottom:10px">
+            <label style="display:flex;justify-content:space-between"><span>${lb}</span><span id="rv${i}">${passportState.scores[i]}</span></label>
+            <input type="range" min="0" max="100" value="${passportState.scores[i]}" data-slider="${i}" />
+          </div>
+        `).join("")}
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="mCancel">取消</button>
+          <button type="button" class="btn-save" id="mSave">应用测评结果</button>
+        </div>
+      `);
+      modalContent.querySelectorAll("[data-slider]").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          document.getElementById("rv" + inp.dataset.slider).textContent = inp.value;
+        });
+      });
+      document.getElementById("mCancel").onclick = closeModal;
+      document.getElementById("mSave").onclick = () => {
+        modalContent.querySelectorAll("[data-slider]").forEach((inp) => {
+          passportState.scores[Number(inp.dataset.slider)] = Number(inp.value);
+        });
+        renderRadar();
+        closeModal();
+        showToast("AI 通用能力画像已更新");
+      };
+    });
+
+    document.querySelectorAll(".result-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        passportState.activeResultTab = tab.dataset.resultTab;
+        renderResultTab();
+      });
+    });
+
+    document.getElementById("resultEmptyCta").addEventListener("click", () => {
+      const nav = RESULT_COPY[passportState.activeResultTab].nav;
+      notifyParent({ type: "passport:navigate", page: nav });
+    });
+
+    document.getElementById("manageWorksBtn").addEventListener("click", () => {
+      notifyParent({ type: "passport:navigate", page: "works" });
+    });
+
+    document.getElementById("addHonorBtn").addEventListener("click", openAddHonorModal);
+    document.getElementById("addSocialBtn").addEventListener("click", openAddSocialModal);
+
+    document.addEventListener("click", () => {
+      notifyParent({ type: "passport:interact" });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    /* Initial Render */
+    renderProfile();
+    renderLearning();
+    renderRadar();
+    renderResultTab();
+  </script>
+</body>
+</html>

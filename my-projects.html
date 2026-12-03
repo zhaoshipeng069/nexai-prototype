@@ -1,0 +1,2342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的项目 · 奈势 AI</title>
+  <link rel="stylesheet" href="./misans.css?v=5" />
+  <style>
+    :root {
+      --bg-canvas: #FAFBFD;
+      --bg-surface: #FFFFFF;
+      --bg-surface-soft: #F3F4F8;
+      --ink-primary: #151622;
+      --ink-secondary: #53576C;
+      --ink-muted: #84899E;
+      --accent: #6351E8;
+      --accent-soft: #F0EDFF;
+      --accent-soft-hover: #E6E1FF;
+      --accent-ring: rgba(99, 81, 232, 0.18);
+      --dot-beginner: #2FA874;
+      --dot-intermediate: #DF9A20;
+      --dot-advanced: #6F52E8;
+      --done: #1E8755;
+      --done-soft: #EAF8F1;
+      --star-active: #E89B1E;
+      --star-bg: #FFF7E6;
+      --hairline: rgba(21, 22, 34, 0.065);
+      --hairline-strong: rgba(21, 22, 34, 0.115);
+      --shadow-soft: 0 2px 10px -2px rgba(28, 32, 66, 0.045), 0 1px 2px rgba(28, 32, 66, 0.03);
+      --shadow-lift: 0 18px 36px -14px rgba(56, 42, 112, 0.13), 0 4px 12px -4px rgba(56, 42, 112, 0.05);
+      --shadow-popover: 0 20px 44px -12px rgba(37, 31, 74, 0.15), 0 2px 8px rgba(37, 31, 74, 0.05);
+      --ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    button, input { font: inherit; color: inherit; }
+    [hidden] { display: none !important; }
+
+    /* Matching Ultra-Light Breathing Pastel Canvas */
+    .page-canvas {
+      position: relative;
+      min-height: 100dvh;
+      background:
+        radial-gradient(60% 45% at 12% 65%, rgba(164, 198, 255, 0.04) 0%, rgba(164, 198, 255, 0) 70%),
+        radial-gradient(55% 42% at 88% 78%, rgba(255, 214, 196, 0.035) 0%, rgba(255, 214, 196, 0) 70%),
+        linear-gradient(180deg, #FAFAFD 0%, #FBFCFE 45%, #FCFCFE 100%);
+      padding-bottom: 84px;
+      overflow: hidden;
+    }
+
+    .header-mist {
+      position: absolute;
+      inset: -60px -8% auto -8%;
+      height: 440px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .header-mist::before,
+    .header-mist::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      will-change: transform, opacity;
+    }
+
+    .header-mist::before {
+      background:
+        radial-gradient(46% 88% at 18% 16%, rgba(168, 158, 255, 0.075) 0%, rgba(168, 158, 255, 0) 68%),
+        radial-gradient(44% 84% at 54% 12%, rgba(255, 212, 224, 0.068) 0%, rgba(255, 212, 224, 0) 66%),
+        radial-gradient(46% 88% at 84% 22%, rgba(148, 204, 255, 0.088) 0%, rgba(148, 204, 255, 0) 68%);
+      animation: pastelDriftA 18s ease-in-out infinite alternate;
+    }
+
+    .header-mist::after {
+      background:
+        radial-gradient(44% 82% at 30% 26%, rgba(154, 222, 240, 0.072) 0%, rgba(154, 222, 240, 0) 66%),
+        radial-gradient(46% 84% at 72% 16%, rgba(186, 174, 255, 0.062) 0%, rgba(186, 174, 255, 0) 68%),
+        radial-gradient(40% 74% at 88% 40%, rgba(255, 220, 194, 0.065) 0%, rgba(255, 220, 194, 0) 66%);
+      opacity: 0.7;
+      animation: pastelDriftB 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes pastelDriftA {
+      0% { transform: translate3d(-2%, -1%, 0) scale(1); opacity: 0.92; }
+      50% { transform: translate3d(2.5%, 2%, 0) scale(1.04); opacity: 1; }
+      100% { transform: translate3d(-1%, 3%, 0) scale(1.02); opacity: 0.86; }
+    }
+
+    @keyframes pastelDriftB {
+      0% { transform: translate3d(2.5%, 1%, 0) scale(1.03); opacity: 0.65; }
+      50% { transform: translate3d(-2.5%, -1.5%, 0) scale(1); opacity: 0.95; }
+      100% { transform: translate3d(1.5%, 2.5%, 0) scale(1.05); opacity: 0.74; }
+    }
+
+    .page-container {
+      position: relative;
+      z-index: 2;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    /* ======================================================================
+       Header: Fresh 2-Line Slogan + Soft Personal Progress Summary Bezel
+       ====================================================================== */
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 36px;
+      padding: 42px 0 36px;
+    }
+
+    .header-copy { max-width: 580px; }
+
+    .page-title {
+      margin: 0;
+      font-size: clamp(28px, 3vw, 38px);
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+
+    .page-subtitle {
+      margin: 12px 0 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      max-width: 52ch;
+    }
+
+    /* Right Double-Bezel Summary Card */
+    .summary-bezel {
+      flex: 0 0 420px;
+      padding: 5px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 0 0 1px var(--hairline), 0 14px 32px -16px rgba(45, 42, 92, 0.1);
+    }
+
+    .summary-core {
+      background: #FFFFFF;
+      border-radius: 17px;
+      padding: 15px 18px 14px;
+    }
+
+    .summary-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric-cell {
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: #F8F9FC;
+      text-align: center;
+    }
+
+    .metric-val {
+      display: block;
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-val.is-accent { color: var(--accent); }
+    .metric-val.is-done { color: #1E8755; }
+
+    .metric-label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .summary-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 13px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .summary-link {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 7px;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .summary-link:hover {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .summary-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 5px 5px 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.22s ease, transform 0.18s var(--ease-fluid);
+    }
+
+    .summary-cta:hover { background: var(--accent-soft-hover); }
+    .summary-cta:active { transform: scale(0.97); }
+
+    .cta-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(99, 81, 232, 0.14);
+      transition: transform 0.26s var(--ease-fluid);
+    }
+
+    .summary-cta:hover .cta-circle { transform: translate(1.5px, -1px) scale(1.04); }
+
+    /* ======================================================================
+       Primary Status Tabs (Replaces Project Status & Featured Dropdowns!)
+       ====================================================================== */
+    .status-tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 16px;
+    }
+
+    .status-tabs-left {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .status-segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      margin-bottom: 6px;
+      border-radius: 999px;
+      background: rgba(21, 22, 34, 0.045);
+      border: 1px solid rgba(21, 22, 34, 0.045);
+      flex-shrink: 0;
+    }
+
+    .status-seg-btn {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 11px 7px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      line-height: 1.15;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.22s var(--ease-fluid), color 0.2s ease, box-shadow 0.22s ease;
+    }
+
+    .status-seg-btn:hover { color: var(--ink-primary); }
+
+    .status-seg-btn.is-active {
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(28, 32, 66, 0.09);
+    }
+
+    .status-seg-count {
+      font-size: 12px;
+      line-height: 1;
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-seg-btn.is-active[data-status="all"] .status-seg-count,
+    .status-seg-btn.is-active[data-status="active"] .status-seg-count { color: var(--accent); }
+    .status-seg-btn.is-active[data-status="done"] .status-seg-count { color: var(--done); }
+
+    .status-tabs-left::-webkit-scrollbar { display: none; }
+
+    .status-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 2px 13px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.22s ease;
+    }
+
+    .status-tab:hover { color: var(--ink-primary); }
+    .status-tab.is-active { color: var(--ink-primary); }
+
+    .status-tab::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: var(--accent);
+      transform: scaleX(0);
+      opacity: 0;
+      transition: transform 0.3s var(--ease-fluid), opacity 0.22s ease;
+    }
+
+    .status-tab.is-active::after {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    .tab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--bg-surface-soft);
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-tab.is-active .tab-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* ======================================================================
+       Single-Row Dribbble Filter Bar (Role Pills + Search + Level + Type)
+       ====================================================================== */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 2px 0 8px;
+    }
+
+    .category-track-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .category-list {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 24px 2px 0;
+      -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 94%, transparent 100%);
+      mask-image: linear-gradient(90deg, #000 0%, #000 94%, transparent 100%);
+    }
+
+    .category-list::-webkit-scrollbar { display: none; }
+
+    .category-tab {
+      flex-shrink: 0;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 8px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.22s ease, color 0.22s ease, transform 0.16s ease;
+    }
+
+    .category-tab:hover {
+      background: rgba(21, 22, 34, 0.045);
+      color: var(--ink-primary);
+    }
+
+    .category-tab.is-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .filter-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .inline-search {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      width: 184px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--hairline-strong);
+      transition: width 0.3s var(--ease-fluid), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .inline-search:focus-within {
+      width: 224px;
+      border-color: rgba(99, 81, 232, 0.42);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    .inline-search svg { width: 15px; height: 15px; color: var(--ink-muted); flex-shrink: 0; }
+    .inline-search input { width: 100%; min-width: 0; border: none; background: transparent; outline: none; font-size: 13px; }
+    .inline-search input::placeholder { color: var(--ink-muted); }
+
+    .inline-search-clear {
+      border: none;
+      background: var(--bg-surface-soft);
+      color: var(--ink-secondary);
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .dropdown { position: relative; }
+
+    .control-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .control-pill:hover { background: var(--bg-surface-soft); }
+    .dropdown.is-open .control-pill { border-color: rgba(99, 81, 232, 0.45); box-shadow: 0 0 0 3px var(--accent-ring); }
+    .control-pill.is-filtered { background: var(--accent-soft); border-color: rgba(99, 81, 232, 0.22); color: var(--accent); }
+    .control-pill-prefix { color: var(--ink-muted); font-weight: 400; }
+    .control-pill.is-filtered .control-pill-prefix { color: rgba(99, 81, 232, 0.72); }
+    .chevron { color: var(--ink-muted); transition: transform 0.24s var(--ease-fluid); }
+    .dropdown.is-open .chevron { transform: rotate(180deg); }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 164px;
+      padding: 6px;
+      border-radius: 16px;
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-popover);
+      z-index: 40;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.2s var(--ease-fluid), transform 0.24s var(--ease-fluid);
+    }
+
+    .dropdown.is-open .dropdown-menu {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .dropdown-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .dropdown-option:hover { background: var(--bg-surface-soft); color: var(--ink-primary); }
+    .dropdown-option.is-selected { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .diff-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .diff-dot.is-all { background: #B4B9CC; }
+    .diff-dot.is-beginner { background: var(--dot-beginner); }
+    .diff-dot.is-intermediate { background: var(--dot-intermediate); }
+    .diff-dot.is-advanced { background: var(--dot-advanced); }
+    .diff-dot.is-star { background: var(--star-active); }
+
+    .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 2px 16px;
+    }
+
+    .results-count { font-size: 12.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+    .reset-btn {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .reset-btn:hover { background: var(--accent-soft); }
+
+    /* ======================================================================
+       My Projects Double-Bezel Cards Grid (4 Columns)
+       ====================================================================== */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px 20px;
+    }
+
+    .columns-grid,
+    .certs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 26px 22px;
+      padding-top: 6px;
+    }
+
+    .col-fee-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 19px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      flex-shrink: 0;
+    }
+    .col-fee-pill.is-paid {
+      background: rgba(99, 81, 232, 0.1);
+      color: var(--accent);
+    }
+    .col-fee-pill.is-free {
+      background: #EAF8F1;
+      color: #1E8755;
+    }
+
+    .cert-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cert-seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: linear-gradient(135deg, rgba(99, 81, 232, 0.11) 0%, rgba(124, 92, 255, 0.16) 100%);
+      color: var(--accent);
+    }
+
+    .cert-seal.is-done {
+      background: #EAF8F1;
+      color: #1E8755;
+    }
+
+    .cert-seal svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+    .cert-step-note {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--bg-surface-soft);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cert-step-note.is-done {
+      background: var(--done-soft);
+      color: var(--done);
+    }
+
+    .section-divider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 2px 16px;
+    }
+
+    .section-divider-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .section-divider-head h2 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .section-pill-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 20px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-sub-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Unified Soft Lavender Folder Cards for Enrolled Columns */
+    .folder-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-top: 28px;
+      cursor: pointer;
+      transition: transform 0.38s var(--ease-fluid);
+    }
+
+    .folder-card:hover { transform: translateY(-4px); }
+
+    .folder-back {
+      position: absolute;
+      top: 7px;
+      left: 0;
+      right: 0;
+      height: 54px;
+      border-radius: 18px 18px 0 0;
+      background: #ECE7FC;
+      border: 1px solid rgba(99, 81, 232, 0.14);
+      border-bottom: none;
+      z-index: 1;
+    }
+
+    .folder-sheet {
+      position: absolute;
+      top: 15px;
+      left: 20px;
+      right: 20px;
+      height: 36px;
+      border-radius: 11px 11px 0 0;
+      background: #FFFFFF;
+      border: 1px solid rgba(37, 35, 53, 0.06);
+      border-bottom: none;
+      box-shadow: 0 -2px 8px rgba(45, 38, 92, 0.045);
+      z-index: 2;
+      transition: transform 0.36s var(--ease-fluid);
+    }
+
+    .folder-sheet::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      right: 16px;
+      width: 44px;
+      height: 3.5px;
+      border-radius: 99px;
+      background: #D9CFFA;
+    }
+
+    .folder-card:hover .folder-sheet { transform: translateY(-5px); }
+
+    .folder-ear-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: inline-flex;
+      align-items: flex-end;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .folder-ear {
+      position: relative;
+      height: 29px;
+      padding: 0 15px 0 13px;
+      border-radius: 14px 14px 0 0;
+      background: #FFFFFF;
+      border: 1px solid var(--hairline-strong);
+      border-bottom: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .folder-ear::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: -14px;
+      bottom: -2px;
+      height: 4px;
+      background: #FFFFFF;
+    }
+
+    .folder-ear-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .folder-ear-dot.is-done { background: #1E8755; }
+
+    .folder-fillet {
+      width: 14px;
+      height: 14px;
+      margin-left: -1px;
+      margin-bottom: 1px;
+      display: block;
+    }
+
+    .folder-front {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      background: #FFFFFF;
+      border-radius: 0 20px 20px 20px;
+      border: 1px solid var(--hairline-strong);
+      padding: 11px 12px 14px;
+      box-shadow: 0 10px 26px -12px rgba(42, 34, 82, 0.08), 0 1px 3px rgba(42, 34, 82, 0.04);
+      transition: box-shadow 0.36s var(--ease-fluid), border-color 0.25s ease;
+    }
+
+    .folder-card:hover .folder-front,
+    .folder-card:hover .folder-ear { border-color: rgba(99, 81, 232, 0.24); }
+    .folder-card:hover .folder-front { box-shadow: var(--shadow-lift); }
+
+    .col-next-row {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: #F7F5FE;
+      color: #5C46CC;
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .col-next-row.is-done {
+      background: #EEF9F3;
+      color: #1E7E54;
+    }
+
+    .col-meta-strip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 8px;
+      padding-bottom: 11px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+    }
+
+    .col-meta-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 1180px) { .projects-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 980px) { .columns-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 860px) { .projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .my-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 5px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 0 1px var(--hairline), var(--shadow-soft);
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: transform 0.38s var(--ease-fluid), box-shadow 0.38s var(--ease-fluid), background-color 0.3s ease, opacity 0.44s var(--ease-fluid);
+    }
+
+    .my-card.is-visible { opacity: 1; transform: translateY(0); }
+    .my-card:hover {
+      background: #FFFFFF;
+      transform: translateY(-4px);
+      box-shadow: 0 0 0 1px rgba(99, 81, 232, 0.16), var(--shadow-lift);
+    }
+
+    .my-card-inner {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      background: #FFFFFF;
+      border-radius: 17px;
+      padding: 10px 10px 13px;
+    }
+
+    /* Ultra-thin Hairline Progress Row: filled line -> bare % number -> remaining track */
+    .progress-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 16px;
+      margin: 0 2px 8px;
+    }
+
+    .progress-filled {
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8D7DF6 0%, #6351E8 100%);
+      min-width: 0;
+    }
+
+    .progress-filled.is-done {
+      background: linear-gradient(90deg, #43C58A 0%, #1F9460 100%);
+    }
+
+    .progress-num {
+      flex: 0 0 auto;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-num.is-zero { color: #9A9FB2; font-weight: 500; }
+    .progress-num.is-done { color: #1E8755; }
+
+    .progress-rest {
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(21, 22, 34, 0.075);
+      min-width: 0;
+    }
+
+    .card-visual {
+      position: relative;
+      aspect-ratio: 16 / 9.2;
+      border-radius: 13px;
+      overflow: hidden;
+      background: #FFFFFF;
+      border: 1px solid rgba(21, 22, 34, 0.06);
+    }
+
+    .card-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.56s var(--ease-fluid);
+    }
+
+    .my-card:hover .card-visual img { transform: scale(1.035); }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding: 13px 6px 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--ink-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      transition: color 0.2s ease;
+    }
+
+    .my-card:hover .card-title { color: var(--accent); }
+
+    .card-desc {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-tags-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 9px;
+      padding-bottom: 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .card-tags-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    /* Interactive Passport Featured Toggle Pill */
+    .passport-star-btn {
+      margin-left: auto;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(21, 22, 34, 0.08);
+      background: #F8F9FC;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 150ms var(--ease-fluid);
+    }
+
+    .passport-star-btn svg {
+      width: 11.5px;
+      height: 11.5px;
+      flex-shrink: 0;
+    }
+
+    .passport-star-btn:hover {
+      border-color: rgba(232, 155, 30, 0.36);
+      background: #FFFBF2;
+      color: #C97D0C;
+    }
+
+    .passport-star-btn:active {
+      transform: scale(0.95);
+    }
+
+    .passport-star-btn.is-featured {
+      background: var(--star-bg);
+      border-color: rgba(232, 155, 30, 0.34);
+      color: #C97D0C;
+      font-weight: 600;
+    }
+
+    .passport-star-btn.is-featured svg {
+      fill: var(--star-active);
+      stroke: var(--star-active);
+    }
+
+    /* Platform & Co-Brand Trust Pills (Key Selling Point) */
+    .brand-lockup-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 23px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid rgba(21, 22, 34, 0.08);
+      box-shadow: 0 1px 3px rgba(21, 22, 34, 0.035);
+      font-size: 11px;
+      font-weight: 600;
+      color: #242636;
+      white-space: nowrap;
+    }
+
+    .brand-pill svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+
+    .brand-cross {
+      font-size: 11px;
+      color: #A4A9BC;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .brand-pill.is-iqiyi {
+      color: #00BE06;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-pill.is-partner-blue {
+      color: #2563EB;
+      font-weight: 600;
+    }
+
+    .brand-pill.is-partner-orange {
+      color: #D96627;
+      font-weight: 600;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 11px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .card-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .card-category { color: var(--ink-secondary); font-weight: 500; white-space: nowrap; }
+    .meta-sep { color: rgba(21, 22, 34, 0.16); }
+    .card-difficulty { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-secondary); font-weight: 500; white-space: nowrap; }
+
+    .card-action-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .card-action-link svg { transition: transform 0.24s var(--ease-fluid); }
+    .my-card:hover .card-action-link svg { transform: translateX(2.5px); }
+
+    .empty-state { text-align: center; padding: 72px 20px; }
+    .empty-state h3 { margin: 0; font-size: 16px; font-weight: 600; }
+    .empty-state p { margin: 6px 0 18px; color: var(--ink-muted); font-size: 13.5px; }
+    .empty-reset-btn {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pagination-bar {
+      margin-top: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .page-btn {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline-strong);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(28, 32, 66, 0.03);
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 160ms var(--ease-fluid), box-shadow 180ms ease;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: rgba(99, 81, 232, 0.28);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .page-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px -6px rgba(99, 81, 232, 0.5);
+    }
+
+    .page-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .page-meta-text {
+      margin-left: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(14px);
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: #151622;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 80;
+      transition: opacity 0.24s var(--ease-fluid), transform 0.28s var(--ease-fluid);
+    }
+
+    .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 1020px) {
+      .page-header { flex-direction: column; align-items: stretch; gap: 22px; }
+      .summary-bezel { flex: none; max-width: 460px; }
+      .filter-bar { flex-direction: column; align-items: stretch; gap: 12px; }
+      .filter-controls { flex-wrap: wrap; }
+    }
+
+    @media (max-width: 760px) {
+      .page-container { padding: 0 16px; }
+      .page-header { padding: 24px 0 26px; }
+      .projects-grid,
+      .columns-grid,
+      .certs-grid { grid-template-columns: 1fr; gap: 18px; }
+      .inline-search { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-canvas">
+    <div class="header-mist" aria-hidden="true"></div>
+
+    <div class="page-container">
+      <!-- Hero Header: Tailored Slogan for 我的项目 + Personal Progress Card -->
+      <header class="page-header">
+        <div class="header-copy">
+          <h1 class="page-title">我的实操进度，<br />每一步都在沉淀作品</h1>
+          <p class="page-subtitle">
+            集中管理你已加入的 AI 实战项目，随时续学并追踪每一步完成情况，把每一次练习沉淀为可展示、可复核的真实成果。
+          </p>
+        </div>
+
+        <div class="summary-bezel">
+          <div class="summary-core">
+            <div class="summary-metrics">
+              <div class="metric-cell">
+                <span class="metric-val" id="statTotal">11</span>
+                <span class="metric-label">已报名总计</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-val is-accent" id="statActive">9</span>
+                <span class="metric-label">进行中</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-val is-done" id="statDone">2</span>
+                <span class="metric-label">已完成</span>
+              </div>
+            </div>
+            <div class="summary-actions">
+              <button type="button" class="summary-link" id="goPassportBtn">查看 AI 护照</button>
+              <button type="button" class="summary-cta" id="goMarketBtn">
+                <span>去项目集市发现更多</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Primary Content Type Tabs (Left) + Completion Status Switch (Right) -->
+      <div class="status-tabs-bar">
+        <div class="status-tabs-left" id="typeTabs" role="tablist" aria-label="我的内容类型切换">
+          <button type="button" class="status-tab is-active" data-type-tab="projects" role="tab" aria-selected="true">
+            <span>实战项目</span>
+            <span class="tab-count" id="cntProjects">8</span>
+          </button>
+          <button type="button" class="status-tab" data-type-tab="columns" role="tab" aria-selected="false">
+            <span>系统专栏</span>
+            <span class="tab-count" id="cntColumns">3</span>
+          </button>
+          <button type="button" class="status-tab" data-type-tab="certs" role="tab" aria-selected="false">
+            <span>专业认证</span>
+            <span class="tab-count" id="cntCerts">2</span>
+          </button>
+        </div>
+
+        <div class="status-segmented" id="statusSegmented" role="tablist" aria-label="完成状态筛选">
+          <button type="button" class="status-seg-btn is-active" data-status="all" role="tab" aria-selected="true">
+            <span>全部</span>
+            <span class="status-seg-count" id="segAll">8</span>
+          </button>
+          <button type="button" class="status-seg-btn" data-status="active" role="tab" aria-selected="false">
+            <span>进行中</span>
+            <span class="status-seg-count" id="segActive">7</span>
+          </button>
+          <button type="button" class="status-seg-btn" data-status="done" role="tab" aria-selected="false">
+            <span>已完成</span>
+            <span class="status-seg-count" id="segDone">1</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Single-Row Dribbble Filter Bar -->
+      <section class="filter-bar" aria-label="岗位与二级筛选">
+        <div class="category-track-wrap">
+          <div class="category-list" id="categoryList" role="tablist"></div>
+        </div>
+
+        <div class="filter-controls">
+          <div class="inline-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16.2 16.2L20 20" />
+            </svg>
+            <input type="text" id="searchInput" placeholder="搜索项目名称或简介…" aria-label="搜索我的内容" />
+            <button type="button" class="inline-search-clear" id="searchClear" aria-label="清空" hidden>×</button>
+          </div>
+
+          <!-- Level Dropdown -->
+          <div class="dropdown" id="levelDropdown">
+            <button type="button" class="control-pill" id="levelTrigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="control-pill-prefix">等级</span>
+              <span id="levelValue">全部</span>
+              <svg class="chevron" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 6.5L8 10l3.5-3.5" />
+              </svg>
+            </button>
+            <div class="dropdown-menu" id="levelMenu" role="listbox">
+              <button type="button" class="dropdown-option is-selected" data-level="全部"><span class="diff-dot is-all"></span><span>全部等级</span></button>
+              <button type="button" class="dropdown-option" data-level="初级"><span class="diff-dot is-beginner"></span><span>初级</span></button>
+              <button type="button" class="dropdown-option" data-level="中级"><span class="diff-dot is-intermediate"></span><span>中级</span></button>
+              <button type="button" class="dropdown-option" data-level="高级"><span class="diff-dot is-advanced"></span><span>高级</span></button>
+            </div>
+          </div>
+
+          <!-- Passport Featured Dropdown (Shown for 实战项目 & 系统专栏) -->
+          <div class="dropdown" id="featuredDropdown">
+            <button type="button" class="control-pill" id="featuredTrigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="control-pill-prefix">护照精选</span>
+              <span id="featuredValue">全部</span>
+              <svg class="chevron" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 6.5L8 10l3.5-3.5" />
+              </svg>
+            </button>
+            <div class="dropdown-menu" id="featuredMenu" role="listbox">
+              <button type="button" class="dropdown-option is-selected" data-featured="全部"><span class="diff-dot is-all"></span><span>全部</span></button>
+              <button type="button" class="dropdown-option" data-featured="已精选"><span class="diff-dot is-star"></span><span>已精选</span></button>
+              <button type="button" class="dropdown-option" data-featured="未精选"><span class="diff-dot is-all"></span><span>未精选</span></button>
+            </div>
+          </div>
+
+          <!-- Fee Type Dropdown (Only shown for 专栏, since 专栏是部分收费) -->
+          <div class="dropdown" id="feeDropdown" hidden>
+            <button type="button" class="control-pill" id="feeTrigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="control-pill-prefix">收费</span>
+              <span id="feeValue">全部</span>
+              <svg class="chevron" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 6.5L8 10l3.5-3.5" />
+              </svg>
+            </button>
+            <div class="dropdown-menu" id="feeMenu" role="listbox">
+              <button type="button" class="dropdown-option is-selected" data-fee="全部"><span class="diff-dot is-all"></span><span>全部专栏</span></button>
+              <button type="button" class="dropdown-option" data-fee="免费"><span class="diff-dot is-beginner"></span><span>免费专栏</span></button>
+              <button type="button" class="dropdown-option" data-fee="收费"><span class="diff-dot is-advanced"></span><span>收费专栏</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="results-meta">
+        <span class="results-count" id="resultsCount">共 8 个实战项目</span>
+        <button type="button" class="reset-btn" id="resetBtn" hidden>重置筛选</button>
+      </div>
+
+      <!-- Tab 1: Practical Projects (4 Columns, No Paid Tiers) -->
+      <section id="projectsSection" aria-label="实战项目">
+        <div class="projects-grid" id="projectsGrid"></div>
+      </section>
+
+      <!-- Tab 2: Enrolled Columns (Soft Lavender Folder Cards, Partial Paid) -->
+      <section id="columnsSection" aria-label="已报名专栏" hidden>
+        <div class="columns-grid" id="columnsGrid"></div>
+      </section>
+
+      <!-- Tab 3: Professional Certifications (Always Paid) -->
+      <section id="certsSection" aria-label="专业认证" hidden>
+        <div class="certs-grid" id="certsGrid"></div>
+      </section>
+
+      <nav class="pagination-bar" id="paginationBar" aria-label="分页导航" hidden></nav>
+
+      <section class="empty-state" id="emptyState" hidden>
+        <h3>没有符合条件的项目</h3>
+        <p>可以调整岗位分类或筛选条件，或前往项目集市加入新实战。</p>
+        <button type="button" class="empty-reset-btn" id="emptyResetBtn">重置筛选</button>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const CATEGORIES = ["全部", "AI开发", "AI内容创作", "AI产品运营", "AI办公", "AI金融", "AI电商", "AI通识"];
+    const DIFF_DOT = { "初级": "is-beginner", "中级": "is-intermediate", "高级": "is-advanced" };
+
+    const NEXAI_MARK = `
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <g>
+          <rect x="10.5" y="1.5" width="3" height="3" rx="0.8" fill="#8B3DFF"/>
+          <rect x="10.5" y="19.5" width="3" height="3" rx="0.8" fill="#E84B3C"/>
+          <rect x="1.5" y="10.5" width="3" height="3" rx="0.8" fill="#7417FF"/>
+          <rect x="19.5" y="10.5" width="3" height="3" rx="0.8" fill="#FE6702"/>
+          <rect x="5" y="5" width="3" height="3" rx="0.8" transform="rotate(45 6.5 6.5)" fill="#7E22FF"/>
+          <rect x="16" y="5" width="3" height="3" rx="0.8" transform="rotate(45 17.5 6.5)" fill="#C93B8E"/>
+          <rect x="5" y="16" width="3" height="3" rx="0.8" transform="rotate(45 6.5 17.5)" fill="#A62EE0"/>
+          <rect x="16" y="16" width="3" height="3" rx="0.8" transform="rotate(45 17.5 17.5)" fill="#F95D14"/>
+          <rect x="9.5" y="6.8" width="5" height="5" rx="1.1" transform="rotate(45 12 9.3)" fill="#9E31EB"/>
+          <rect x="9.5" y="12.2" width="5" height="5" rx="1.1" transform="rotate(45 12 14.7)" fill="#DF4865"/>
+        </g>
+      </svg>
+    `;
+
+    const STAR_ICON = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.9l1.82 3.69 4.07.59-2.95 2.87.7 4.05L8 11.18l-3.64 1.92.7-4.05-2.95-2.87 4.07-.59L8 1.9z"/></svg>`;
+
+    const MY_COLUMNS = [
+      {
+        id: 201,
+        title: "大模型基础知识全集",
+        mentor: "小Q老师 · 7年产品经理",
+        cover: "./assets/covers/cover-llm-column.png",
+        category: "AI通识",
+        level: "初级",
+        fee: "收费",
+        featured: true,
+        doneCount: 4,
+        totalCount: 12,
+        hours: "10.0 小时",
+        status: "active",
+        nextStep: "下一步：Transformer：注意力机制在干什么"
+      },
+      {
+        id: 202,
+        title: "AI 产品设计思维与案例复盘",
+        mentor: "许南枝 · AI 产品负责人",
+        cover: "./assets/covers/cover-dream.png",
+        category: "AI产品运营",
+        level: "中级",
+        fee: "收费",
+        featured: false,
+        doneCount: 3,
+        totalCount: 9,
+        hours: "11.7 小时",
+        status: "active",
+        nextStep: "下一步：对话式交互 vs 画布式交互原型实战"
+      },
+      {
+        id: 203,
+        title: "打工人 AI 入门实战路径",
+        mentor: "李腾飞老师 · AI 产品负责人",
+        cover: "./assets/covers/cover-weekly-report.png",
+        category: "AI办公",
+        level: "初级",
+        fee: "免费",
+        featured: true,
+        doneCount: 8,
+        totalCount: 8,
+        hours: "10.0 小时",
+        status: "done",
+        nextStep: "已完成全部 8 个实战项目 · 可随时复盘"
+      }
+    ];
+
+    const MY_CERTS = [
+      {
+        id: 301,
+        title: "奈势Vibe Coding · AI 编程实践专业认证",
+        desc: "沿着真实开发路径走通需求梳理、RAG 证据链、Agent 装配线、MCP 生产线与企业级项目交付。",
+        cover: "./assets/covers/cert-vibe-5.png",
+        category: "AI开发",
+        level: "中级",
+        fee: "收费",
+        status: "active",
+        progress: 60,
+        stepNote: "已完成 3/5 个项目 · 下一步：MCP 生产线：让 AI 安全接进公司",
+        partner: { label: "官方专业认证", cls: "is-partner-blue" }
+      },
+      {
+        id: 302,
+        title: "AI影视短片导演专业认证",
+        desc: "围绕编剧力、视觉力、动态力、叙事力与作品力 5 阶段全链路实操，交付可公开发布的 AI 影视短片。",
+        cover: "./assets/covers/cert-film-5.png",
+        category: "AI内容创作",
+        level: "中级",
+        fee: "收费",
+        status: "done",
+        progress: 100,
+        stepNote: "已完成全部 5 个项目 · 专业认证已同步至 AI 护照",
+        partner: { label: "导演力认证", cls: "is-partner-blue" }
+      }
+    ];
+
+    const MY_PROJECTS = [
+      {
+        id: 1,
+        title: "盯盘太累：搭一个多证券 AI 分析助手",
+        desc: "AI × 金融投研入门课，由 AI 产品经理讲师主讲，零门槛搭建多证券数据监控助手。",
+        cover: "./assets/covers/cover-stock-ai.png",
+        category: "AI金融",
+        level: "中级",
+        featured: false,
+        status: "active",
+        progress: 15,
+        partner: null
+      },
+      {
+        id: 2,
+        title: "轻松出片：做出人生第一支 AI 短片",
+        desc: "以「AI 写剧本 → AI 画面 → AI 图生视频 → 剪映合成」为主线，分步交付短片成品。",
+        cover: "./assets/covers/cover-short-film.png",
+        category: "AI内容创作",
+        level: "初级",
+        featured: false,
+        status: "active",
+        progress: 0,
+        partner: null
+      },
+      {
+        id: 3,
+        title: "拥有分身：打造专属 AI 数字人",
+        desc: "从人设定位、声音克隆到高质感成片输出，打造可复用的个人 AI 数字人 IP。",
+        cover: "./assets/covers/cover-digital-human.png",
+        category: "AI内容创作",
+        level: "初级",
+        featured: false,
+        status: "active",
+        progress: 0,
+        partner: { label: "iQIYI 爱奇艺", cls: "is-iqiyi" }
+      },
+      {
+        id: 4,
+        title: "快速搭建：用秒哒自建电商平台",
+        desc: "以「用 AI 从 0 到 1 打造可落地产品」为载体，完成可访问的独立站作品。",
+        cover: "./assets/covers/cover-storefront.png",
+        category: "AI电商",
+        level: "初级",
+        featured: true,
+        status: "done",
+        progress: 100,
+        partner: { label: "秒哒", cls: "is-partner-orange" }
+      },
+      {
+        id: 5,
+        title: "Codex入门篇：同一个脑子，不同身体？",
+        desc: "拆解大模型内核与不同 AI 终端壳的协作差异，沉淀个人工具选型框架。",
+        cover: "./assets/covers/cover-codex.png",
+        category: "AI通识",
+        level: "初级",
+        featured: true,
+        status: "active",
+        progress: 50,
+        partner: null
+      },
+      {
+        id: 6,
+        title: "与大模型倾诉：做一个会解梦的 AI 产品",
+        desc: "从情感交互设计到梦境解析卡片生成，交付可分享的情绪陪伴类 AI 应用。",
+        cover: "./assets/covers/cover-dream.png",
+        category: "AI产品运营",
+        level: "初级",
+        featured: false,
+        status: "active",
+        progress: 0,
+        partner: null
+      },
+      {
+        id: 7,
+        title: "银行智能体：给 AI 柜员上三道锁",
+        desc: "设计输入脱敏、规则校验与合规兜底三道防线，交付金融级智能客服 Agent。",
+        cover: "./assets/covers/cover-bank-agent.png",
+        category: "AI金融",
+        level: "中级",
+        featured: true,
+        status: "active",
+        progress: 28,
+        partner: { label: "金融科技", cls: "is-partner-blue" },
+        targetRoute: "project-bank"
+      },
+      {
+        id: 8,
+        title: "AI为啥突然火了？",
+        desc: "用通俗案例讲清生成式 AI 爆发背后的关键转折点与普通人的切入机会。",
+        cover: "./assets/covers/cover-ai-hot.png",
+        category: "AI通识",
+        level: "初级",
+        featured: false,
+        status: "active",
+        progress: 0,
+        partner: null
+      },
+      {
+        id: 9,
+        title: "一看就想点：搭一个上架文案 Agent",
+        desc: "整理商品卖点与目标客群，快速搭建自动输出高转化上架标题与详情文案的 AI 助手。",
+        cover: "./assets/covers/cover-listing-agent.png",
+        category: "AI电商",
+        level: "初级",
+        featured: true,
+        status: "done",
+        progress: 100,
+        partner: null
+      },
+      {
+        id: 10,
+        title: "周报与会议纪要自动沉淀：AI 办公套件",
+        desc: "把零散记录与表格数据自动结构化汇总，一键产出清晰的团队周报与待办清单。",
+        cover: "./assets/covers/cover-weekly-report.png",
+        category: "AI办公",
+        level: "初级",
+        featured: false,
+        status: "active",
+        progress: 75,
+        partner: null
+      },
+      {
+        id: 11,
+        title: "图片替你卖货：高点击电商宣传图实战",
+        desc: "围绕主图构图、光影融合与卖点排版，批量生成可直接上架的高转化商拍视觉。",
+        cover: "./assets/covers/cover-visual-ad.png",
+        category: "AI电商",
+        level: "中级",
+        featured: false,
+        status: "active",
+        progress: 40,
+        partner: null
+      },
+      {
+        id: 12,
+        title: "飞书 AI 早报：自动抓取行业动态推送",
+        desc: "配置定时检索与摘要工作流，每天早晨在群里自动推送结构化 AI 行业情报。",
+        cover: "./assets/covers/cover-morning-brief.png",
+        category: "AI开发",
+        level: "中级",
+        featured: true,
+        status: "done",
+        progress: 100,
+        partner: { label: "飞书", cls: "is-partner-blue" }
+      }
+    ];
+
+    const MY_PAGE_SIZE = {
+      projects: 8,
+      columns: 6,
+      certs: 6
+    };
+
+    const initTabParam = new URLSearchParams(window.location.search).get("tab");
+    const state = {
+      typeTab: ["projects", "columns", "certs"].includes(initTabParam) ? initTabParam : "projects",
+      status: "all",
+      category: "全部",
+      level: "全部",
+      featured: "全部",
+      fee: "全部",
+      query: "",
+      page: 1
+    };
+
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("is-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 2300);
+    }
+
+    function notifyParent(payload) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(payload, "*");
+      }
+    }
+
+    function getActiveSource() {
+      if (state.typeTab === "columns") return MY_COLUMNS;
+      if (state.typeTab === "certs") return MY_CERTS;
+      return MY_PROJECTS;
+    }
+
+    function updateCounts() {
+      const allItems = [...MY_PROJECTS, ...MY_COLUMNS, ...MY_CERTS];
+      const total = allItems.length;
+      const active = allItems.filter((item) => item.status === "active").length;
+      const done = allItems.filter((item) => item.status === "done").length;
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statActive").textContent = active;
+      document.getElementById("statDone").textContent = done;
+
+      document.getElementById("cntProjects").textContent = MY_PROJECTS.length;
+      document.getElementById("cntColumns").textContent = MY_COLUMNS.length;
+      document.getElementById("cntCerts").textContent = MY_CERTS.length;
+
+      const cur = getActiveSource();
+      const curActive = cur.filter((item) => item.status === "active").length;
+      const curDone = cur.filter((item) => item.status === "done").length;
+      document.getElementById("segAll").textContent = cur.length;
+      document.getElementById("segActive").textContent = curActive;
+      document.getElementById("segDone").textContent = curDone;
+    }
+
+    function syncFilterBarForTab() {
+      const isColumns = state.typeTab === "columns";
+      const supportsFeatured = state.typeTab === "projects" || state.typeTab === "columns";
+      const feeDd = document.getElementById("feeDropdown");
+      const featuredDd = document.getElementById("featuredDropdown");
+      feeDd.hidden = !isColumns;
+      featuredDd.hidden = !supportsFeatured;
+
+      if (!isColumns && state.fee !== "全部") {
+        state.fee = "全部";
+        document.getElementById("feeValue").textContent = "全部";
+        document.getElementById("feeTrigger").classList.remove("is-filtered");
+        document.querySelectorAll("#feeMenu .dropdown-option").forEach((o) => {
+          o.classList.toggle("is-selected", o.dataset.fee === "全部");
+        });
+      }
+
+      if (!supportsFeatured && state.featured !== "全部") {
+        state.featured = "全部";
+        document.getElementById("featuredValue").textContent = "全部";
+        document.getElementById("featuredTrigger").classList.remove("is-filtered");
+        document.querySelectorAll("#featuredMenu .dropdown-option").forEach((o) => {
+          o.classList.toggle("is-selected", o.dataset.featured === "全部");
+        });
+      }
+
+      const placeholderMap = {
+        projects: "搜索项目名称或简介…",
+        columns: "搜索专栏名称或讲师…",
+        certs: "搜索专业认证或方向…"
+      };
+      document.getElementById("searchInput").placeholder = placeholderMap[state.typeTab];
+    }
+
+    function renderCategories() {
+      document.getElementById("categoryList").innerHTML = CATEGORIES.map((c) => `
+        <button type="button" class="category-tab ${state.category === c ? "is-active" : ""}" data-category="${c}">${c}</button>
+      `).join("");
+    }
+
+    function filterList(source, useFee, useFeatured) {
+      const q = state.query.trim().toLowerCase();
+      return source.filter((item) => {
+        const matchStatus =
+          state.status === "all" ||
+          (state.status === "active" && item.status === "active") ||
+          (state.status === "done" && item.status === "done");
+        const matchCat = state.category === "全部" || item.category === state.category;
+        const matchLevel = state.level === "全部" || item.level === state.level;
+        const matchFee = !useFee || state.fee === "全部" || item.fee === state.fee;
+        const matchFeatured =
+          !useFeatured ||
+          state.featured === "全部" ||
+          (state.featured === "已精选" && Boolean(item.featured)) ||
+          (state.featured === "未精选" && !item.featured);
+        const hay = `${item.title} ${item.desc || ""} ${item.mentor || ""} ${item.category}`.toLowerCase();
+        const matchQ = !q || hay.includes(q);
+        return matchStatus && matchCat && matchLevel && matchFee && matchFeatured && matchQ;
+      });
+    }
+
+    function renderPagination(totalItems, pageSize, unitLabel) {
+      const bar = document.getElementById("paginationBar");
+      if (!bar) return;
+      if (totalItems === 0) {
+        bar.hidden = true;
+        bar.innerHTML = "";
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+      if (state.page < 1) state.page = 1;
+
+      const pageBtns = Array.from({ length: totalPages }, (_, idx) => {
+        const p = idx + 1;
+        return `<button type="button" class="page-btn ${p === state.page ? "is-active" : ""}" data-page="${p}" aria-current="${p === state.page ? "page" : "false"}">${p}</button>`;
+      }).join("");
+
+      bar.hidden = false;
+      bar.innerHTML = `
+        <button type="button" class="page-btn" data-page="${state.page - 1}" ${state.page <= 1 ? "disabled" : ""} aria-label="上一页">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+          <span>上一页</span>
+        </button>
+        ${pageBtns}
+        <button type="button" class="page-btn" data-page="${state.page + 1}" ${state.page >= totalPages ? "disabled" : ""} aria-label="下一页">
+          <span>下一页</span>
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+        <span class="page-meta-text">第 ${state.page} / ${totalPages} 页 · 共 ${totalItems} ${unitLabel}</span>
+      `;
+    }
+
+    function renderGrid() {
+      const projSection = document.getElementById("projectsSection");
+      const colSection = document.getElementById("columnsSection");
+      const certSection = document.getElementById("certsSection");
+      const grid = document.getElementById("projectsGrid");
+      const columnsGrid = document.getElementById("columnsGrid");
+      const certsGrid = document.getElementById("certsGrid");
+      const empty = document.getElementById("emptyState");
+
+      const hasFilters =
+        state.status !== "all" ||
+        state.category !== "全部" ||
+        state.level !== "全部" ||
+        ((state.typeTab === "projects" || state.typeTab === "columns") && state.featured !== "全部") ||
+        (state.typeTab === "columns" && state.fee !== "全部") ||
+        state.query.trim() !== "";
+
+      document.getElementById("resetBtn").hidden = !hasFilters;
+
+      projSection.hidden = true;
+      colSection.hidden = true;
+      certSection.hidden = true;
+
+      if (state.typeTab === "projects") {
+        const list = filterList(MY_PROJECTS, false, true);
+        document.getElementById("resultsCount").textContent = `共 ${list.length} 个实战项目`;
+        if (list.length === 0) {
+          empty.hidden = false;
+          renderPagination(0, MY_PAGE_SIZE.projects, "个项目");
+          return;
+        }
+        empty.hidden = true;
+        projSection.hidden = false;
+
+        const perPage = MY_PAGE_SIZE.projects;
+        const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+        if (state.page > totalPages) state.page = totalPages;
+        const pageList = list.slice((state.page - 1) * perPage, state.page * perPage);
+
+        grid.innerHTML = pageList.map((p) => {
+          const isDone = p.status === "done";
+          const pct = Math.max(0, Math.min(100, p.progress));
+          const numCls = isDone ? "is-done" : pct === 0 ? "is-zero" : "";
+          const ctaTxt = isDone ? "查看成果" : "继续学习";
+          const brandHtml = `
+            <div class="brand-lockup-row">
+              <span class="brand-pill">${NEXAI_MARK}<span>奈势AI</span></span>
+              ${p.partner ? `<span class="brand-cross">×</span><span class="brand-pill ${p.partner.cls}">${p.partner.label}</span>` : ""}
+            </div>
+          `;
+
+          return `
+            <article class="my-card" data-id="${p.id}" tabindex="0" role="button" aria-label="${p.title}">
+              <div class="my-card-inner">
+                <div class="progress-line" aria-label="完成进度 ${pct}%">
+                  ${pct > 0 ? `<span class="progress-filled ${isDone ? "is-done" : ""}" style="flex:${pct} 0 0%"></span>` : ""}
+                  <span class="progress-num ${numCls}">${pct}%</span>
+                  ${pct < 100 ? `<span class="progress-rest" style="flex:${100 - pct} 0 0%"></span>` : ""}
+                </div>
+
+                <div class="card-visual">
+                  <img src="${p.cover}" alt="${p.title}" loading="lazy" />
+                </div>
+
+                <div class="card-body">
+                  <h2 class="card-title">${p.title}</h2>
+                  <p class="card-desc">${p.desc}</p>
+                  <div class="card-tags-line">
+                    <div class="card-tags-meta">
+                      <span class="card-category">${p.category}</span>
+                      <span class="meta-sep">·</span>
+                      <span class="card-difficulty">
+                        <span class="diff-dot ${DIFF_DOT[p.level]}"></span>
+                        <span>${p.level}</span>
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      class="passport-star-btn ${p.featured ? "is-featured" : ""}"
+                      data-toggle-featured="project"
+                      data-item-id="${p.id}"
+                      aria-pressed="${p.featured ? "true" : "false"}"
+                      title="${p.featured ? "当前已加入 AI 护照精选，点击取消" : "点击设为 AI 护照精选"}"
+                    >
+                      ${STAR_ICON}
+                      <span>${p.featured ? "已精选" : "精选"}</span>
+                    </button>
+                  </div>
+
+                  <div class="card-footer">
+                    ${brandHtml}
+                    <span class="card-action-link">
+                      <span>${ctaTxt}</span>
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3.5 8h9M9 4.5L12.5 8 9 11.5"/>
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        grid.querySelectorAll(".my-card").forEach((card, i) => {
+          setTimeout(() => card.classList.add("is-visible"), Math.min(i * 40, 260));
+        });
+        renderPagination(list.length, MY_PAGE_SIZE.projects, "个项目");
+        return;
+      }
+
+      if (state.typeTab === "columns") {
+        const cols = filterList(MY_COLUMNS, true, true);
+        document.getElementById("resultsCount").textContent = `共 ${cols.length} 套系统专栏`;
+        if (cols.length === 0) {
+          empty.hidden = false;
+          renderPagination(0, MY_PAGE_SIZE.columns, "套专栏");
+          return;
+        }
+        empty.hidden = true;
+        colSection.hidden = false;
+
+        const perPage = MY_PAGE_SIZE.columns;
+        const totalPages = Math.max(1, Math.ceil(cols.length / perPage));
+        if (state.page > totalPages) state.page = totalPages;
+        const pageCols = cols.slice((state.page - 1) * perPage, state.page * perPage);
+
+        columnsGrid.innerHTML = pageCols.map((c) => {
+          const isDone = c.status === "done";
+          const pct = Math.round((c.doneCount / c.totalCount) * 100);
+          const numCls = isDone ? "is-done" : pct === 0 ? "is-zero" : "";
+          const feeCls = c.fee === "收费" ? "is-paid" : "is-free";
+          return `
+            <article class="folder-card" data-col-id="${c.id}" tabindex="0" role="button" aria-label="进入专栏：${c.title}">
+              <div class="folder-back" aria-hidden="true"></div>
+              <div class="folder-sheet" aria-hidden="true"></div>
+              <div class="folder-ear-wrap" aria-hidden="true">
+                <div class="folder-ear">
+                  <span class="folder-ear-dot ${isDone ? "is-done" : ""}"></span>
+                  <span>专栏 · 已学 ${c.doneCount}/${c.totalCount}</span>
+                </div>
+                <svg class="folder-fillet" viewBox="0 0 14 14" fill="none">
+                  <path d="M0 0C0 8 6 14 14 14H0V0Z" fill="#FFFFFF" />
+                  <path d="M0.5 0C0.5 7.5 6.5 13.5 14 13.5" stroke="rgba(21, 22, 34, 0.115)" stroke-width="1" />
+                </svg>
+              </div>
+
+              <div class="folder-front">
+                <div class="progress-line" aria-label="专栏完成进度 ${pct}%">
+                  ${pct > 0 ? `<span class="progress-filled ${isDone ? "is-done" : ""}" style="flex:${pct} 0 0%"></span>` : ""}
+                  <span class="progress-num ${numCls}">${pct}%</span>
+                  ${pct < 100 ? `<span class="progress-rest" style="flex:${100 - pct} 0 0%"></span>` : ""}
+                </div>
+
+                <div class="card-visual">
+                  <img src="${c.cover}" alt="${c.title}" loading="lazy" />
+                </div>
+
+                <div class="card-body">
+                  <h3 class="card-title">${c.title}</h3>
+                  <div class="col-meta-strip">
+                    <span class="col-meta-text">${c.mentor.split(" · ")[0]} · ${c.hours}</span>
+                    <span class="col-fee-pill ${feeCls}">${c.fee}</span>
+                    <button
+                      type="button"
+                      class="passport-star-btn ${c.featured ? "is-featured" : ""}"
+                      data-toggle-featured="column"
+                      data-item-id="${c.id}"
+                      aria-pressed="${c.featured ? "true" : "false"}"
+                      title="${c.featured ? "当前已加入 AI 护照精选，点击取消" : "点击设为 AI 护照精选"}"
+                    >
+                      ${STAR_ICON}
+                      <span>${c.featured ? "已精选" : "精选"}</span>
+                    </button>
+                  </div>
+                  <div class="col-next-row ${isDone ? "is-done" : ""}">${c.nextStep}</div>
+
+                  <div class="card-footer" style="margin-top:12px">
+                    <div class="brand-lockup-row">
+                      <span class="brand-pill">${NEXAI_MARK}<span>奈势AI</span></span>
+                    </div>
+                    <span class="card-action-link">
+                      <span>${isDone ? "复盘专栏" : "进入专栏"}</span>
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3.5 8h9M9 4.5L12.5 8 9 11.5"/>
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+        renderPagination(cols.length, MY_PAGE_SIZE.columns, "套专栏");
+        return;
+      }
+
+      /* Tab 3: Professional Certifications (Always Paid) */
+      const certs = filterList(MY_CERTS, false, false);
+      document.getElementById("resultsCount").textContent = `共 ${certs.length} 项专业认证`;
+      if (certs.length === 0) {
+        empty.hidden = false;
+        renderPagination(0, MY_PAGE_SIZE.certs, "项认证");
+        return;
+      }
+      empty.hidden = true;
+      certSection.hidden = false;
+
+      const certPerPage = MY_PAGE_SIZE.certs;
+      const certTotalPages = Math.max(1, Math.ceil(certs.length / certPerPage));
+      if (state.page > certTotalPages) state.page = certTotalPages;
+      const pageCerts = certs.slice((state.page - 1) * certPerPage, state.page * certPerPage);
+
+      certsGrid.innerHTML = pageCerts.map((item) => {
+        const isDone = item.status === "done";
+        const pct = Math.max(0, Math.min(100, item.progress));
+        const numCls = isDone ? "is-done" : pct === 0 ? "is-zero" : "";
+        const ctaTxt = isDone ? "查看证书" : "继续认证";
+        const brandHtml = `
+          <div class="brand-lockup-row">
+            <span class="brand-pill">${NEXAI_MARK}<span>奈势AI</span></span>
+            ${item.partner ? `<span class="brand-cross">×</span><span class="brand-pill ${item.partner.cls}">${item.partner.label}</span>` : ""}
+          </div>
+        `;
+        return `
+          <article class="my-card" data-cert-id="${item.id}" tabindex="0" role="button" aria-label="${item.title}">
+            <div class="my-card-inner">
+              <div class="progress-line" aria-label="认证进度 ${pct}%">
+                ${pct > 0 ? `<span class="progress-filled ${isDone ? "is-done" : ""}" style="flex:${pct} 0 0%"></span>` : ""}
+                <span class="progress-num ${numCls}">${pct}%</span>
+                ${pct < 100 ? `<span class="progress-rest" style="flex:${100 - pct} 0 0%"></span>` : ""}
+              </div>
+
+              <div class="card-visual">
+                <img src="${item.cover}" alt="${item.title}" loading="lazy" />
+              </div>
+
+              <div class="card-body">
+                <h2 class="card-title">${item.title}</h2>
+                <p class="card-desc">${item.desc}</p>
+                <div class="card-tags-line" style="padding-bottom:6px">
+                  <div class="card-tags-meta">
+                    <span class="card-category">${item.category}</span>
+                    <span class="meta-sep">·</span>
+                    <span class="card-difficulty">
+                      <span class="diff-dot ${DIFF_DOT[item.level]}"></span>
+                      <span>${item.level}</span>
+                    </span>
+                  </div>
+                </div>
+                <div class="cert-step-note ${isDone ? "is-done" : ""}">${item.stepNote}</div>
+
+                <div class="card-footer">
+                  ${brandHtml}
+                  <span class="card-action-link">
+                    <span>${ctaTxt}</span>
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3.5 8h9M9 4.5L12.5 8 9 11.5"/>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      certsGrid.querySelectorAll(".my-card").forEach((card, i) => {
+        setTimeout(() => card.classList.add("is-visible"), Math.min(i * 40, 260));
+      });
+      renderPagination(certs.length, MY_PAGE_SIZE.certs, "项认证");
+    }
+
+    function closeDropdowns() {
+      ["levelDropdown", "featuredDropdown", "feeDropdown"].forEach((id) => {
+        const el = document.getElementById(id);
+        el.classList.remove("is-open");
+        el.querySelector(".control-pill").setAttribute("aria-expanded", "false");
+      });
+    }
+
+    function bindDropdown(ddId, triggerId, menuId, onPick) {
+      const dd = document.getElementById(ddId);
+      const trigger = document.getElementById(triggerId);
+      const menu = document.getElementById(menuId);
+      trigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = dd.classList.contains("is-open");
+        closeDropdowns();
+        if (!open) {
+          dd.classList.add("is-open");
+          trigger.setAttribute("aria-expanded", "true");
+        }
+      });
+      menu.addEventListener("click", (e) => {
+        const opt = e.target.closest(".dropdown-option");
+        if (!opt) return;
+        menu.querySelectorAll(".dropdown-option").forEach((o) => o.classList.remove("is-selected"));
+        opt.classList.add("is-selected");
+        onPick(opt);
+        closeDropdowns();
+      });
+    }
+
+    function resetAll() {
+      state.status = "all";
+      state.category = "全部";
+      state.level = "全部";
+      state.featured = "全部";
+      state.fee = "全部";
+      state.query = "";
+      state.page = 1;
+      document.getElementById("searchInput").value = "";
+      document.getElementById("searchClear").hidden = true;
+      document.getElementById("levelValue").textContent = "全部";
+      document.getElementById("featuredValue").textContent = "全部";
+      document.getElementById("feeValue").textContent = "全部";
+      document.getElementById("levelTrigger").classList.remove("is-filtered");
+      document.getElementById("featuredTrigger").classList.remove("is-filtered");
+      document.getElementById("feeTrigger").classList.remove("is-filtered");
+      document.querySelectorAll("#levelMenu .dropdown-option").forEach((o) => o.classList.toggle("is-selected", o.dataset.level === "全部"));
+      document.querySelectorAll("#featuredMenu .dropdown-option").forEach((o) => o.classList.toggle("is-selected", o.dataset.featured === "全部"));
+      document.querySelectorAll("#feeMenu .dropdown-option").forEach((o) => o.classList.toggle("is-selected", o.dataset.fee === "全部"));
+      document.querySelectorAll(".status-seg-btn").forEach((b) => {
+        const active = b.dataset.status === "all";
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      renderCategories();
+      renderGrid();
+    }
+
+    /* Events */
+    document.getElementById("typeTabs").addEventListener("click", (e) => {
+      const tab = e.target.closest(".status-tab");
+      if (!tab) return;
+      state.typeTab = tab.dataset.typeTab;
+      state.page = 1;
+      document.querySelectorAll("#typeTabs .status-tab").forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      updateCounts();
+      syncFilterBarForTab();
+      renderGrid();
+    });
+
+    document.getElementById("statusSegmented").addEventListener("click", (e) => {
+      const btn = e.target.closest(".status-seg-btn");
+      if (!btn) return;
+      state.status = btn.dataset.status;
+      state.page = 1;
+      document.querySelectorAll(".status-seg-btn").forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      renderGrid();
+    });
+
+    document.getElementById("categoryList").addEventListener("click", (e) => {
+      const btn = e.target.closest(".category-tab");
+      if (!btn) return;
+      state.category = btn.dataset.category;
+      state.page = 1;
+      renderCategories();
+      renderGrid();
+    });
+
+    bindDropdown("levelDropdown", "levelTrigger", "levelMenu", (opt) => {
+      state.level = opt.dataset.level;
+      state.page = 1;
+      document.getElementById("levelValue").textContent = state.level;
+      document.getElementById("levelTrigger").classList.toggle("is-filtered", state.level !== "全部");
+      renderGrid();
+    });
+
+    bindDropdown("featuredDropdown", "featuredTrigger", "featuredMenu", (opt) => {
+      state.featured = opt.dataset.featured;
+      state.page = 1;
+      document.getElementById("featuredValue").textContent = state.featured;
+      document.getElementById("featuredTrigger").classList.toggle("is-filtered", state.featured !== "全部");
+      renderGrid();
+    });
+
+    bindDropdown("feeDropdown", "feeTrigger", "feeMenu", (opt) => {
+      state.fee = opt.dataset.fee;
+      state.page = 1;
+      document.getElementById("feeValue").textContent = state.fee;
+      document.getElementById("feeTrigger").classList.toggle("is-filtered", state.fee !== "全部");
+      renderGrid();
+    });
+
+    const searchInput = document.getElementById("searchInput");
+    const searchClear = document.getElementById("searchClear");
+    searchInput.addEventListener("input", () => {
+      state.query = searchInput.value;
+      state.page = 1;
+      searchClear.hidden = !state.query;
+      renderGrid();
+    });
+    searchClear.addEventListener("click", () => {
+      searchInput.value = "";
+      state.query = "";
+      state.page = 1;
+      searchClear.hidden = true;
+      renderGrid();
+    });
+
+    document.getElementById("paginationBar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".page-btn");
+      if (!btn || btn.disabled) return;
+      const targetPage = Number(btn.dataset.page);
+      if (!Number.isFinite(targetPage) || targetPage === state.page) return;
+      state.page = targetPage;
+      renderGrid();
+      const anchor = document.querySelector(".status-tabs-bar");
+      if (anchor) anchor.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", resetAll);
+    document.getElementById("emptyResetBtn").addEventListener("click", resetAll);
+
+    document.getElementById("goMarketBtn").addEventListener("click", () => {
+      notifyParent({ type: "learning:navigate", page: "catalog" });
+    });
+
+    document.getElementById("goPassportBtn").addEventListener("click", () => {
+      notifyParent({ type: "learning:navigate", page: "passport" });
+    });
+
+    document.getElementById("columnsGrid").addEventListener("click", (e) => {
+      const starBtn = e.target.closest(".passport-star-btn");
+      if (starBtn) {
+        e.stopPropagation();
+        const col = MY_COLUMNS.find((c) => c.id === Number(starBtn.dataset.itemId));
+        if (!col) return;
+        col.featured = !col.featured;
+        renderGrid();
+        showToast(col.featured ? `已将专栏《${col.title}》设为 AI 护照精选` : `已取消专栏《${col.title}》的护照精选`);
+        return;
+      }
+      const card = e.target.closest(".folder-card");
+      if (!card) return;
+      notifyParent({ type: "learning:openColumn", id: Number(card.dataset.colId), mode: "enrolled" });
+    });
+
+    document.getElementById("certsGrid").addEventListener("click", (e) => {
+      const card = e.target.closest(".my-card");
+      if (!card) return;
+      const item = MY_CERTS.find((c) => c.id === Number(card.dataset.certId));
+      if (!item) return;
+      if (item.status === "done") {
+        notifyParent({ type: "learning:navigate", page: "passport" });
+      } else {
+        showToast(`正在进入《${item.title}》认证考核空间…`);
+      }
+    });
+
+    document.getElementById("projectsGrid").addEventListener("click", (e) => {
+      const starBtn = e.target.closest(".passport-star-btn");
+      if (starBtn) {
+        e.stopPropagation();
+        const item = MY_PROJECTS.find((p) => p.id === Number(starBtn.dataset.itemId));
+        if (!item) return;
+        item.featured = !item.featured;
+        renderGrid();
+        showToast(item.featured ? `已将《${item.title}》设为 AI 护照精选` : `已取消《${item.title}》的护照精选`);
+        return;
+      }
+      const card = e.target.closest(".my-card");
+      if (!card) return;
+      const item = MY_PROJECTS.find((p) => p.id === Number(card.dataset.id));
+      if (!item) return;
+      if (item.targetRoute) {
+        notifyParent({ type: "learning:navigate", page: item.targetRoute });
+      } else {
+        showToast(`正在进入《${item.title}》实操页面…`);
+      }
+    });
+
+    document.addEventListener("click", () => {
+      closeDropdowns();
+      notifyParent({ type: "learning:interact" });
+    });
+
+    function selectTypeTab(targetTab) {
+      if (!["projects", "columns", "certs"].includes(targetTab)) return;
+      state.typeTab = targetTab;
+      state.page = 1;
+      document.querySelectorAll("#typeTabs .status-tab").forEach((t) => {
+        const active = t.dataset.typeTab === targetTab;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      updateCounts();
+      syncFilterBarForTab();
+      renderGrid();
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "learning:selectTypeTab") {
+        selectTypeTab(event.data.tab);
+      }
+    });
+
+    selectTypeTab(state.typeTab);
+    renderCategories();
+  </script>
+</body>
+</html>

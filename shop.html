@@ -1,0 +1,1101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>会员订阅与积分 · 奈势 AI</title>
+<link rel="stylesheet" href="./misans.css?v=5">
+<style>
+  :root {
+    --bg: #FAFAFD;
+    --surface: #FFFFFF;
+    --ink: #151722;
+    --ink-2: #54596E;
+    --muted: #8A90A4;
+    --line: rgba(21, 23, 34, 0.075);
+    --line-strong: rgba(21, 23, 34, 0.13);
+    --brand: #6351E8;
+    --brand-hover: #5240D4;
+    --brand-soft: rgba(99, 81, 232, 0.085);
+    --brand-ring: rgba(99, 81, 232, 0.24);
+    --done: #1E8755;
+    --done-bg: rgba(30, 135, 85, 0.10);
+    --amber: #B45309;
+    --amber-bg: rgba(217, 119, 6, 0.10);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(60% 45% at 12% 65%, rgba(164, 198, 255, 0.04) 0%, rgba(164, 198, 255, 0) 70%),
+      radial-gradient(55% 42% at 88% 78%, rgba(255, 214, 196, 0.035) 0%, rgba(255, 214, 196, 0) 70%),
+      linear-gradient(180deg, #FAFAFD 0%, #FBFCFE 45%, #FCFCFE 100%);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  button, input { font-family: inherit; }
+  [hidden] { display: none !important; }
+
+  .page-canvas { position: relative; min-height: 100vh; overflow-x: clip; }
+  .header-mist {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 460px;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(48% 58% at 12% 8%, rgba(145, 192, 255, 0.088) 0%, rgba(145, 192, 255, 0) 72%),
+      radial-gradient(42% 54% at 48% 2%, rgba(182, 162, 255, 0.062) 0%, rgba(182, 162, 255, 0) 70%),
+      radial-gradient(44% 56% at 88% 12%, rgba(255, 186, 178, 0.080) 0%, rgba(255, 186, 178, 0) 72%);
+  }
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 36px 40px 72px;
+  }
+  @media (max-width: 640px) { .wrap { padding: 24px 16px 56px; } }
+
+  /* 1. Editorial Page Header */
+  .page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .page-head h1 {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 3vw, 38px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.24;
+  }
+  .page-head p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .head-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .btn {
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    height: 36px;
+    padding: 0 15px;
+    border-radius: 11px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.16s var(--ease);
+    white-space: nowrap;
+  }
+  .btn:hover { background: #FFFFFF; border-color: rgba(21, 23, 34, 0.24); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+  .btn-primary {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: #FFFFFF;
+    box-shadow: 0 6px 18px -8px rgba(99, 81, 232, 0.52);
+  }
+  .btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+  .btn-soft {
+    border-color: rgba(99, 81, 232, 0.22);
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .btn-soft:hover { background: rgba(99, 81, 232, 0.14); border-color: rgba(99, 81, 232, 0.35); }
+  .btn-sm { height: 32px; padding: 0 12px; font-size: 12.5px; border-radius: 9px; }
+  .link-btn {
+    border: 0;
+    background: transparent;
+    color: var(--brand);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+  }
+  .link-btn:hover { text-decoration: underline; }
+
+  /* 2. Account Plan & Credit Balance Overview Strip */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 34px;
+  }
+  @media (max-width: 960px) { .overview-grid { grid-template-columns: 1fr; } }
+
+  .balance-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(245, 243, 255, 0.92) 100%);
+    border: 1px solid rgba(99, 81, 232, 0.16);
+    border-radius: 20px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+  }
+  .bal-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .plan-pill-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .plan-tier-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--brand);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .plan-tier-badge.is-free { background: rgba(21, 23, 34, 0.08); color: var(--ink); }
+  .plan-reset-note { font-size: 12px; color: var(--muted); }
+  .bal-big-wrap { display: flex; align-items: baseline; gap: 8px; }
+  .bal-num {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+  }
+  .bal-unit { font-size: 13.5px; color: var(--ink-2); font-weight: 500; }
+
+  .quota-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 560px) { .quota-split { grid-template-columns: 1fr; } }
+  .q-box {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 11px 14px;
+  }
+  .q-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .q-val { font-size: 15px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .q-val span { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .q-bar {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(99, 81, 232, 0.12);
+    overflow: hidden;
+    margin-top: 7px;
+  }
+  .q-bar i { display: block; height: 100%; border-radius: 999px; background: var(--brand); }
+
+  /* Compact Check-in Card */
+  .checkin-card {
+    background: rgba(255, 255, 255, 0.90);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+  .checkin-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .checkin-head h3 { margin: 0 0 2px; font-size: 15px; font-weight: 700; }
+  .checkin-head span { font-size: 12px; color: var(--muted); }
+  .cal-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .cal-day {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(21, 23, 34, 0.045);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .cal-day.today {
+    background: var(--brand-soft);
+    color: var(--brand);
+    border: 1.5px solid var(--brand);
+    font-weight: 700;
+  }
+  .cal-day.checked {
+    background: var(--done-bg);
+    color: var(--done);
+    border-color: var(--done);
+  }
+  .checkin-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* 3. Section Header + Billing Toggle */
+  .sec-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .sec-bar h2 { margin: 0 0 4px; font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
+  .sec-bar p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+
+  .billing-seg {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(21, 23, 34, 0.05);
+    padding: 3px;
+    border-radius: 11px;
+    gap: 3px;
+  }
+  .billing-seg button {
+    border: 0;
+    background: transparent;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .billing-seg button[aria-pressed="true"] {
+    background: #FFFFFF;
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(21, 23, 34, 0.08);
+  }
+  .save-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--done-bg);
+    color: var(--done);
+  }
+
+  /* 4. Subscription Tier Grid */
+  .tier-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 42px;
+  }
+  @media (max-width: 900px) { .tier-grid { grid-template-columns: 1fr; } }
+
+  .tier-card {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: transform 0.2s var(--ease), box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .tier-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -18px rgba(21, 23, 34, 0.16);
+  }
+  .tier-card.is-popular {
+    background: linear-gradient(180deg, #FFFFFF 0%, #FAF9FF 100%);
+    border-color: rgba(99, 81, 232, 0.36);
+    box-shadow: 0 14px 34px -18px rgba(99, 81, 232, 0.28);
+  }
+  .tier-card.is-current {
+    border-color: rgba(30, 135, 85, 0.42);
+  }
+  .tier-tag {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .tier-tag.is-cur { background: var(--done-bg); color: var(--done); }
+  .tier-card h3 { margin: 0 0 5px; font-size: 19px; font-weight: 700; }
+  .tier-sub { font-size: 13px; color: var(--ink-2); margin-bottom: 16px; min-height: 20px; }
+  .tier-price {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+  .tier-price b { font-size: 32px; font-weight: 700; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+  .tier-price span { font-size: 13px; color: var(--muted); }
+  .tier-price s { font-size: 13px; color: var(--muted); margin-left: 4px; }
+
+  .tier-credit-box {
+    padding: 12px 14px;
+    border-radius: 13px;
+    background: rgba(99, 81, 232, 0.06);
+    border: 1px solid rgba(99, 81, 232, 0.11);
+    margin-bottom: 16px;
+  }
+  .tier-card.is-free-tier .tier-credit-box {
+    background: rgba(21, 23, 34, 0.035);
+    border-color: var(--line);
+  }
+  .tier-credit-box b { display: block; font-size: 15.5px; color: var(--brand); }
+  .tier-card.is-free-tier .tier-credit-box b { color: var(--ink); }
+  .tier-credit-box span { display: block; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+
+  .perk-list {
+    margin: 0 0 22px;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    font-size: 13px;
+    color: var(--ink-2);
+    flex: 1;
+  }
+  .perk-list li { display: flex; align-items: flex-start; gap: 7px; line-height: 1.45; }
+  .perk-list li::before { content: "✓"; color: var(--done); font-weight: 700; flex-shrink: 0; }
+
+  /* 5. On-Demand Credit Top-Up Packs */
+  .pkg-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 38px;
+  }
+  @media (max-width: 860px) { .pkg-grid { grid-template-columns: 1fr; } }
+  .pkg-card {
+    background: rgba(255, 255, 255, 0.90);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: transform 0.18s var(--ease), border-color 0.18s ease;
+  }
+  .pkg-card:hover { transform: translateY(-2px); border-color: var(--brand-ring); }
+  .pkg-card.rec { border-color: rgba(99, 81, 232, 0.32); }
+  .pkg-card h3 { margin: 0 0 4px; font-size: 17px; font-weight: 700; }
+  .pkg-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+  .pkg-price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+  .pkg-price-row b { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pkg-price-row s { font-size: 13px; color: var(--muted); }
+  .pkg-discount-chip {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--amber-bg);
+    color: var(--amber);
+  }
+  .pkg-total {
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: rgba(21, 23, 34, 0.035);
+    font-size: 12.5px;
+    color: var(--ink-2);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .pkg-total b { color: var(--brand); font-size: 14.5px; }
+
+  /* 6. Comparison Table & FAQ */
+  .table-wrap {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow-x: auto;
+    margin-bottom: 36px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--ink-2); background: rgba(21, 23, 34, 0.02); }
+  tr:last-child td { border-bottom: 0; }
+
+  .faq-list { display: flex; flex-direction: column; gap: 10px; }
+  .faq-item {
+    background: rgba(255, 255, 255, 0.90);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 18px;
+  }
+  .faq-item summary {
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .faq-item summary::after { content: "+"; color: var(--muted); font-size: 16px; }
+  .faq-item[open] summary::after { content: "−"; }
+  .faq-item p { margin: 10px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.68; }
+
+  /* Ledger View (#points) */
+  .back-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    margin-bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .back-btn:hover { color: var(--ink); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .pill {
+    border: 1px solid transparent;
+    background: rgba(21, 23, 34, 0.048);
+    color: var(--ink-2);
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .pill[aria-pressed="true"] {
+    background: var(--brand-soft);
+    color: var(--brand);
+    border-color: rgba(99, 81, 232, 0.25);
+    font-weight: 600;
+  }
+  .neg { color: #B45309; font-weight: 600; }
+  .pos { color: var(--done); font-weight: 600; }
+
+  dialog {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 24px;
+    max-width: 420px;
+    width: calc(100% - 32px);
+    box-shadow: 0 24px 60px rgba(21, 23, 34, 0.18);
+  }
+  dialog::backdrop { background: rgba(16, 17, 26, 0.42); backdrop-filter: blur(3px); }
+  .dlg-input {
+    width: 100%;
+    height: 38px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 0 12px;
+    font-size: 13.5px;
+    margin: 12px 0 16px;
+    outline: 0;
+  }
+  .dlg-input:focus { border-color: var(--brand); }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #151722;
+    color: #FFFFFF;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    z-index: 999;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+  }
+</style>
+</head>
+<body>
+<div class="page-canvas">
+<div class="header-mist" aria-hidden="true"></div>
+<div class="wrap">
+  <!-- Main Subscription & Credits View (#shop) -->
+  <div id="view-shop">
+    <header class="page-head">
+      <div>
+        <h1>低门槛学好课，<br>用积分反复打磨拿高分</h1>
+        <p>课程已包含基础学习与首次评审；追求作业高分多轮 AI 复评、高频调用小奈 Skill 知识库答疑，可按月订阅或随时加购积分。</p>
+      </div>
+      <div class="head-tools">
+        <button class="btn btn-sm" id="btn-open-redeem" type="button">兑换码领积分</button>
+        <button class="btn btn-sm" id="btn-open-records" type="button">积分明细 ›</button>
+      </div>
+    </header>
+
+    <!-- Current Plan + Balance Breakdown + Check-in -->
+    <section class="overview-grid">
+      <div class="balance-card">
+        <div class="bal-top">
+          <div>
+            <div class="plan-pill-row">
+              <span class="plan-tier-badge is-free" id="cur-plan-badge">基础免费版</span>
+              <span class="plan-reset-note" id="cur-reset-note">每月 1 日重置月度赠送额度</span>
+            </div>
+            <div class="bal-big-wrap">
+              <span class="bal-num" id="bal-num">9,526</span>
+              <span class="bal-unit">可用总积分</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-soft btn-sm" id="btn-scroll-topup" type="button">买积分加油包</button>
+            <button class="btn btn-primary btn-sm" id="btn-scroll-sub" type="button">升级会员套餐</button>
+          </div>
+        </div>
+
+        <div class="quota-split">
+          <div class="q-box">
+            <div class="q-head"><span>本月订阅额度（优先消耗）</span><span id="monthly-pct">100%</span></div>
+            <div class="q-val"><span id="monthly-left" style="color:var(--brand);font-size:15px;font-weight:700;">300</span> <span id="monthly-total">/ 300 积分</span></div>
+            <div class="q-bar"><i id="monthly-bar" style="width:100%"></i></div>
+          </div>
+          <div class="q-box">
+            <div class="q-head"><span>永久加油包与奖励</span><span>永不过期</span></div>
+            <div class="q-val"><span id="perm-left" style="color:var(--ink);font-size:15px;font-weight:700;">9,226</span> <span>积分 · 累计消耗 7,631</span></div>
+            <div class="q-bar"><i style="width:100%;background:rgba(30,135,85,0.65)"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkin-card">
+        <div class="checkin-head">
+          <div>
+            <h3 id="checkin-title">每日签到 · 已签 0 天</h3>
+            <span>每天登录顺手领免费积分</span>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-checkin" type="button">今日签到 +5</button>
+        </div>
+        <div class="cal-strip" id="cal-strip"></div>
+        <div class="checkin-foot">
+          <span id="checkin-foot">再签 7 天可额外领 20 积分</span>
+          <button class="link-btn" id="btn-go-profile" type="button">完善简历 +50 积分 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Subscription Tiers -->
+    <div class="sec-bar" id="sec-sub">
+      <div>
+        <h2>会员订阅套餐</h2>
+        <p>面向学生与高分冲刺场景定档 · 每月自动发放积分额度，升级后差额立即到账</p>
+      </div>
+      <div class="billing-seg" role="tablist" aria-label="计费周期">
+        <button data-billing="monthly" aria-pressed="true" type="button">按月订阅</button>
+        <button data-billing="yearly" aria-pressed="false" type="button">按年订阅 <span class="save-pill">省 20%</span></button>
+      </div>
+    </div>
+    <section class="tier-grid" id="tier-grid"></section>
+
+    <!-- Section 2: On-Demand Credit Top-Up Packs -->
+    <div class="sec-bar" id="sec-topup">
+      <div>
+        <h2>积分加油包</h2>
+        <p id="topup-sub">冲高分复评或集中答疑额度不够时随时补购 · 一次性购买、永不过期，优先消耗当月订阅积分</p>
+      </div>
+    </div>
+    <section class="pkg-grid" id="pkg-grid"></section>
+
+    <!-- Section 3: Comparison Table -->
+    <div class="sec-bar">
+      <div>
+        <h2>会员档位权益对比</h2>
+        <p>聚焦真实核心场景：AI 作业打分复评 + 小奈 Skill 知识库纯文本答疑</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>核心权益与消耗场景</th>
+            <th>基础免费版</th>
+            <th>Pro 冲分会员（推荐）</th>
+            <th>Max 学霸版</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>每月自动发放积分</td><td>300 积分 / 月</td><td><b>2,500 积分 / 月</b></td><td><b>6,000 积分 / 月</b></td></tr>
+          <tr><td>约可支持额外作业 AI 冲分评审</td><td>约 3 次 / 月</td><td><b>约 25 次 / 月</b></td><td><b>约 60 次 / 月</b></td></tr>
+          <tr><td>小奈问答（调用 Skill + 知识库，纯文本）</td><td>1 积分 / 次</td><td>1 积分 / 次 · 优先队列</td><td>1 积分 / 次 · 极速长上下文</td></tr>
+          <tr><td>薄弱点诊断与作业提分拆解</td><td>基础评分结论</td><td><b>逐项扣分点 + 修改建议</b></td><td><b>多轮迭代对比 + 冲分路径</b></td></tr>
+          <tr><td>积分加油包加购折扣</td><td>原价购买</td><td><b>享 9 折优惠</b></td><td><b>享 8 折优惠</b></td></tr>
+          <tr><td>AI 护照成绩与徽章导出</td><td>基础样式</td><td>高清无水印简历导出</td><td>高清无水印 + 高分作业证据页</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 4: FAQ -->
+    <div class="sec-bar">
+      <div>
+        <h2>常见问题</h2>
+        <p>关于作业 AI 打分、知识库答疑扣费与积分消耗顺序的说明</p>
+      </div>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>哪些学习环节会消耗积分？</summary>
+        <p>主要有两大核心场景：① <strong>项目作业 AI 打分与多轮复评</strong>：每个项目环节提交作业后，AI 会对照评分细则给出分数与改进意见；课程已含首次评审，如果想反复修改、冲击更高分与更高等级 AI 护照徽章，后续复评会消耗积分。② <strong>小奈课程答疑与薄弱点分析</strong>：向小奈提问课程问题时，系统会调用专属 Skill 与课程知识库进行纯文本精准解答（1 积分 / 次）。</p>
+      </details>
+      <details class="faq-item">
+        <summary>同时拥有「月度订阅积分」和「积分加油包」，先扣哪个？</summary>
+        <p>系统会自动<strong>优先消耗当月订阅发放的积分</strong>，月度额度用完后再衔接扣减永久加油包与签到奖励积分，避免月度额度浪费。</p>
+      </details>
+      <details class="faq-item">
+        <summary>冲高分时本月积分不够用了，买加油包还是升级套餐更划算？</summary>
+        <p>如果只是某一门作业临近截止想多刷几轮高分，直接买<strong>永久积分加油包</strong>即可（Pro 享 9 折 / Max 享 8 折）；如果学期内持续做多个项目、频繁让 AI 复评与答疑，订阅 <strong>Pro（¥19.9/月）或 Max（¥39.9/月）</strong> 单次评审成本低得多。</p>
+      </details>
+      <details class="faq-item">
+        <summary>高校合作班级的兑换码怎么使用？系统异常会扣分吗？</summary>
+        <p>点击右上角「兑换码领积分」输入学校或活动发放的兑换码即可实时到账永久积分；若因系统异常导致作业评审或问答失败，积分不会扣除并自动退回。</p>
+      </details>
+    </div>
+  </div>
+
+  <!-- Ledger View (#points / 积分明细) -->
+  <div id="view-records" hidden>
+    <button class="back-btn" id="btn-back-shop" type="button">‹ 返回订阅与积分</button>
+    <div class="balance-card" style="margin-bottom:18px;flex-direction:row;align-items:center;flex-wrap:wrap;">
+      <div>
+        <h1 style="margin:0 0 6px;font-size:24px;">积分明细</h1>
+        <p style="margin:0;font-size:13.5px;color:var(--ink-2);">查看每一次 AI 实操消耗、月度订阅发放与加油包充值记录。</p>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:12px;color:var(--muted);">可用总积分</div>
+        <div class="bal-num" id="bal-num-2" style="font-size:28px;color:var(--brand);">9,526 积分</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="pill" data-rtab="use" aria-pressed="true" type="button" id="tab-use-cnt">使用记录（6）</button>
+      <button class="pill" data-rtab="recharge" aria-pressed="false" type="button" id="tab-recharge-cnt">订阅与加购记录（1）</button>
+    </div>
+    <div class="table-wrap" id="records-table-wrap"></div>
+    <p style="font-size:12.5px;color:var(--muted);text-align:center;">系统优先扣减当月订阅积分，再扣减永久加油包积分；异常失败自动退回。</p>
+  </div>
+</div>
+</div>
+
+<dialog id="redeem-dlg">
+  <h3 style="margin:0 0 6px;font-size:17px;">兑换码领积分</h3>
+  <p style="margin:0;font-size:13px;color:var(--ink-2);">输入活动或合作机构兑换码，校验后积分实时到账（永不过期）。</p>
+  <input class="dlg-input" id="redeem-input" type="text" placeholder="例如：NEXAI2026">
+  <div style="display:flex;justify-content:flex-end;gap:10px;">
+    <button class="btn btn-sm" id="redeem-cancel" type="button">取消</button>
+    <button class="btn btn-primary btn-sm" id="redeem-ok" type="button">立即兑换</button>
+  </div>
+</dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const TIERS = [
+  {
+    id: 'free',
+    name: '基础免费版',
+    sub: '轻量体验课程实操、作业初评与小奈问答',
+    monthlyPrice: 0,
+    yearlyPrice: 0,
+    monthlyCredits: 300,
+    discount: 1,
+    discountLabel: '',
+    perks: [
+      '每月赠送 300 积分（约 3 次额外作业 AI 复评）',
+      '小奈调用 Skill 与课程知识库答疑（1 积分/次）',
+      '每日签到领免费积分，覆盖常规入门学习',
+      '额度不够可随时按原价加购永久积分包'
+    ]
+  },
+  {
+    id: 'pro',
+    name: 'Pro 冲分会员',
+    popular: true,
+    sub: '学生党高性价比首选，反复打磨作业冲高分',
+    monthlyPrice: 19.9,
+    yearlyPrice: 15.9,
+    monthlyCredits: 2500,
+    discount: 0.9,
+    discountLabel: 'Pro 9 折',
+    perks: [
+      '每月自动发放 2,500 积分（约 25 次作业冲分复评）',
+      'AI 评审给出逐项扣分点与针对性提分修改建议',
+      '小奈 Skill + 知识库纯文本精讲问答优先响应',
+      '购买积分加油包享 9 折 · AI 护照高清无水印导出'
+    ]
+  },
+  {
+    id: 'max',
+    name: 'Max 学霸版',
+    sub: '多项目并进、冲刺赛事与认证满分的充裕额度',
+    monthlyPrice: 39.9,
+    yearlyPrice: 31.9,
+    monthlyCredits: 6000,
+    discount: 0.8,
+    discountLabel: 'Max 8 折',
+    perks: [
+      '每月自动发放 6,000 积分（约 60 次深度 AI 评审）',
+      '支持多轮作业版本得分对比与薄弱点追踪复盘',
+      '小奈长上下文深度检索课程知识库，答疑不卡顿',
+      '购买积分加油包享 8 折 · 解锁高分作业证据展示页'
+    ]
+  }
+];
+
+const PACKS = [
+  {
+    id: 'lite',
+    name: '轻量加油包',
+    desc: '单次作业冲高分，临时补几轮 AI 复评',
+    basePrice: 9.9,
+    baseCredits: 1000,
+    bonusCredits: 0,
+    perks: ['永不过期 · 实时到账', '约 10 次章节作业 AI 复评，或 1,000 次小奈知识库问答']
+  },
+  {
+    id: 'common',
+    name: '常用加油包',
+    rec: true,
+    desc: '多轮改稿刷分 + 日常答疑，性价比首选',
+    basePrice: 29.9,
+    baseCredits: 2990,
+    bonusCredits: 300,
+    perks: ['含 300 赠额 · 永不过期', '约 32 次作业深度 AI 打分与薄弱点提分诊断']
+  },
+  {
+    id: 'heavy',
+    name: '学期冲刺包',
+    desc: '期末项目、认证考核与赛事密集刷分储备',
+    basePrice: 59.9,
+    baseCredits: 5990,
+    bonusCredits: 1200,
+    perks: ['含 1,200 赠额 · 永不过期', '约 71 次作业评审，整学期多项目冲分无压力']
+  }
+];
+
+let currentTierId = 'free';
+let billingCycle = 'monthly';
+let monthlyLeft = 300;
+let monthlyTotal = 300;
+let permCredits = 9226;
+let checkedIn = false;
+let recordTab = 'use';
+
+const useRecords = [
+  { time:'12-03 09:52', service:'小奈课程知识库问答 · 1 积分', delta:'−1', status:'已完成' },
+  { time:'12-03 09:45', service:'章节作业 AI 打分（冲分复评）', delta:'−100', status:'已完成' },
+  { time:'12-02 17:52', service:'小奈 Skill 实操答疑 · 1 积分', delta:'−1', status:'已完成' },
+  { time:'12-01 20:14', service:'项目综合 AI 评审（第 2 轮冲分）', delta:'−100', status:'已完成' },
+  { time:'11-30 15:38', service:'作业薄弱点拆解与提分建议 · 1 积分', delta:'−1', status:'已完成' },
+  { time:'11-28 11:05', service:'白板小节解锁', delta:'−30', status:'已完成' }
+];
+const rechargeRecords = [
+  { time:'12-01 00:01', service:'12 月基础版月度赠送额度', delta:'+300', status:'已到账' }
+];
+
+function totalBalance() { return monthlyLeft + permCredits; }
+function activeTier() { return TIERS.find(t => t.id === currentTierId) || TIERS[0]; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.hidden = true, 2400);
+}
+
+function syncParentBalance() {
+  const tier = activeTier();
+  window.parent.postMessage({
+    type: 'shop:syncBalance',
+    balance: totalBalance(),
+    tierId: tier.id,
+    tierName: tier.id === 'free' ? '免费版' : tier.id === 'pro' ? 'Pro 冲分' : 'Max 学霸'
+  }, '*');
+}
+
+function renderOverview() {
+  const tier = activeTier();
+  const bal = totalBalance();
+  const fmt = bal.toLocaleString('zh-CN');
+  document.getElementById('bal-num').textContent = fmt;
+  document.getElementById('bal-num-2').textContent = fmt + ' 积分';
+
+  const badge = document.getElementById('cur-plan-badge');
+  badge.textContent = tier.name;
+  badge.classList.toggle('is-free', tier.id === 'free');
+  document.getElementById('cur-reset-note').textContent = tier.id === 'free'
+    ? '每月 1 日自动刷新 300 积分 · 升级可获高额月度积分'
+    : `每月 1 日自动发放 ${tier.monthlyCredits.toLocaleString('zh-CN')} 积分 · 加购享 ${tier.discountLabel}`;
+
+  const pct = monthlyTotal ? Math.min(100, Math.round((monthlyLeft / monthlyTotal) * 100)) : 0;
+  document.getElementById('monthly-pct').textContent = pct + '%';
+  document.getElementById('monthly-left').textContent = monthlyLeft.toLocaleString('zh-CN');
+  document.getElementById('monthly-total').textContent = '/ ' + monthlyTotal.toLocaleString('zh-CN') + ' 积分';
+  document.getElementById('monthly-bar').style.width = pct + '%';
+  document.getElementById('perm-left').textContent = permCredits.toLocaleString('zh-CN');
+}
+
+function renderCalendar() {
+  const days = Array.from({ length: 31 }, (_, i) => i + 1);
+  document.getElementById('cal-strip').innerHTML = days.map(d => {
+    const cls = d === 3 ? (checkedIn ? 'cal-day today checked' : 'cal-day today') : 'cal-day';
+    return `<div class="${cls}">${d}</div>`;
+  }).join('');
+}
+
+function renderTiers() {
+  document.querySelectorAll('[data-billing]').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.billing === billingCycle))
+  );
+  const isYearly = billingCycle === 'yearly';
+  document.getElementById('tier-grid').innerHTML = TIERS.map(t => {
+    const isCur = t.id === currentTierId;
+    const price = isYearly ? t.yearlyPrice : t.monthlyPrice;
+    const orig = isYearly && t.monthlyPrice > 0 ? `<s>¥${t.monthlyPrice}</s>` : '';
+    const tagHtml = isCur
+      ? `<span class="tier-tag is-cur">✓ 当前生效</span>`
+      : t.popular
+        ? `<span class="tier-tag">最受欢迎</span>`
+        : '';
+    const ctaText = isCur
+      ? '当前使用中'
+      : t.id === 'free'
+        ? '切回免费版'
+        : (currentTierId === 'pro' && t.id === 'max')
+          ? '补差升级至 Max →'
+          : `立即订阅 ${t.name.split(' ')[0]}`;
+    const btnCls = isCur ? 'btn' : (t.popular ? 'btn btn-primary' : 'btn btn-soft');
+    return `
+      <article class="tier-card ${t.popular ? 'is-popular' : ''} ${isCur ? 'is-current' : ''} ${t.id === 'free' ? 'is-free-tier' : ''}">
+        ${tagHtml}
+        <h3>${t.name}</h3>
+        <div class="tier-sub">${t.sub}</div>
+        <div class="tier-price">
+          <b>¥${price}</b>
+          <span>/ 月${isYearly && price > 0 ? '（按年付）' : ''}</span>
+          ${orig}
+        </div>
+        <div class="tier-credit-box">
+          <b>每月发放 ${t.monthlyCredits.toLocaleString('zh-CN')} 积分</b>
+          <span>${t.discount < 1 ? `加购积分加油包享 ${t.discountLabel}` : '次月 1 日刷新 · 可随时加购永久加油包'}</span>
+        </div>
+        <ul class="perk-list">
+          ${t.perks.map(p => `<li>${p}</li>`).join('')}
+        </ul>
+        <button class="${btnCls}" data-subscribe="${t.id}" ${isCur ? 'disabled' : ''} type="button">${ctaText}</button>
+      </article>
+    `;
+  }).join('');
+}
+
+function renderPacks() {
+  const tier = activeTier();
+  document.getElementById('topup-sub').textContent = tier.discount < 1
+    ? `当前 ${tier.name} 已自动激活 ${tier.discountLabel} · 一次性购买、永不过期，优先消耗当月订阅积分`
+    : '月度额度不够用时随时按需补充 · 一次性购买、永不过期，升级 Pro/Max 可享 9 折 / 8 折加购价';
+
+  document.getElementById('pkg-grid').innerHTML = PACKS.map(p => {
+    const total = p.baseCredits + p.bonusCredits;
+    const finalPrice = (p.basePrice * tier.discount).toFixed(1).replace(/\.0$/, '');
+    const hasDisc = tier.discount < 1;
+    return `
+      <article class="pkg-card ${p.rec ? 'rec' : ''}">
+        ${p.rec ? '<span class="tier-tag">高频推荐</span>' : ''}
+        <h3>${p.name}</h3>
+        <div class="pkg-desc">${p.desc}</div>
+        <div class="pkg-price-row">
+          <b>¥${finalPrice}</b>
+          ${hasDisc ? `<s>¥${p.basePrice}</s><span class="pkg-discount-chip">${tier.discountLabel}</span>` : '<span style="font-size:12px;color:var(--muted);">一次性购买</span>'}
+        </div>
+        <div class="pkg-total">
+          <b>${total.toLocaleString('zh-CN')} 永久积分到账</b><br>
+          ${p.baseCredits.toLocaleString('zh-CN')} 购买积分${p.bonusCredits ? ` · 额外赠 ${p.bonusCredits.toLocaleString('zh-CN')}` : ''}
+        </div>
+        <ul class="perk-list" style="margin-bottom:16px;">
+          ${p.perks.map(k => `<li>${k}</li>`).join('')}
+        </ul>
+        <button class="btn ${p.rec ? 'btn-primary' : ''}" data-buy="${p.id}" type="button">立即加购（+${total.toLocaleString('zh-CN')} 积分）</button>
+      </article>
+    `;
+  }).join('');
+}
+
+function renderRecords() {
+  document.getElementById('tab-use-cnt').textContent = `使用记录（${useRecords.length}）`;
+  document.getElementById('tab-recharge-cnt').textContent = `订阅与加购记录（${rechargeRecords.length}）`;
+  const list = recordTab === 'use' ? useRecords : rechargeRecords;
+  const wrap = document.getElementById('records-table-wrap');
+  wrap.innerHTML = `
+    <table>
+      <thead><tr><th>时间</th><th>项目 / 服务</th><th>积分变化</th><th>状态</th></tr></thead>
+      <tbody>
+        ${list.map(r => `
+          <tr>
+            <td>${r.time}</td>
+            <td>${r.service}</td>
+            <td class="${r.delta.startsWith('+') ? 'pos' : 'neg'}">${r.delta}</td>
+            <td>${r.status}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderAll() {
+  renderOverview();
+  renderCalendar();
+  renderTiers();
+  renderPacks();
+  renderRecords();
+}
+
+function setMode(mode) {
+  document.getElementById('view-shop').hidden = mode === 'points';
+  document.getElementById('view-records').hidden = mode !== 'points';
+}
+
+window.addEventListener('message', (e) => {
+  if (e.data?.type === 'shop:setMode') setMode(e.data.mode);
+});
+
+document.addEventListener('click', (e) => {
+  window.parent.postMessage({ type: 'shop:interact' }, '*');
+
+  const billBtn = e.target.closest('[data-billing]');
+  if (billBtn) {
+    billingCycle = billBtn.dataset.billing;
+    renderTiers();
+    return;
+  }
+
+  const subBtn = e.target.closest('[data-subscribe]');
+  if (subBtn && !subBtn.disabled) {
+    const nextTier = TIERS.find(t => t.id === subBtn.dataset.subscribe);
+    if (!nextTier) return;
+    const prevCredits = monthlyTotal;
+    currentTierId = nextTier.id;
+    monthlyTotal = nextTier.monthlyCredits;
+    if (nextTier.monthlyCredits > prevCredits) {
+      const diff = nextTier.monthlyCredits - prevCredits;
+      monthlyLeft += diff;
+      rechargeRecords.unshift({
+        time: '12-03 刚刚',
+        service: `升级订阅 · ${nextTier.name}（${billingCycle === 'yearly' ? '年付' : '月付'}）`,
+        delta: `+${diff.toLocaleString('zh-CN')}`,
+        status: '已生效'
+      });
+      showToast(`已升级为 ${nextTier.name}，本月积分 +${diff.toLocaleString('zh-CN')} 已实时到账！`);
+    } else {
+      monthlyLeft = Math.min(monthlyLeft, nextTier.monthlyCredits);
+      showToast(`已切换为 ${nextTier.name}`);
+    }
+    renderAll();
+    syncParentBalance();
+    return;
+  }
+
+  const buyBtn = e.target.closest('[data-buy]');
+  if (buyBtn) {
+    const pack = PACKS.find(p => p.id === buyBtn.dataset.buy);
+    if (!pack) return;
+    const add = pack.baseCredits + pack.bonusCredits;
+    permCredits += add;
+    rechargeRecords.unshift({
+      time: '12-03 刚刚',
+      service: `积分加油包 · ${pack.name}`,
+      delta: `+${add.toLocaleString('zh-CN')}`,
+      status: '已到账'
+    });
+    renderAll();
+    syncParentBalance();
+    showToast(`加购成功！${pack.name}（+${add.toLocaleString('zh-CN')} 永久积分）已到账`);
+    return;
+  }
+
+  const rtab = e.target.closest('[data-rtab]');
+  if (rtab) {
+    recordTab = rtab.dataset.rtab;
+    document.querySelectorAll('[data-rtab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rtab === recordTab)));
+    renderRecords();
+    return;
+  }
+});
+
+document.getElementById('btn-scroll-sub').onclick = () => document.getElementById('sec-sub').scrollIntoView({ behavior: 'smooth' });
+document.getElementById('btn-scroll-topup').onclick = () => document.getElementById('sec-topup').scrollIntoView({ behavior: 'smooth' });
+
+document.getElementById('btn-checkin').onclick = () => {
+  if (checkedIn) { showToast('今日已完成签到'); return; }
+  checkedIn = true;
+  permCredits += 5;
+  rechargeRecords.unshift({ time: '12-03 刚刚', service: '每日签到奖励', delta: '+5', status: '已到账' });
+  document.getElementById('checkin-title').textContent = '每日签到 · 已签 1 天';
+  document.getElementById('checkin-foot').textContent = '今日已领 +5 积分 · 再签 6 天可领 20 积分';
+  document.getElementById('btn-checkin').textContent = '今日已签 ✓';
+  renderAll();
+  syncParentBalance();
+  showToast('签到成功，永久积分 +5');
+};
+
+document.getElementById('btn-go-profile').onclick = () => window.parent.postMessage({ type: 'shop:navigate', page: 'profile' }, '*');
+document.getElementById('btn-open-records').onclick = () => { setMode('points'); window.parent.postMessage({ type: 'shop:navigate', page: 'points' }, '*'); };
+document.getElementById('btn-back-shop').onclick = () => { setMode('shop'); window.parent.postMessage({ type: 'shop:navigate', page: 'shop' }, '*'); };
+document.getElementById('btn-open-redeem').onclick = () => document.getElementById('redeem-dlg').showModal();
+document.getElementById('redeem-cancel').onclick = () => document.getElementById('redeem-dlg').close();
+document.getElementById('redeem-ok').onclick = () => {
+  const val = document.getElementById('redeem-input').value.trim();
+  if (!val) { showToast('请输入兑换码'); return; }
+  permCredits += 200;
+  rechargeRecords.unshift({ time: '12-03 刚刚', service: `兑换码领积分（${val}）`, delta: '+200', status: '已到账' });
+  document.getElementById('redeem-dlg').close();
+  document.getElementById('redeem-input').value = '';
+  renderAll();
+  syncParentBalance();
+  showToast(`兑换成功！+200 永久积分已到账`);
+};
+
+const params = new URLSearchParams(location.search);
+if (params.get('mode') === 'points') setMode('points');
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的订单 · 奈势 AI</title>
+<link rel="stylesheet" href="./misans.css?v=5">
+<style>
+  :root {
+    --bg: #FAFAFD;
+    --card: #FFFFFF;
+    --ink: #151622;
+    --ink-2: #52546A;
+    --muted: #82859B;
+    --line: rgba(21, 22, 34, 0.08);
+    --line-strong: rgba(21, 22, 34, 0.14);
+    --brand: #6351E8;
+    --brand-soft: rgba(99, 81, 232, 0.09);
+    --done: #1E8755;
+    --done-bg: rgba(30, 135, 85, 0.10);
+    --shadow: 0 2px 10px rgba(21, 22, 34, 0.04);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(880px 400px at 8% -4%, rgba(190, 214, 255, 0.24), transparent 62%),
+      radial-gradient(740px 360px at 94% 4%, rgba(255, 222, 204, 0.22), transparent 58%),
+      var(--bg);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 36px 40px 56px; }
+  @media (max-width: 640px) { .wrap { padding: 20px 16px 40px; } }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .head h1 { margin: 0; font-size: 25px; font-weight: 700; letter-spacing: -0.02em; }
+  .head-right { display: flex; align-items: center; gap: 12px; }
+  .buy-link {
+    border: 1px solid var(--line-strong);
+    background: var(--card);
+    color: var(--brand);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .buy-link:hover { background: var(--brand-soft); border-color: rgba(99, 81, 232, 0.28); }
+
+  /* Main Tabs */
+  .main-tabs {
+    display: flex;
+    gap: 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+  .main-tab {
+    border: 0;
+    background: transparent;
+    padding: 10px 2px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    position: relative;
+  }
+  .main-tab[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
+  .main-tab[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--brand);
+    border-radius: 2px;
+  }
+
+  /* Filter Pills */
+  .pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .pill {
+    border: 1px solid transparent;
+    background: rgba(21, 22, 34, 0.045);
+    color: var(--ink-2);
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .pill[aria-pressed="true"] {
+    background: var(--brand-soft);
+    color: var(--brand);
+    border-color: rgba(99, 81, 232, 0.25);
+    font-weight: 600;
+  }
+
+  /* Order Cards */
+  .order-list { display: flex; flex-direction: column; gap: 12px; }
+  .order-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .order-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .order-id { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .copy-btn {
+    border: 1px solid var(--line-strong);
+    background: #FAFAFD;
+    color: var(--ink-2);
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: #F0F0F7; color: var(--ink); }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .status-badge.done { color: var(--done); }
+  .status-badge.done .status-dot { background: var(--done); }
+
+  .order-body {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .order-info { flex: 1; min-width: 240px; }
+  .order-info h2 { margin: 0 0 5px; font-size: 15.5px; font-weight: 600; }
+  .order-meta { font-size: 13px; color: var(--ink-2); }
+  .order-note { margin-top: 6px; font-size: 12.5px; color: #B45309; }
+  .proj-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .proj-chip {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba(99, 81, 232, 0.06);
+    color: var(--brand);
+    border: 1px solid rgba(99, 81, 232, 0.14);
+    cursor: pointer;
+  }
+  .proj-chip:hover { background: rgba(99, 81, 232, 0.12); }
+
+  .order-price { text-align: right; flex-shrink: 0; }
+  .price-label { font-size: 12px; color: var(--muted); }
+  .price-val { font-size: 19px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+  .price-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+  .list-foot {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* Coupon Card */
+  .coupon-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .coupon-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+  .coupon-meta { font-size: 13px; color: var(--ink-2); margin-top: 5px; }
+  .badge-used {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(21, 22, 34, 0.06);
+    color: var(--ink-2);
+  }
+  .empty-box {
+    background: var(--card);
+    border: 1px dashed var(--line-strong);
+    border-radius: 14px;
+    padding: 44px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .empty-box b { display: block; color: var(--ink-2); font-size: 14.5px; margin-bottom: 6px; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #151622;
+    color: #FFFFFF;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    z-index: 999;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>我的订单</h1>
+    <div class="head-right">
+      <button class="buy-link" id="btn-buy-credits">购买积分 ↗</button>
+    </div>
+  </div>
+
+  <div class="main-tabs" role="tablist">
+    <button class="main-tab" data-mtab="orders" aria-pressed="true">订单记录</button>
+    <button class="main-tab" data-mtab="coupons" aria-pressed="false">优惠码</button>
+  </div>
+
+  <div id="view-orders">
+    <div class="pills" id="order-pills"></div>
+    <div class="order-list" id="order-list"></div>
+    <div class="list-foot" id="order-foot"></div>
+  </div>
+
+  <div id="view-coupons" hidden>
+    <div class="pills" id="coupon-pills"></div>
+    <div id="coupon-body"></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const ordersData = [
+  { id:'11202611062118653528804265984', time:'2026-11-06 18:35', status:'已关闭', title:'轻量包', meta:'积分套餐 · 共 1 件', note:'支付超时', priceLabel:'金额', price:'¥0.10', sub:'', projects:[] },
+  { id:'11202611062118650360976478208', time:'2026-11-06 18:23', status:'已完成', title:'轻量包', meta:'积分套餐 · 共 1 件 · 权益已发放 · 微信支付', note:'', priceLabel:'实付', price:'¥0.10', sub:'', projects:[] },
+  { id:'11202611062118586337366999040', time:'2026-11-06 14:08', status:'已完成', title:'轻量包', meta:'积分套餐 · 共 1 件 · 权益已发放 · 微信支付', note:'', priceLabel:'实付', price:'¥0.10', sub:'', projects:[] },
+  { id:'11202611062118551744567930880', time:'2026-11-06 11:51', status:'已完成', title:'轻量包', meta:'积分套餐 · 共 1 件 · 权益已发放 · 微信支付', note:'', priceLabel:'实付', price:'¥0.10', sub:'', projects:[] },
+  { id:'11202611062118541993729703936', time:'2026-11-06 11:12', status:'已完成', title:'轻量包', meta:'积分套餐 · 共 1 件 · 权益已发放 · 微信支付', note:'', priceLabel:'实付', price:'¥0.10', sub:'', projects:[] },
+  {
+    id:'11202611032117497964065775616',
+    time:'2026-11-03 14:03',
+    status:'已完成',
+    title:'奈势Vibe Coding · AI 编程实践认证训练营',
+    meta:'PBL 专业认证 · 共 1 件 · 权益已发放 · 微信支付',
+    note:'',
+    priceLabel:'实付',
+    price:'¥0.01',
+    sub:'原价 ¥299.00 · 优惠码 -¥298.99',
+    projects:[
+      '秒懂大模型：写出一段能用的客服Prompt',
+      'RAG 证据链：让 AI 每句话都有出处',
+      'Agent 装配线：把工具、技能、团队装起来',
+      'MCP 生产线：让 AI 安全接进公司',
+      '项目交付：把实战成果做成作品'
+    ]
+  }
+];
+
+const state = { mtab:'orders', orderStatus:'全部', couponTab:'未使用' };
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.hidden = true, 2200);
+}
+
+function copyText(txt, label) {
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  showToast('已复制' + label + '：' + txt);
+}
+
+function renderOrders() {
+  const statuses = ['全部', '待支付', '已支付', '已完成', '已关闭'];
+  document.getElementById('order-pills').innerHTML = statuses.map(s =>
+    `<button class="pill" data-ostatus="${s}" aria-pressed="${state.orderStatus === s}">${s}</button>`
+  ).join('');
+
+  const filtered = ordersData.filter(o => state.orderStatus === '全部' || o.status === state.orderStatus);
+  const listEl = document.getElementById('order-list');
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="empty-box"><b>暂无「${state.orderStatus}」订单</b>当前筛选状态下没有订单记录</div>`;
+    document.getElementById('order-foot').textContent = '';
+    return;
+  }
+  listEl.innerHTML = filtered.map(o => `
+    <div class="order-card">
+      <div class="order-top">
+        <div class="order-id">
+          <span>订单号 ${o.id}</span>
+          <button class="copy-btn" data-copy="${o.id}" data-clabel="订单号">复制订单号</button>
+          <span>· ${o.time}</span>
+        </div>
+        <span class="status-badge ${o.status === '已完成' ? 'done' : ''}">
+          <span class="status-dot"></span>${o.status}
+        </span>
+      </div>
+      <div class="order-body">
+        <div class="order-info">
+          <h2>${o.title}</h2>
+          <div class="order-meta">${o.meta}</div>
+          ${o.note ? `<div class="order-note">${o.note}</div>` : ''}
+          ${o.projects.length ? `<div class="proj-chips">${o.projects.map(p => `<button class="proj-chip" data-go-learning="1">${p}</button>`).join('')}</div>` : ''}
+        </div>
+        <div class="order-price">
+          <div class="price-label">${o.priceLabel}</div>
+          <div class="price-val">${o.price}</div>
+          ${o.sub ? `<div class="price-sub">${o.sub}</div>` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('order-foot').textContent = `已显示 ${filtered.length} / ${ordersData.length} 笔`;
+}
+
+function renderCoupons() {
+  const tabs = ['未使用', '已使用', '已失效'];
+  document.getElementById('coupon-pills').innerHTML = tabs.map(t =>
+    `<button class="pill" data-ctab="${t}" aria-pressed="${state.couponTab === t}">${t}</button>`
+  ).join('');
+
+  const body = document.getElementById('coupon-body');
+  if (state.couponTab === '未使用') {
+    body.innerHTML = `<div class="empty-box"><b>暂无可用优惠码</b>收到新的金额抵扣码或积分兑换码后会显示在这里</div>`;
+  } else if (state.couponTab === '已失效') {
+    body.innerHTML = `<div class="empty-box"><b>暂无失效优惠码</b>过期或作废的优惠码会归到这里</div>`;
+  } else {
+    body.innerHTML = `
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">共 1 个</div>
+      <div class="coupon-card">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="coupon-code">HYWCZR4MEU6AAPRD</span>
+            <button class="copy-btn" data-copy="HYWCZR4MEU6AAPRD" data-clabel="兑换码">复制兑换码</button>
+          </div>
+          <div class="coupon-meta">金额抵扣 ¥298.99 · 2026-11-03 14:03 使用</div>
+        </div>
+        <span class="badge-used">已使用</span>
+      </div>
+    `;
+  }
+}
+
+function switchMainTab(tab) {
+  state.mtab = tab;
+  document.querySelectorAll('[data-mtab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mtab === tab)));
+  document.getElementById('view-orders').hidden = tab !== 'orders';
+  document.getElementById('view-coupons').hidden = tab !== 'coupons';
+}
+
+window.addEventListener('message', (e) => {
+  if (e.data?.type === 'orders:selectTab' && (e.data.tab === 'orders' || e.data.tab === 'coupons')) {
+    switchMainTab(e.data.tab);
+  }
+});
+
+document.addEventListener('click', (e) => {
+  window.parent.postMessage({ type: 'orders:interact' }, '*');
+  const mt = e.target.closest('[data-mtab]');
+  if (mt) { switchMainTab(mt.dataset.mtab); return; }
+  const os = e.target.closest('[data-ostatus]');
+  if (os) { state.orderStatus = os.dataset.ostatus; renderOrders(); return; }
+  const ct = e.target.closest('[data-ctab]');
+  if (ct) { state.couponTab = ct.dataset.ctab; renderCoupons(); return; }
+  const cp = e.target.closest('[data-copy]');
+  if (cp) { copyText(cp.dataset.copy, cp.dataset.clabel || ''); return; }
+  if (e.target.closest('[data-go-learning]')) {
+    window.parent.postMessage({ type: 'orders:navigate', page: 'learning' }, '*');
+  }
+});
+
+document.getElementById('btn-buy-credits').onclick = () => {
+  window.parent.postMessage({ type: 'orders:navigate', page: 'shop' }, '*');
+};
+
+const params = new URLSearchParams(location.search);
+if (params.get('tab') === 'coupons') switchMainTab('coupons');
+renderOrders();
+renderCoupons();
+</script>
+</body>
+</html>

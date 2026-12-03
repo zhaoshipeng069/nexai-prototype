@@ -1,0 +1,72 @@
+/* Shared MiSans Typography System (Local + Bundled Weights 400-700) */
+@font-face {
+  font-family: "MiSans";
+  src: local("MiSans Regular"), local("MiSans"), url("./fonts/MiSans-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MiSans";
+  src: local("MiSans Medium"), url("./fonts/MiSans-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MiSans";
+  src: local("MiSans Semibold"), local("MiSans Demibold"), url("./fonts/MiSans-Semibold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MiSans";
+  src: local("MiSans Bold"), url("./fonts/MiSans-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Global Ultra-Thin Translucent Scrollbars (Linear / Notion / macOS Style) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(21, 22, 34, 0.14);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(21, 22, 34, 0.28);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: rgba(99, 81, 232, 0.42);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(21, 22, 34, 0.16) transparent;
+  }
+}

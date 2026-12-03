@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大模型基础知识全集 · 奈势 AI 专栏</title>
+  <link rel="stylesheet" href="./misans.css?v=5" />
+  <style>
+    :root {
+      --ink: #151622;
+      --ink-secondary: #53576C;
+      --ink-muted: #84899E;
+      --accent: #6351E8;
+      --accent-soft: #F0EDFF;
+      --accent-hover: #5240D9;
+      --done: #1E8755;
+      --done-soft: #EAF8F1;
+      --hairline: rgba(21, 22, 34, 0.07);
+      --shadow-soft: 0 2px 12px -2px rgba(28, 32, 66, 0.05), 0 1px 2px rgba(28, 32, 66, 0.03);
+      --shadow-lift: 0 18px 36px -14px rgba(56, 42, 112, 0.14);
+      --ease: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(50% 42% at 16% 8%, rgba(168, 158, 255, 0.07) 0%, rgba(168, 158, 255, 0) 68%),
+        radial-gradient(48% 40% at 84% 12%, rgba(148, 204, 255, 0.08) 0%, rgba(148, 204, 255, 0) 68%),
+        linear-gradient(180deg, #FAFAFD 0%, #FBFCFE 50%, #FCFCFE 100%);
+      color: var(--ink);
+      font-family: "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    button, a { font: inherit; color: inherit; }
+    [hidden] { display: none !important; }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 40px 80px;
+    }
+
+    /* Top Breadcrumb & Preview Mode Switch */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px 6px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .back-btn:hover { background: #FFFFFF; color: var(--accent); border-color: rgba(99, 81, 232, 0.2); }
+
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--hairline);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mode-btn.is-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* ======================================================================
+       Hero Overview Card (Faithful to Image 1 + Double-Bezel Polish)
+       ====================================================================== */
+    .hero-bezel {
+      padding: 5px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 0 0 1px var(--hairline), 0 14px 34px -16px rgba(45, 42, 92, 0.1);
+    }
+
+    .hero-card {
+      background: #FFFFFF;
+      border-radius: 19px;
+      padding: 24px 26px 20px;
+    }
+
+    .hero-top {
+      display: grid;
+      grid-template-columns: 278px minmax(0, 1fr) 156px;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .hero-cover {
+      aspect-ratio: 16 / 10.6;
+      border-radius: 15px;
+      overflow: hidden;
+      background: #0f1320;
+      border: 1px solid rgba(21, 22, 34, 0.08);
+      box-shadow: 0 12px 26px -14px rgba(15, 19, 32, 0.45);
+    }
+
+    .hero-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 23px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .tag-pill.is-level { background: var(--accent-soft); color: var(--accent); }
+    .tag-pill.is-paid { background: #F4F0FF; color: #7C3AED; }
+    .tag-pill.is-unlocked { background: var(--done-soft); color: var(--done); }
+
+    .hero-kicker-text {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.26;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-desc {
+      margin: 10px 0 0;
+      font-size: 13.5px;
+      line-height: 1.68;
+      color: var(--ink-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .hero-mentor-cta {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .mentor-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mentor-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mentor-name { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+    .mentor-bio { font-size: 11.5px; color: var(--ink-muted); }
+
+    .price-box {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .price-now { font-size: 18px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .price-old { font-size: 11.5px; color: var(--ink-muted); text-decoration: line-through; margin-top: 2px; }
+
+    .hero-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(90deg, #7C5CF6 0%, #6351E8 100%);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -8px rgba(99, 81, 232, 0.52);
+      transition: transform 0.2s var(--ease), filter 0.2s ease;
+    }
+
+    .hero-cta-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .hero-cta-btn:active { transform: scale(0.98); }
+
+    .hero-plan-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 38px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(99, 81, 232, 0.24);
+      background: #F6F3FF;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease);
+    }
+
+    .hero-plan-btn:hover {
+      background: #ECE6FF;
+      border-color: rgba(99, 81, 232, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .hero-plan-btn.is-planned {
+      background: var(--done-soft);
+      border-color: rgba(30, 135, 85, 0.24);
+      color: var(--done);
+    }
+
+    .hero-plan-btn.is-planned:hover {
+      background: #DCF3E7;
+    }
+
+    /* Unified 3-Option Schedule Placement Modal */
+    .plan-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 17, 28, 0.44);
+      backdrop-filter: blur(4px);
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .plan-modal {
+      width: 100%;
+      max-width: 478px;
+      background: #FFFFFF;
+      border-radius: 20px;
+      box-shadow: 0 28px 70px -18px rgba(15, 17, 28, 0.32);
+      overflow: hidden;
+      animation: planPopIn 220ms var(--ease);
+    }
+
+    @keyframes planPopIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .plan-modal-head {
+      padding: 20px 22px 15px;
+      background: linear-gradient(135deg, #F6F4FF 0%, #FFFFFF 100%);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .plan-modal-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 7px;
+    }
+
+    .plan-modal-title {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .plan-modal-sub {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .plan-modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(21, 22, 34, 0.12);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .plan-modal-close:hover { background: #F5F6FA; color: var(--ink); }
+
+    .plan-modal-body { padding: 16px 22px 18px; }
+    .plan-pos-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .plan-pos-opt {
+      width: 100%;
+      text-align: left;
+      border: 1.5px solid rgba(21, 22, 34, 0.11);
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      cursor: pointer;
+      transition: all 160ms var(--ease);
+    }
+
+    .plan-pos-opt:hover { border-color: rgba(99, 81, 232, 0.35); background: #FCFBFD; }
+    .plan-pos-opt.is-selected {
+      border-color: var(--accent);
+      background: rgba(99, 81, 232, 0.055);
+      box-shadow: 0 6px 18px -12px rgba(99, 81, 232, 0.45);
+    }
+
+    .plan-radio-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.8px solid rgba(21, 22, 34, 0.24);
+      margin-top: 2px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      transition: all 150ms ease;
+    }
+
+    .plan-pos-opt.is-selected .plan-radio-dot { border-color: var(--accent); background: var(--accent); }
+    .plan-pos-opt.is-selected .plan-radio-dot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #FFFFFF;
+    }
+
+    .plan-pos-copy { flex: 1; min-width: 0; }
+    .plan-pos-copy b {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+    .plan-pos-copy span { display: block; font-size: 12.5px; color: var(--ink-secondary); line-height: 1.48; }
+
+    .plan-rec-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .plan-bundle-note {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(30, 135, 85, 0.08);
+      color: #1A6E46;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .plan-modal-foot {
+      padding: 13px 22px;
+      border-top: 1px solid var(--hairline);
+      background: #FCFCFE;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .plan-foot-left, .plan-foot-right { display: flex; align-items: center; gap: 8px; }
+    .plan-link-btn, .plan-remove-btn {
+      border: 0;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .plan-link-btn { color: var(--accent); }
+    .plan-link-btn:hover { text-decoration: underline; }
+    .plan-remove-btn { color: #C53D4F; margin-left: 4px; }
+    .plan-remove-btn:hover { text-decoration: underline; }
+
+    .plan-cancel-btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(21, 22, 34, 0.12);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .plan-cancel-btn:hover { background: #F5F6FA; color: var(--ink); }
+
+    .plan-confirm-btn {
+      height: 34px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 16px -8px rgba(99, 81, 232, 0.58);
+    }
+    .plan-confirm-btn:hover { background: var(--accent-hover); }
+
+    /* Paid Checkout Modal (Shared Visual Language) */
+    .pay-price-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 13px 15px;
+      border-radius: 13px;
+      background: #F7F5FF;
+      border: 1px solid rgba(99, 81, 232, 0.14);
+      margin-bottom: 13px;
+    }
+    .pay-price-main { display: flex; align-items: baseline; gap: 6px; }
+    .pay-price-main strong { font-size: 24px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .pay-price-main s { font-size: 12px; color: var(--ink-muted); }
+    .pay-price-perk { font-size: 11.5px; font-weight: 600; color: var(--accent); }
+    .pay-methods { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    .pay-method-btn {
+      height: 42px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(21, 22, 34, 0.11);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 150ms ease;
+    }
+    .pay-method-btn.is-selected {
+      border-color: var(--accent);
+      background: rgba(99, 81, 232, 0.06);
+      color: var(--accent);
+    }
+    .pay-method-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .pay-method-dot.is-wx { background: #1AAD19; }
+    .pay-method-dot.is-ali { background: #1677FF; }
+
+    /* Right Vertical Stat Column */
+    .hero-stats {
+      border-left: 1px solid var(--hairline);
+      padding-left: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .stat-item strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-item span {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Bottom Progress Strip inside Hero Card (Image 1 signature bar!) */
+    .hero-progress-strip {
+      margin-top: 22px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: #FAF9FE;
+      border: 1px solid rgba(99, 81, 232, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .prog-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .prog-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .prog-label strong { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.25; }
+    .prog-label span { display: block; font-size: 11.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+    /* Matching Ultra-Thin Inline Progress Line (Number as Endpoint) */
+    .progress-line {
+      flex: 1;
+      min-width: 120px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-filled {
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8E7DF7 0%, #6351E8 100%);
+      min-width: 0;
+    }
+
+    .progress-num {
+      flex: 0 0 auto;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-rest {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(21, 22, 34, 0.08);
+      min-width: 0;
+    }
+
+    .next-step-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 320px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: none;
+      background: #EFEAFF;
+      color: #5C3BE0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color 0.2s ease;
+    }
+
+    .next-step-pill:hover { background: #E5DCFF; }
+
+    /* ======================================================================
+       Tabs + Curriculum Syllabus Box + 5-Column Dark Numbered Cards
+       ====================================================================== */
+    .detail-tabs {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      margin: 28px 0 22px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .detail-tab {
+      position: relative;
+      padding: 8px 2px 12px;
+      border: none;
+      background: transparent;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .detail-tab.is-active { color: var(--accent); }
+    .detail-tab.is-active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2.5px;
+      border-radius: 99px;
+      background: var(--accent);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .section-head h2 { margin: 0; font-size: 19px; font-weight: 700; }
+    .section-head span { font-size: 12.5px; font-weight: 600; color: var(--accent); }
+    .section-sub { margin: 0 0 18px; font-size: 13px; color: var(--ink-muted); }
+
+    /* Soft Lilac 2-Column Syllabus Overview Box (Faithful to Image 1) */
+    .syllabus-box {
+      padding: 20px 24px;
+      border-radius: 16px;
+      background: #F6F3FE;
+      border: 1px solid rgba(99, 81, 232, 0.08);
+      margin-bottom: 24px;
+    }
+
+    .syllabus-top {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .syllabus-price { color: #E06B1F; font-size: 15px; font-variant-numeric: tabular-nums; }
+    .syllabus-old { color: var(--ink-muted); font-size: 12px; font-weight: 400; text-decoration: line-through; }
+
+    .syllabus-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 28px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .syllabus-grid li {
+      position: relative;
+      padding-left: 12px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+      cursor: pointer;
+      transition: color 0.18s ease;
+    }
+
+    .syllabus-grid li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: #9A8CF5;
+    }
+
+    .syllabus-grid li:hover { color: var(--accent); }
+
+    .syllabus-foot {
+      margin-top: 14px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* 5-Column Dark Numbered Lesson Cards (01~12) */
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 1100px) { .lessons-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 720px) { .lessons-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .lesson-card {
+      display: flex;
+      flex-direction: column;
+      border-radius: 15px;
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.2s ease;
+    }
+
+    .lesson-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(99, 81, 232, 0.22);
+      box-shadow: var(--shadow-lift);
+    }
+
+    .lesson-cover {
+      position: relative;
+      aspect-ratio: 16 / 10.5;
+      background: linear-gradient(145deg, #0D111C 0%, #171D30 100%);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .lesson-num-bg {
+      position: absolute;
+      right: 10px;
+      top: 18px;
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1;
+      color: rgba(255, 255, 255, 0.08);
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+
+    .lesson-top-badge {
+      align-self: flex-start;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .lesson-cover-title {
+      position: relative;
+      z-index: 1;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #F6F7FB;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .lesson-cover-badge {
+      position: relative;
+      z-index: 1;
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .lesson-cover-badge.is-free { background: #EAF8F1; color: #1E7E54; }
+    .lesson-cover-badge.is-paid { background: #F0EAFF; color: #6D42E5; }
+    .lesson-cover-badge.is-done { background: #22A06B; color: #FFFFFF; }
+
+    .lesson-body {
+      padding: 11px 12px 13px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .lesson-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .lesson-meta {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Column Details Tab Panel */
+    .detail-panel {
+      background: #FFFFFF;
+      border-radius: 18px;
+      border: 1px solid var(--hairline);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .detail-panel h3 { margin: 0 0 10px; font-size: 16px; font-weight: 700; }
+    .detail-panel p { margin: 0 0 18px; font-size: 13.5px; color: var(--ink-secondary); line-height: 1.75; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(14px);
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: #151622;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 80;
+      transition: opacity 0.24s var(--ease), transform 0.28s var(--ease);
+    }
+    .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 960px) {
+      .hero-top { grid-template-columns: 1fr; gap: 18px; }
+      .hero-stats { border-left: none; border-top: 1px solid var(--hairline); padding: 14px 0 0; flex-direction: row; justify-content: space-around; }
+      .hero-progress-strip { flex-direction: column; align-items: stretch; gap: 12px; }
+      .next-step-pill { max-width: none; justify-content: center; }
+      .syllabus-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .container { padding: 16px 16px 64px; }
+      .hero-mentor-cta { gap: 10px; }
+      .hero-cta-btn, .hero-plan-btn { flex: 1 1 auto; justify-content: center; }
+      .plan-modal-backdrop { align-items: flex-end; padding: 0; }
+      .plan-modal { max-width: 100%; border-radius: 20px 20px 0 0; max-height: 88dvh; overflow-y: auto; }
+      .plan-modal-foot { flex-direction: column-reverse; align-items: stretch; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+      .plan-foot-right { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+      .plan-foot-left { justify-content: space-between; }
+      .plan-cancel-btn, .plan-confirm-btn { height: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="top-nav">
+      <button type="button" class="back-btn" id="backBtn">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 3.5L5.5 8 10 12.5"/>
+        </svg>
+        <span id="backLabel">返回我的项目</span>
+      </button>
+
+      <div class="mode-switch" role="group" aria-label="专栏状态演示">
+        <button type="button" class="mode-btn is-active" data-col-mode="enrolled">已报名状态</button>
+        <button type="button" class="mode-btn" data-col-mode="preview">未购买状态</button>
+      </div>
+    </div>
+
+    <!-- Hero Overview Card -->
+    <section class="hero-bezel">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="hero-cover">
+            <img src="./assets/covers/cover-llm-column.png" alt="大模型基础知识全集封面" />
+          </div>
+
+          <div>
+            <div class="hero-badges">
+              <span class="tag-pill is-level">入门</span>
+              <span class="tag-pill is-unlocked" id="accessBadge">✓ 已解锁实战专栏</span>
+              <span class="hero-kicker-text">实战专栏 · 小Q老师</span>
+            </div>
+            <h1 class="hero-title">大模型基础知识全集</h1>
+            <p class="hero-desc">
+              大模型做的事其实很朴素：看一段话，算下一个词该接什么。这个专栏 12 集，分三段把这件事讲透。第 1–4 集看它怎么工作：怎么一个词一个词接龙、四步训练怎么把它调成助手、Token 怎么算钱、为什么会一本正经地编。第 5–8 集拆开一次回答的内部流程：注意力机制、Embedding 与采样参数。
+            </p>
+
+            <div class="hero-mentor-cta">
+              <div class="mentor-box">
+                <div>
+                  <div class="mentor-name">小Q老师</div>
+                  <div class="mentor-bio">7年产品经理</div>
+                </div>
+              </div>
+
+              <div class="price-box" id="priceBox" hidden>
+                <span class="price-now">¥49.90</span>
+                <span class="price-old">原价 ¥149.00</span>
+              </div>
+
+              <button type="button" class="hero-cta-btn" id="heroCtaBtn">
+                <span>继续第 5 课实战</span>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3.5 8h9M9 4.5L12.5 8 9 11.5"/>
+                </svg>
+              </button>
+
+              <button type="button" class="hero-plan-btn is-planned" id="heroPlanBtn">
+                <span>✓ 已整套排入课表</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-item">
+              <strong>12</strong>
+              <span>项目</span>
+            </div>
+            <div class="stat-item">
+              <strong>10.0 小时</strong>
+              <span>总时长</span>
+            </div>
+            <div class="stat-item">
+              <strong>12</strong>
+              <span>人在学</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Learning Progress Bar -->
+        <div class="hero-progress-strip">
+          <div class="prog-left">
+            <span class="prog-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3.5 14l4.5-4.5 3 3 5.5-6"/>
+                <path d="M13 6.5h3.5V10"/>
+              </svg>
+            </span>
+            <div class="prog-label">
+              <strong>学习进度</strong>
+              <span id="progSub">已学 4/12 个项目</span>
+            </div>
+          </div>
+
+          <div class="progress-line" id="heroProgressLine"></div>
+
+          <button type="button" class="next-step-pill" id="nextStepBtn">
+            → 下一步：Transformer：注意力机制在干什么
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="detail-tabs" role="tablist">
+      <button type="button" class="detail-tab is-active" data-tab="lessons">专栏内项目</button>
+      <button type="button" class="detail-tab" data-tab="intro">专栏详情</button>
+    </div>
+
+    <!-- Tab 1: 专栏内项目 -->
+    <section id="tabLessons">
+      <div class="section-head">
+        <h2>专栏内的项目</h2>
+        <span>共 12 个 · 递进式学习路径</span>
+      </div>
+      <p class="section-sub">每个项目都是一段完整实战，做完一个再进下一个</p>
+
+      <div class="syllabus-box">
+        <div class="syllabus-top" id="syllabusTop">
+          <span>已解锁永久专栏，当前 12 个项目均可随时实操</span>
+        </div>
+        <ul class="syllabus-grid" id="syllabusList"></ul>
+        <div class="syllabus-foot">权益永久有效，项目范围随专栏新增或移除而调整。</div>
+      </div>
+
+      <div class="lessons-grid" id="lessonsGrid"></div>
+    </section>
+
+    <!-- Tab 2: 专栏详情 -->
+    <section id="tabIntro" class="detail-panel" hidden>
+      <h3>适合谁学？</h3>
+      <p>想系统打通大模型底层逻辑、不再靠零散碎片视频拼凑认知的职场人、产品经理、运营与 AI 初学者。零代码门槛，每一讲都配真实可验证的小实验。</p>
+      <h3>三段式学习路径</h3>
+      <p><strong>第一段（01–04）：它怎么工作</strong> —— 从预测下一个词、四步训练、Token 计费到幻觉成因，彻底看懂大模型为什么会那样回答。<br>
+      <strong>第二段（05–08）：它怎么算</strong> —— 拆解注意力机制、Embedding 语义空间、温度采样与 JSON 结构化输出。<br>
+      <strong>第三段（09–12）：你怎么问</strong> —— 掌握好提示词四要素、上下文工程与 Few-shot，最终串联搭出自己的个人问答助手。</p>
+    </section>
+  </main>
+
+  <!-- Paid Checkout Modal (Triggered when buying or trying to schedule an unpurchased paid column) -->
+  <div class="plan-modal-backdrop" id="payModalBackdrop" hidden>
+    <div class="plan-modal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+      <div class="plan-modal-head">
+        <div>
+          <span class="plan-modal-kicker" id="payModalKicker">付费解锁实战专栏</span>
+          <h3 class="plan-modal-title" id="payModalTitle">大模型基础知识全集</h3>
+          <p class="plan-modal-sub" id="payModalSub">解锁后即可整套加入专属课表，所有实战项目永久不限次练习</p>
+        </div>
+        <button type="button" class="plan-modal-close" id="payModalClose" aria-label="关闭">✕</button>
+      </div>
+      <div class="plan-modal-body">
+        <div class="pay-price-bar">
+          <div class="pay-price-main">
+            <strong id="payModalPrice">¥49.90</strong>
+            <s id="payModalOldPrice">¥149.00</s>
+          </div>
+          <span class="pay-price-perk">永久有效 · 整套打包省 66%</span>
+        </div>
+        <div class="pay-methods" role="radiogroup" aria-label="选择支付方式">
+          <button type="button" class="pay-method-btn is-selected" data-pay-method="wx"><span class="pay-method-dot is-wx"></span><span>微信支付</span></button>
+          <button type="button" class="pay-method-btn" data-pay-method="ali"><span class="pay-method-dot is-ali"></span><span>支付宝</span></button>
+        </div>
+        <div class="plan-bundle-note">✓ 支付完成后自动解锁本专栏全部项目，并立刻弹出课表排期选项帮你顺手排入专属课表。</div>
+      </div>
+      <div class="plan-modal-foot">
+        <div class="plan-foot-left">
+          <span style="font-size:12px;color:var(--ink-muted)">支持 7 天未学无忧退</span>
+        </div>
+        <div class="plan-foot-right">
+          <button type="button" class="plan-cancel-btn" id="payCancelBtn">暂不购买</button>
+          <button type="button" class="plan-confirm-btn" id="payConfirmBtn">立即支付 ¥49.90</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unified 3-Option Schedule Placement Modal -->
+  <div class="plan-modal-backdrop" id="planModalBackdrop" hidden>
+    <div class="plan-modal" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
+      <div class="plan-modal-head">
+        <div>
+          <span class="plan-modal-kicker" id="planModalKicker">整套实战专栏加入课表</span>
+          <h3 class="plan-modal-title" id="planModalTitle">大模型基础知识全集</h3>
+          <p class="plan-modal-sub" id="planModalSub"></p>
+        </div>
+        <button type="button" class="plan-modal-close" id="planModalClose" aria-label="关闭">✕</button>
+      </div>
+      <div class="plan-modal-body">
+        <div class="plan-pos-list" id="planPosList" role="radiogroup" aria-label="选择排期位置"></div>
+        <div class="plan-bundle-note" id="planBundleNote"></div>
+      </div>
+      <div class="plan-modal-foot">
+        <div class="plan-foot-left">
+          <button type="button" class="plan-link-btn" id="planGoScheduleBtn">去专属课表调序 →</button>
+          <button type="button" class="plan-remove-btn" id="planRemoveBtn" hidden>移出课表</button>
+        </div>
+        <div class="plan-foot-right">
+          <button type="button" class="plan-cancel-btn" id="planCancelBtn">稍后再排</button>
+          <button type="button" class="plan-confirm-btn" id="planConfirmBtn">确认整套排入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const LESSONS = [
+      { num: "01", short: "大模型到底是什么", title: "大模型到底是什么？——从预测下一个词说起", free: true, duration: "45 分钟", done: true },
+      { num: "02", short: "从只会接龙到会聊天", title: "它怎么学会说话？——从只会接龙到会聊天的四步训练", free: false, duration: "50 分钟", done: true },
+      { num: "03", short: "Token：模型眼中的文字", title: "Token：模型眼中的文字与账单", free: false, duration: "40 分钟", done: true },
+      { num: "04", short: "它为什么会胡说八道", title: "它为什么会胡说八道？——幻觉的成因与应对", free: false, duration: "45 分钟", done: true },
+      { num: "05", short: "Transformer 一句话讲清", title: "Transformer：注意力机制在干什么", free: false, duration: "55 分钟", done: false },
+      { num: "06", short: "Embedding 语义空间", title: "Embedding：机器如何理解语义", free: false, duration: "50 分钟", done: false },
+      { num: "07", short: "温度与采样参数", title: "温度与采样参数：为什么同一个问题答案不一样", free: false, duration: "40 分钟", done: false },
+      { num: "08", short: "让模型稳定返回 JSON", title: "结构化输出：让模型稳定返回 JSON", free: false, duration: "55 分钟", done: false },
+      { num: "09", short: "好提示词的四个要素", title: "提示词：好提示词的四个要素", free: false, duration: "45 分钟", done: false },
+      { num: "10", short: "上下文工程实战", title: "上下文工程：准备好资料，比提示词技巧更重要", free: false, duration: "60 分钟", done: false },
+      { num: "11", short: "Few-shot 与角色设定", title: "Few-shot 与角色设定：让模型按你的方式完成任务", free: false, duration: "50 分钟", done: false },
+      { num: "12", short: "综合串联问答助手", title: "完整串联：用 12 课知识搭出个人问答助手", free: false, duration: "65 分钟", done: false }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    let colMode = params.get("mode") === "preview" ? "preview" : "enrolled";
+    let fromPage = params.get("from") || "learning";
+    let isPlanned = colMode === "enrolled";
+    let planPosition = "next";
+    let selectedPos = "next";
+    let activeColumn = {
+      id: 101,
+      title: "大模型基础知识全集",
+      mentorName: "小Q老师",
+      mentorBio: "7年产品经理",
+      projectCount: 12,
+      hours: "10.0 小时",
+      learners: 12,
+      level: "入门",
+      price: "49.90",
+      originalPrice: "149.00",
+      summary: "大模型做的事其实很朴素：看一段话，算下一个词该接什么。这个专栏 12 集，分三段把这件事讲透。第 1–4 集看它怎么工作：怎么一个词一个词接龙、四步训练怎么把它调成助手、Token 怎么算钱、为什么会一本正经地编。第 5–8 集拆开一次回答的内部流程：注意力机制、Embedding 与采样参数。"
+    };
+    let payMethod = "wx";
+
+    function applyColumnMeta(col) {
+      if (!col) return;
+      activeColumn = { ...activeColumn, ...col };
+      const titleEl = document.querySelector(".hero-title");
+      const descEl = document.querySelector(".hero-desc");
+      const kickerEl = document.querySelector(".hero-kicker-text");
+      const levelEl = document.querySelector(".tag-pill.is-level");
+      const mNameEl = document.querySelector(".mentor-name");
+      const mBioEl = document.querySelector(".mentor-bio");
+      const pNowEl = document.querySelector(".price-now");
+      const pOldEl = document.querySelector(".price-old");
+      const stats = document.querySelectorAll(".hero-stats .stat-item strong");
+      if (titleEl) titleEl.textContent = activeColumn.title;
+      if (descEl && activeColumn.summary) descEl.textContent = activeColumn.summary;
+      if (kickerEl) kickerEl.textContent = `实战专栏 · ${activeColumn.mentorName}`;
+      if (levelEl) levelEl.textContent = activeColumn.level || "进阶";
+      if (mNameEl) mNameEl.textContent = activeColumn.mentorName;
+      if (mBioEl) mBioEl.textContent = activeColumn.mentorBio;
+      if (pNowEl) pNowEl.textContent = `¥${activeColumn.price}`;
+      if (pOldEl) pOldEl.textContent = `原价 ¥${activeColumn.originalPrice}`;
+      if (stats[0]) stats[0].textContent = String(activeColumn.projectCount || LESSONS.length);
+      if (stats[1]) stats[1].textContent = activeColumn.hours || "10.0 小时";
+      if (stats[2]) stats[2].textContent = String(activeColumn.learners || 12);
+      document.getElementById("planModalTitle").textContent = activeColumn.title;
+      document.getElementById("payModalTitle").textContent = activeColumn.title;
+      document.getElementById("payModalPrice").textContent = `¥${activeColumn.price}`;
+      document.getElementById("payModalOldPrice").textContent = `¥${activeColumn.originalPrice}`;
+      document.getElementById("payConfirmBtn").textContent = `立即支付 ¥${activeColumn.price}`;
+    }
+
+    function openPayModal(fromScheduleClick = false) {
+      document.getElementById("payModalKicker").textContent = fromScheduleClick
+        ? "需先付费解锁 · 解锁后自动加入课表"
+        : "付费解锁实战专栏";
+      document.getElementById("payModalTitle").textContent = activeColumn.title;
+      document.getElementById("payModalPrice").textContent = `¥${activeColumn.price}`;
+      document.getElementById("payModalOldPrice").textContent = `¥${activeColumn.originalPrice}`;
+      document.getElementById("payConfirmBtn").textContent = `立即支付 ¥${activeColumn.price}`;
+      document.getElementById("payModalBackdrop").hidden = false;
+    }
+
+    function closePayModal() {
+      document.getElementById("payModalBackdrop").hidden = true;
+    }
+
+    const PLAN_POSITIONS = [
+      { id: "now", title: "立刻开始（插到最前）", desc: "今天（12月3日）就开始学本专栏，原有未学计划自动顺延" },
+      { id: "next", title: "紧接当前项目学", desc: "先把进行中的《盯盘太累》学完，12月4日起按序紧接着学本专栏", rec: true },
+      { id: "end", title: "排到课表末尾", desc: "不打乱现有排期，12月10日起接在课表最后学习" }
+    ];
+
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("is-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 2500);
+    }
+
+    function syncPlanBtn() {
+      const btn = document.getElementById("heroPlanBtn");
+      if (!btn) return;
+      btn.classList.toggle("is-planned", isPlanned);
+      btn.innerHTML = isPlanned
+        ? `<span>✓ 已整套排入课表 · 调序</span>`
+        : `<span>+ 整套加入课表</span>`;
+    }
+
+    function renderPlanOptions() {
+      document.getElementById("planPosList").innerHTML = PLAN_POSITIONS.map((opt) => `
+        <button type="button" class="plan-pos-opt ${selectedPos === opt.id ? "is-selected" : ""}" data-plan-pos="${opt.id}" role="radio" aria-checked="${selectedPos === opt.id}">
+          <span class="plan-radio-dot" aria-hidden="true"></span>
+          <span class="plan-pos-copy">
+            <b>${opt.title}${opt.rec ? `<span class="plan-rec-tag">推荐</span>` : ""}</b>
+            <span>${opt.desc}</span>
+          </span>
+        </button>
+      `).join("");
+    }
+
+    function openPlanModal(fromPurchase = false) {
+      const isEnrolled = colMode === "enrolled";
+      const doneCount = isEnrolled ? LESSONS.filter((l) => l.done).length : 0;
+      const remainCount = LESSONS.length - doneCount;
+      selectedPos = isPlanned ? planPosition : "next";
+
+      document.getElementById("planModalKicker").textContent = fromPurchase
+        ? "✓ 专栏已解锁 · 顺手安排学习排期"
+        : isPlanned
+          ? "调整实战专栏排期"
+          : "整套实战专栏加入课表";
+      document.getElementById("planModalSub").textContent = `全套 ${LESSONS.length} 个递进实战项目 · 共 10.0 小时，选择何时接入你的专属课表`;
+      document.getElementById("planBundleNote").textContent = doneCount > 0
+        ? `✓ 自动去重保护：将跳过你已完成的 ${doneCount} 个项目，把剩余 ${remainCount} 个项目按第 05→12 课原顺序顺排入表，不会改动已学进度。`
+        : `✓ 整套按序排入：${LESSONS.length} 个项目将按第 01→12 课原顺序自动展开排期，已学过的项目会自动去重跳过。`;
+      document.getElementById("planRemoveBtn").hidden = !isPlanned;
+      document.getElementById("planCancelBtn").textContent = fromPurchase ? "暂不排期" : "取消";
+      document.getElementById("planConfirmBtn").textContent = isPlanned && !fromPurchase ? "更新排期位置" : "确认整套排入课表";
+
+      renderPlanOptions();
+      document.getElementById("planModalBackdrop").hidden = false;
+    }
+
+    function closePlanModal() {
+      document.getElementById("planModalBackdrop").hidden = true;
+    }
+
+    function renderAll() {
+      const isEnrolled = colMode === "enrolled";
+      document.getElementById("backLabel").textContent = fromPage === "columns" ? "返回实战专栏" : fromPage === "catalog" ? "返回项目集市" : "返回我的项目";
+
+      document.querySelectorAll(".mode-btn").forEach((b) =>
+        b.classList.toggle("is-active", b.dataset.colMode === colMode)
+      );
+
+      const badge = document.getElementById("accessBadge");
+      badge.className = "tag-pill " + (isEnrolled ? "is-unlocked" : "is-paid");
+      badge.textContent = isEnrolled ? "✓ 已解锁实战专栏" : "收费实战专栏";
+
+      document.getElementById("priceBox").hidden = isEnrolled;
+
+      const doneCount = isEnrolled ? LESSONS.filter((l) => l.done).length : 0;
+      const pct = Math.round((doneCount / LESSONS.length) * 100);
+      const nextLesson = LESSONS.find((l) => !l.done) || LESSONS[0];
+      const nextTarget = isEnrolled ? nextLesson : LESSONS[0];
+
+      document.getElementById("heroCtaBtn").querySelector("span").textContent = isEnrolled
+        ? `继续第 ${Number(nextTarget.num)} 课实战`
+        : "购买专栏";
+
+      syncPlanBtn();
+
+      document.getElementById("progSub").textContent = `已学 ${doneCount}/${LESSONS.length} 个项目`;
+      document.getElementById("heroProgressLine").innerHTML = `
+        ${pct > 0 ? `<span class="progress-filled" style="flex:${pct} 0 0%"></span>` : ""}
+        <span class="progress-num">${pct}%</span>
+        ${pct < 100 ? `<span class="progress-rest" style="flex:${100 - pct} 0 0%"></span>` : ""}
+      `;
+      document.getElementById("nextStepBtn").textContent = `→ 下一步：${nextTarget.title}`;
+
+      document.getElementById("syllabusTop").innerHTML = isEnrolled
+        ? `<span>已解锁永久专栏，当前 ${LESSONS.length} 个项目均可随时实操</span>`
+        : `<span>购买永久专栏，当前 ${LESSONS.length} 个项目</span><span class="syllabus-price">¥49.90</span><span class="syllabus-old">¥149.00</span>`;
+
+      document.getElementById("syllabusList").innerHTML = LESSONS.map((l) =>
+        `<li data-lesson="${l.num}">${l.title}</li>`
+      ).join("");
+
+      document.getElementById("lessonsGrid").innerHTML = LESSONS.map((l) => {
+        const badgeCls = isEnrolled && l.done ? "is-done" : l.free ? "is-free" : "is-paid";
+        const badgeTxt = isEnrolled && l.done ? "✓ 已完成" : l.free ? "免费" : isEnrolled ? "已解锁" : "收费";
+        return `
+          <article class="lesson-card" data-lesson="${l.num}">
+            <div class="lesson-cover">
+              <span class="lesson-num-bg">${l.num}</span>
+              <span class="lesson-top-badge">项目</span>
+              <div class="lesson-cover-title">${l.short}</div>
+              <span class="lesson-cover-badge ${badgeCls}">${badgeTxt}</span>
+            </div>
+            <div class="lesson-body">
+              <h3 class="lesson-title">${l.title}</h3>
+              <div class="lesson-meta">
+                <span>第 ${Number(l.num)} 讲</span>
+                <span>${l.duration}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "column:back" }, "*");
+      } else {
+        window.history.back();
+      }
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        colMode = b.dataset.colMode;
+        isPlanned = colMode === "enrolled";
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".detail-tab").forEach((t) => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll(".detail-tab").forEach((x) => x.classList.toggle("is-active", x === t));
+        document.getElementById("tabLessons").hidden = t.dataset.tab !== "lessons";
+        document.getElementById("tabIntro").hidden = t.dataset.tab !== "intro";
+      });
+    });
+
+    document.getElementById("heroCtaBtn").addEventListener("click", () => {
+      if (colMode === "preview") {
+        openPayModal(false);
+      } else {
+        showToast("正在进入第 5 讲《Transformer：注意力机制在干什么》实操台…");
+      }
+    });
+
+    document.getElementById("heroPlanBtn").addEventListener("click", () => {
+      if (colMode === "preview") {
+        openPayModal(true);
+        return;
+      }
+      openPlanModal(false);
+    });
+
+    document.getElementById("payModalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "payModalBackdrop" || e.target.closest("#payModalClose") || e.target.closest("#payCancelBtn")) {
+        closePayModal();
+        return;
+      }
+      const mBtn = e.target.closest("[data-pay-method]");
+      if (mBtn) {
+        payMethod = mBtn.dataset.payMethod;
+        document.querySelectorAll("[data-pay-method]").forEach((b) => b.classList.toggle("is-selected", b === mBtn));
+        return;
+      }
+      if (e.target.closest("#payConfirmBtn")) {
+        closePayModal();
+        colMode = "enrolled";
+        renderAll();
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "column:purchased", id: activeColumn.id, planned: false }, "*");
+        }
+        openPlanModal(true);
+      }
+    });
+
+    document.getElementById("planModalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "planModalBackdrop" || e.target.closest("#planModalClose") || e.target.closest("#planCancelBtn")) {
+        closePlanModal();
+        return;
+      }
+      const posBtn = e.target.closest("[data-plan-pos]");
+      if (posBtn) {
+        selectedPos = posBtn.dataset.planPos;
+        renderPlanOptions();
+        return;
+      }
+      if (e.target.closest("#planGoScheduleBtn")) {
+        closePlanModal();
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "column:navigate", page: "plan" }, "*");
+        }
+        return;
+      }
+      if (e.target.closest("#planRemoveBtn")) {
+        isPlanned = false;
+        syncPlanBtn();
+        closePlanModal();
+        showToast("已将《大模型基础知识全集》整套移出专属课表（已学进度已保留）");
+        return;
+      }
+      if (e.target.closest("#planConfirmBtn")) {
+        isPlanned = true;
+        planPosition = selectedPos;
+        syncPlanBtn();
+        closePlanModal();
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "column:purchased", id: activeColumn.id, planned: true }, "*");
+        }
+        const posLabel = selectedPos === "now" ? "今日（12月3日）最前" : selectedPos === "next" ? "12月4日（紧接当前项目）" : "12月10日（课表末尾）";
+        showToast(`已将实战专栏整套按序排入课表 · ${posLabel}`);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!document.getElementById("payModalBackdrop").hidden) closePayModal();
+        else if (!document.getElementById("planModalBackdrop").hidden) closePlanModal();
+      }
+    });
+
+    document.getElementById("nextStepBtn").addEventListener("click", () => {
+      showToast("正在进入下一步实战项目…");
+    });
+
+    document.getElementById("lessonsGrid").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-lesson]");
+      if (!card) return;
+      const item = LESSONS.find((l) => l.num === card.dataset.lesson);
+      if (item) showToast(`已打开第 ${Number(item.num)} 讲：《${item.title}》`);
+    });
+
+    document.getElementById("syllabusList").addEventListener("click", (e) => {
+      const li = e.target.closest("[data-lesson]");
+      if (!li) return;
+      const item = LESSONS.find((l) => l.num === li.dataset.lesson);
+      if (item) showToast(`已定位到第 ${Number(item.num)} 讲：《${item.short}》`);
+    });
+
+    document.addEventListener("click", () => {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "column:interact" }, "*");
+      }
+    });
+
+    window.addEventListener("message", (ev) => {
+      if (!ev.data) return;
+      if (ev.data.type === "column:init") {
+        if (ev.data.mode) colMode = ev.data.mode;
+        if (ev.data.from) fromPage = ev.data.from;
+        if (ev.data.column) applyColumnMeta(ev.data.column);
+        isPlanned = colMode === "enrolled";
+        renderAll();
+        if (ev.data.openCheckout && colMode === "preview") {
+          openPayModal(true);
+        }
+      }
+    });
+
+    renderAll();
+    if (params.get("checkout") === "1" && colMode === "preview") {
+      openPayModal(true);
+    }
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "column:ready" }, "*");
+    }
+  </script>
+</body>
+</html>
